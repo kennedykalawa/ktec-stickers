@@ -8,3 +8,13 @@ export function createRateLimiter({ windowMs = 15 * 60 * 1000, max = 10, message
 
     if (!entry || now > entry.resetAt) {
       buckets.set(key, { count: 1, resetAt: now + windowMs });
+      return next();
+    }
+
+    entry.count += 1;
+    if (entry.count > max) {
+      return res.status(429).json({ error: message });
+    }
+    return next();
+  };
+}
