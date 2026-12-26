@@ -220,3 +220,40 @@ export function AdminStickerEditor({ sticker, onClose, onSaved }) {
         <div className="control-row">
           <div className="control-group">
             <label className="control-label">Text Overlay</label>
+            <textarea
+              rows={2}
+              className="input-field"
+              value={design.text || ''}
+              onChange={(e) => updateDesign({ text: e.target.value })}
+            />
+          </div>
+          <div className="control-group">
+            <label className="control-label">Text Font &amp; Colors</label>
+            <div className="chip-row">
+              <select
+                className="input-field"
+                value={design.fontFamily || "'DM Sans', sans-serif"}
+                onChange={(e) => updateDesign({ fontFamily: e.target.value })}
+              >
+                <option value="'DM Sans', sans-serif">DM Sans</option>
+                <option value="'DM Mono', monospace">DM Mono</option>
+                <option value="Georgia, serif">Serif</option>
+              </select>
+              <input
+                type="color"
+                title="Text color"
+                value={design.textColor || '#ffffff'}
+                onChange={(e) => updateDesign({ textColor: e.target.value })}
+              />
+              <input
+                type="color"
+                title="Border color"
+                value={design.borderColor || '#ffffff'}
+                onChange={(e) => updateDesign({ borderColor: e.target.value })}
+              />
+            </div>
+          </div>
+        </div>
+
+        <div className="control-row">
+          <div className="control-group">
