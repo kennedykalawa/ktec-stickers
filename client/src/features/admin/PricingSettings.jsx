@@ -98,3 +98,28 @@ export function PricingSettings() {
                     value={tier.heightMm}
                     onChange={(e) => updateTier(tier.id, 'heightMm', Number(e.target.value))}
                   />
+                </label>
+                <label className="control-label">
+                  Price (KES)
+                  <input
+                    type="number"
+                    min="1"
+                    className="input-field mono"
+                    value={tier.unitPriceKes}
+                    onChange={(e) => updateTier(tier.id, 'unitPriceKes', Number(e.target.value))}
+                  />
+                </label>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div>
+          <h4>Material Finishes</h4>
+          <div className="pricing-grid">
+            {finishes.map((f) => (
+              <div key={f.id} className="pricing-row-card">
+                <strong className="mono">{f.id}</strong>
+                <label className="control-label">
+                  Label
+                  <input
