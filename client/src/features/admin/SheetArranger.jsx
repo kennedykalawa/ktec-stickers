@@ -208,3 +208,38 @@ export function SheetArranger({ items, onUpdateItems, onPrinted }) {
     const ctx = canvas.getContext('2d');
 
     ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    await Promise.all(
+      pageItems.map(
+        (item) =>
+          new Promise((resolve) => {
+            const img = new Image();
+            img.crossOrigin = 'anonymous';
+            img.onload = () => {
+              const x = item.xMm * PRINT_300DPI_PX_PER_MM;
+              const y = item.yMm * PRINT_300DPI_PX_PER_MM;
+              const w = item.widthMm * PRINT_300DPI_PX_PER_MM;
+              const h = item.heightMm * PRINT_300DPI_PX_PER_MM;
+              ctx.save();
+              ctx.translate(x + w / 2, y + h / 2);
+              ctx.rotate((item.rotationDeg * Math.PI) / 180);
+              ctx.drawImage(img, -w / 2, -h / 2, w, h);
+              ctx.restore();
+              resolve();
+            };
+            img.onerror = resolve;
+            img.src = item.imageUrl;
+          }),
+      ),
+    );
+
+    const url = canvas.toDataURL('image/png');
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `${title.toLowerCase().replace(/[^a-z0-9]+/g, '-')}-p${safePage + 1}-a4-300dpi.png`;
+    a.click();
+    setMessage(`Exported Page ${safePage + 1} at 300 DPI (2480×3508 px).`);
+  }
+
+  async function handleMarkPrinted() {
