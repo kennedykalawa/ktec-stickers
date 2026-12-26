@@ -15,3 +15,20 @@
 .shop-hero h1 {
   margin: 0 0 4px;
   font-size: 22px;
+}
+
+.shop-filters {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.shop-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 14px;
+}
+
+.shop-card {
