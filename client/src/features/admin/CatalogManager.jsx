@@ -190,3 +190,30 @@ export function CatalogManager() {
         <h3>Published Shop Stickers ({items.length})</h3>
         {items.length === 0 ? (
           <p className="mono section-hint">No admin stickers uploaded yet.</p>
+        ) : (
+          <div className="catalog-grid">
+            {items.map((item) => (
+              <div key={item.id} className="catalog-item-card">
+                <img src={item.imageUrl} alt={item.title} className="catalog-item-img" />
+                <div className="catalog-item-meta">
+                  <strong>{item.title}</strong>
+                  <span className="mono section-hint">
+                    {item.category} · {item.defaultSizeTier}
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  className="btn btn-secondary"
+                  onClick={() => handleDelete(item.id)}
+                >
+                  <Icon name="Trash2" size={14} />
+                  <span>Remove</span>
+                </button>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
