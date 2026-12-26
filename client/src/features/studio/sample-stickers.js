@@ -128,3 +128,29 @@ export const SAMPLE_STICKERS = [
     design: {
       shape: 'circle',
       bgType: 'solid',
+      bgColor: '#0f172a',
+      bgColor2: '#0f172a',
+      borderWidth: 10,
+      borderColor: '#22c55e',
+      text: 'NO\nLIMITS',
+      fontFamily: "'DM Sans', sans-serif",
+      fontSize: 38,
+      textColor: '#4ade80',
+      textOutlineWidth: 6,
+      textOutlineColor: '#052e16',
+      textRotation: -6,
+      textOffsetY: 0,
+    },
+  },
+
+  // Aesthetic / Pinterest-style
+  {
+    id: 'aes-cassette',
+    category: 'Aesthetic',
+    label: 'RETRO TAPE',
+    imageUrl: CASSETTE_SVG,
+    design: {
+      shape: 'rounded',
+      bgType: 'gradient',
+      bgColor: '#312e81',
+      bgColor2: '#ec4899',
