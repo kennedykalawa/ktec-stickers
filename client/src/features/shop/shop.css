@@ -1,0 +1,17 @@
+.shop-page {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.shop-hero {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.shop-hero h1 {
+  margin: 0 0 4px;
+  font-size: 22px;
