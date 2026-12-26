@@ -173,3 +173,38 @@ export async function createStickerOrder(payload, file) {
   const imagePath = await persistUploadedImage(file);
 
   const created = await insertSticker({
+    shortCode,
+    customerName: payload.customerName?.trim() || null,
+    customerPhone: payload.customerPhone?.trim() || null,
+    sizeTier: pricing.tier.id,
+    widthMm: pricing.tier.widthMm,
+    heightMm: pricing.tier.heightMm,
+    quantity: pricing.quantity,
+    unitPrice: pricing.unitPrice,
+    totalPrice: pricing.totalPrice,
+    finish: pricing.finish.id,
+    notes: payload.notes?.trim() || null,
+    imagePath,
+    canvasJson,
+    status: 'saved',
+  });
+
+  return serializeSticker(created);
+}
+
+export async function adminEditSticker(shortCode, payload, file) {
+  const existing = await findStickerByCode(shortCode);
+  if (!existing) {
+    const err = new Error(`Sticker not found: ${shortCode}`);
+    err.status = 404;
+    throw err;
+  }
+
+  let canvasJson = null;
+  if (payload.canvasJson) {
+    canvasJson =
+      typeof payload.canvasJson === 'string'
+        ? JSON.parse(payload.canvasJson)
+        : payload.canvasJson;
+  }
+
