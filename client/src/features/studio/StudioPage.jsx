@@ -132,3 +132,70 @@ export function StudioPage({ initialShopSticker = null, onClearInitialShopSticke
       updateDesign({ bgType: 'image' });
       setActiveTab('background');
     });
+  }
+
+  function handleBulkUpload(e) {
+    const files = Array.from(e.target.files || []).filter((f) => f.type.startsWith('image/'));
+    if (!files.length) return;
+    files.forEach((file) => {
+      loadImageFile(file, (_img, dataUrl) => {
+        const itemPricing = computePrice(catalog, { sizeTier, finish, quantity: 1 });
+        setOrderBag((prev) => [
+          ...prev,
+          {
+            id: `bag-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+            name: file.name.replace(/\.[^.]+$/, ''),
+            blob: file,
+            previewUrl: dataUrl,
+            sizeTier,
+            finish,
+            quantity: 1,
+            notes: '',
+            widthMm: itemPricing.tier.widthMm,
+            heightMm: itemPricing.tier.heightMm,
+            unitPrice: itemPricing.unitPrice,
+            totalPrice: itemPricing.totalPrice,
+            canvasJson: null,
+          },
+        ]);
+      });
+    });
+    e.target.value = '';
+  }
+
+  function applySample(sample) {
+    setLoadedBgImage(null);
+    if (sample.imageUrl) {
+      const img = new Image();
+      img.crossOrigin = 'anonymous';
+      img.onload = () => {
+        setLoadedImage(img);
+        setDragTarget('image');
+        setDesign((prev) => ({
+          ...prev,
+          ...sample.design,
+          imageScale: 0.72,
+          imageOffsetX: 0,
+          imageOffsetY: -22,
+          imageRotation: 0,
+        }));
+      };
+      img.src = sample.imageUrl;
+    } else {
+      setLoadedImage(null);
+      setDragTarget('text');
+      setDesign((prev) => ({
+        ...prev,
+        ...sample.design,
+        textOffsetY: sample.design.textOffsetY ?? 0,
+        textRotation: sample.design.textRotation ?? 0,
+      }));
+    }
+  }
+
+  function handleSelectShopSticker(item) {
+    const img = new Image();
+    img.crossOrigin = 'anonymous';
+    img.onload = () => {
+      setLoadedImage(img);
+      setDragTarget('image');
