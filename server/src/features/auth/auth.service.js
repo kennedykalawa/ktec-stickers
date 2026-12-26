@@ -82,3 +82,45 @@ export async function loginAdmin({ username, password }, req) {
       actor: { id: admin.id, username: admin.username },
       action: 'LOGIN_FAILED',
       target: admin.username,
+      details: { reason: 'wrong_password' },
+    });
+    const err = new Error('Invalid credentials');
+    err.status = 401;
+    throw err;
+  }
+
+  const token = jwt.sign(
+    { id: admin.id, username: admin.username, role: admin.role || 'super_admin' },
+    env.jwtSecret,
+    { expiresIn: '1h' },
+  );
+
+  await recordAudit({
+    req,
+    actor: { id: admin.id, username: admin.username },
+    action: 'LOGIN_SUCCESS',
+    target: admin.username,
+  });
+
+  return {
+    token,
+    admin: serializeAdmin(admin),
+  };
+}
+
+export async function getAllAdmins() {
+  const rows = await listAllAdmins();
+  return rows.map(serializeAdmin);
+}
+
+export async function createSubAdmin(payload, actor, req) {
+  const username = (payload.username || '').trim();
+  const password = payload.password || '';
+  const role = payload.role === 'super_admin' ? 'super_admin' : 'admin';
+  const permissions = Array.isArray(payload.permissions)
+    ? payload.permissions.filter((p) => ALL_PERMISSIONS.includes(p))
+    : ['orders:view'];
+
+  if (!username || username.length < 3) {
+    const err = new Error('Username must be at least 3 characters');
+    err.status = 400;
