@@ -52,3 +52,21 @@ function serializeSheet(row) {
   }
   return {
     id: row.id,
+    title: row.title,
+    paperSize: row.paper_size,
+    layout,
+    status: row.status,
+    createdAt: row.created_at,
+    updatedAt: row.updated_at,
+  };
+}
+
+export async function createPrintSheet({ title, layout }) {
+  const cleanTitle = (title || '').trim() || `A4 Sheet ${new Date().toLocaleDateString('en-KE')}`;
+  const validated = validateSheetLayout(layout);
+
+  const uniqueCodes = [...new Set(validated.map((item) => item.shortCode))];
+  const stickers = await getStickersByCodes(uniqueCodes);
+  const byCode = new Map(stickers.map((s) => [s.shortCode, s]));
+
+  const hydratedLayout = validated.map((item) => {
