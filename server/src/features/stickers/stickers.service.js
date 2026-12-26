@@ -138,3 +138,38 @@ export async function updatePricingCatalog({ sizeTiers, finishes }) {
   }
   await ensurePricingTables(
     Object.values(DEFAULT_SIZE_TIERS),
+    Object.values(DEFAULT_FINISH_OPTIONS),
+  );
+  await savePricingToDb({ sizeTiers, finishes });
+  return getDynamicPricingCatalog();
+}
+
+export async function createStickerOrder(payload, file) {
+  if (!file) {
+    const err = new Error('Sticker PNG image file is required');
+    err.status = 400;
+    throw err;
+  }
+
+  const catalog = await getDynamicPricingCatalog();
+  const pricing = calculateStickerPrice(
+    {
+      sizeTier: payload.sizeTier || 'small',
+      quantity: payload.quantity ?? 1,
+      finish: payload.finish || 'glossy',
+    },
+    catalog,
+  );
+
+  let canvasJson = null;
+  if (payload.canvasJson) {
+    canvasJson =
+      typeof payload.canvasJson === 'string'
+        ? JSON.parse(payload.canvasJson)
+        : payload.canvasJson;
+  }
+
+  const shortCode = generateShortCode('STK', 5);
+  const imagePath = await persistUploadedImage(file);
+
+  const created = await insertSticker({
