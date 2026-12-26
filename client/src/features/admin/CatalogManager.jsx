@@ -118,3 +118,27 @@ export function CatalogManager() {
               className="input-field"
               value={category}
               onChange={(e) => setCategory(e.target.value)}
+            >
+              {CATEGORIES.map((c) => (
+                <option key={c} value={c}>
+                  {c}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div className="control-group">
+            <label className="control-label">Default Size</label>
+            <select
+              className="input-field"
+              value={defaultSizeTier}
+              onChange={(e) => setDefaultSizeTier(e.target.value)}
+            >
+              <option value="small">Smallest</option>
+              <option value="medium">Medium</option>
+              <option value="half_a4">Half A4</option>
+              <option value="a4">Full A4</option>
+            </select>
+          </div>
+        </div>
+
+        <div className="header-actions">
