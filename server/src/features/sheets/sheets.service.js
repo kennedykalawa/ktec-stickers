@@ -16,3 +16,21 @@ export function validateSheetLayout(items) {
       err.status = 400;
       throw err;
     }
+    const widthMm = Number(item.widthMm);
+    const heightMm = Number(item.heightMm);
+    const xMm = Number(item.xMm ?? 0);
+    const yMm = Number(item.yMm ?? 0);
+    const rotationDeg = Number(item.rotationDeg ?? 0);
+
+    if (widthMm <= 0 || heightMm <= 0) {
+      const err = new Error(`Invalid dimensions for ${item.shortCode}`);
+      err.status = 400;
+      throw err;
+    }
+
+    return {
+      shortCode: String(item.shortCode),
+      imagePath: item.imagePath || '',
+      xMm: Math.max(0, Math.min(A4_MM.width, xMm)),
+      yMm: Math.max(0, Math.min(A4_MM.height, yMm)),
+      widthMm,
