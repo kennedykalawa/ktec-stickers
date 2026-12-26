@@ -202,3 +202,54 @@ export function AdminDashboard({ admin, onLogout }) {
 
       {error && <div className="alert-error">{error}</div>}
 
+      {section === 'pricing' && hasPerm('pricing:edit') ? (
+        <PricingSettings />
+      ) : section === 'catalog' && hasPerm('catalog:manage') ? (
+        <CatalogManager />
+      ) : section === 'team' && hasPerm('users:manage') ? (
+        <TeamManager currentAdmin={admin} />
+      ) : section === 'audit' && hasPerm('audit:view') ? (
+        <AuditLogs />
+      ) : section === 'health' && hasPerm('audit:view') ? (
+        <SystemHealth />
+      ) : (
+        <div className="admin-grid">
+          <div className="card orders-list">
+            {loading ? (
+              <p className="mono">Loading stickers...</p>
+            ) : stickers.length === 0 ? (
+              <p className="mono">No stickers found for this filter.</p>
+            ) : (
+              <div className="sticker-cards">
+                {stickers.map((s) => (
+                  <div key={s.id} className="sticker-row">
+                    <img className="sticker-thumb" src={s.imageUrl} alt={s.shortCode} />
+                    <div className="sticker-info">
+                      <div className="sticker-top">
+                        <strong className="mono">{s.shortCode}</strong>
+                        <span className={`status-pill status-${s.status}`}>{s.status}</span>
+                      </div>
+                      <div className="sticker-meta mono">
+                        {s.sizeTier} ({s.widthMm}×{s.heightMm}mm) · {s.finish} · Qty {s.quantity} ·
+                        KES {s.totalPrice}
+                      </div>
+                      {(s.customerName || s.customerPhone) && (
+                        <div className="sticker-customer">
+                          {s.customerName || 'Customer'} {s.customerPhone ? `· ${s.customerPhone}` : ''}
+                        </div>
+                      )}
+                      {s.notes && <div className="sticker-customer mono">Note: {s.notes}</div>}
+                      <div className="sticker-actions">
+                        {hasPerm('sheets:manage') && (
+                          <button
+                            type="button"
+                            className="btn btn-primary"
+                            onClick={() => handleAddToSheet(s)}
+                          >
+                            <Icon name="Plus" size={14} />
+                            <span>Add {s.quantity} to A4</span>
+                          </button>
+                        )}
+                        {hasPerm('orders:edit') && (
+                          <>
+                            <button
