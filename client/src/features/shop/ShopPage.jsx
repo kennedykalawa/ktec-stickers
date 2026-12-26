@@ -130,3 +130,36 @@ export function ShopPage({ onCustomizeSticker, onGoToStudio }) {
           <p className="mono">Loading Ktec Stickers shop...</p>
         </div>
       ) : filtered.length === 0 ? (
+        <div className="card">
+          <p className="mono">
+            No shop stickers available yet. Create your own custom sticker in the Studio!
+          </p>
+        </div>
+      ) : (
+        <div className="shop-grid">
+          {filtered.map((item) => {
+            const baseTier =
+              catalog.sizeTiers.find((t) => t.id === item.defaultSizeTier) ||
+              catalog.sizeTiers[0];
+            return (
+              <div
+                key={item.id}
+                className="card shop-card"
+                onContextMenu={(e) => e.preventDefault()}
+              >
+                <div className="shop-img-wrap">
+                  <img
+                    src={item.imageUrl}
+                    alt={item.title}
+                    draggable={false}
+                    className="shop-img protected-media"
+                  />
+                  <div className="preview-shield" aria-hidden="true" />
+                </div>
+                <div className="shop-card-body">
+                  <span className="sample-cat mono">{item.category}</span>
+                  <h3 className="shop-card-title">{item.title}</h3>
+                  <span className="mono shop-card-price">
+                    From KES {baseTier?.unitPriceKes || 20}
+                  </span>
+                </div>
