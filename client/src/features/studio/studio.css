@@ -213,3 +213,46 @@ input[type="range"] {
 }
 
 .total-amount {
+  font-size: 22px;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.total-breakdown {
+  font-size: 12px;
+  color: #64748b;
+}
+
+.btn-lg {
+  padding: 12px 18px;
+  font-size: 15px;
+}
+
+.alert-error {
+  padding: 10px 14px;
+  margin-bottom: 12px;
+  border-radius: 8px;
+  background-color: #fef2f2;
+  border: 1px solid #fecaca;
+  color: #b91c1c;
+  font-size: 14px;
+}
+
+.canvas-mode-bar {
+  margin-bottom: 10px;
+}
+
+.canvas-mode-label {
+  font-size: 12px;
+  color: #475569;
+}
+
+.shop-gallery-block {
+  margin-bottom: 14px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.shop-sample-thumb {
+  width: 100%;
+  height: 64px;
