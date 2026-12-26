@@ -283,3 +283,65 @@ export function TeamManager({ currentAdmin }) {
                         <button
                           type="button"
                           className="btn btn-danger"
+                          onClick={() => handleDelete(a)}
+                        >
+                          Delete
+                        </button>
+                      </div>
+                    )}
+                  </div>
+
+                  {a.role !== 'super_admin' && (
+                    <div className="perm-grid">
+                      {availablePerms.map((perm) => (
+                        <label key={perm} className="perm-check">
+                          <input
+                            type="checkbox"
+                            checked={a.permissions?.includes(perm)}
+                            onChange={() => handleToggleExistingPerm(a, perm)}
+                          />
+                          <span>{PERMISSION_LABELS[perm] || perm}</span>
+                        </label>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </div>
+
+      {resetTarget && (
+        <div className="modal-backdrop" role="dialog" aria-modal="true">
+          <form className="card modal-card" onSubmit={handleResetPassword}>
+            <div className="modal-header">
+              <h3>Reset Password · {resetTarget.username}</h3>
+              <button
+                type="button"
+                className="btn btn-secondary"
+                onClick={() => setResetTarget(null)}
+              >
+                <Icon name="X" size={16} />
+              </button>
+            </div>
+            <div className="control-group">
+              <label className="control-label">New Password (min 6 chars)</label>
+              <input
+                type="password"
+                className="input-field"
+                required
+                minLength={6}
+                value={newPassword}
+                onChange={(e) => setNewPassword(e.target.value)}
+              />
+            </div>
+            <button type="submit" className="btn btn-primary">
+              Save New Password
+            </button>
+          </form>
+        </div>
+      )}
+    </div>
+  );
+}
