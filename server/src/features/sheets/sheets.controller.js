@@ -10,3 +10,15 @@ export async function handleListSheets(_req, res, next) {
   }
 }
 
+export async function handleCreateSheet(req, res, next) {
+  try {
+    const sheet = await createPrintSheet(req.body || {});
+    await recordAudit({
+      req,
+      action: 'SHEET_SAVED',
+      target: `sheet:${sheet.id}`,
+      details: { title: sheet.title, count: sheet.layout?.length || 0 },
+    });
+    res.status(201).json({ sheet });
+  } catch (err) {
+    next(err);
