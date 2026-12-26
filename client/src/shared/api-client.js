@@ -8,3 +8,13 @@ export function setAdminToken(token) {
 }
 
 export function getAdminToken() {
+  return inMemoryAdminToken;
+}
+
+export async function apiRequest(path, options = {}) {
+  const headers = { ...(options.headers || {}) };
+
+  if (!(options.body instanceof FormData) && !headers['Content-Type']) {
+    headers['Content-Type'] = 'application/json';
+  }
+  if (inMemoryAdminToken) {
