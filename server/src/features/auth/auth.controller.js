@@ -17,3 +17,22 @@ export async function handleLogin(req, res, next) {
 }
 
 export function handleMe(req, res) {
+  res.json({ admin: req.admin });
+}
+
+export async function handleListAdmins(_req, res, next) {
+  try {
+    const admins = await getAllAdmins();
+    res.json({ admins, availablePermissions: ALL_PERMISSIONS });
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function handleCreateAdmin(req, res, next) {
+  try {
+    const admin = await createSubAdmin(req.body || {}, req.admin, req);
+    res.status(201).json({ admin });
+  } catch (err) {
+    next(err);
+  }
