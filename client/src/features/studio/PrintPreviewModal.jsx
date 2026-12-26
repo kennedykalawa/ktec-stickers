@@ -22,3 +22,27 @@ function packForPreview(items) {
         rowH = 0;
       }
       if (y + item.heightMm + margin > A4_H) {
+        overflowCount += 1;
+        continue;
+      }
+      placed.push({
+        key: `${item.id || 'cur'}-${i}`,
+        previewUrl: item.previewUrl,
+        x,
+        y,
+        w: item.widthMm,
+        h: item.heightMm,
+      });
+      x += item.widthMm + gap;
+      rowH = Math.max(rowH, item.heightMm);
+    }
+  });
+
+  return { placed, overflowCount };
+}
+
+export function PrintPreviewModal({ items, onClose }) {
+  const { placed, overflowCount } = packForPreview(items);
+
+  return (
+    <div
