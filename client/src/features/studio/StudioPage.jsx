@@ -601,3 +601,70 @@ export function StudioPage({ initialShopSticker = null, onClearInitialShopSticke
                       />
                     )}
                   </div>
+                </div>
+              )}
+            </div>
+          )}
+
+          {activeTab === 'image' && (
+            <div className="control-stack">
+              {!loadedImage ? (
+                <p className="section-hint">
+                  Upload a photo above or pick an illustrated sample to zoom, rotate, flip, or apply filters.
+                </p>
+              ) : (
+                <>
+                  <div className="control-row">
+                    <div className="control-group">
+                      <label className="control-label">Zoom ({Math.round(design.imageScale * 100)}%)</label>
+                      <input
+                        type="range"
+                        min="0.4"
+                        max="2.5"
+                        step="0.05"
+                        value={design.imageScale}
+                        onChange={(e) => updateDesign({ imageScale: Number(e.target.value) })}
+                      />
+                    </div>
+                    <div className="control-group">
+                      <label className="control-label">Rotate ({design.imageRotation}°)</label>
+                      <input
+                        type="range"
+                        min="-180"
+                        max="180"
+                        value={design.imageRotation}
+                        onChange={(e) => updateDesign({ imageRotation: Number(e.target.value) })}
+                      />
+                    </div>
+                  </div>
+                  <div className="control-row">
+                    <div className="control-group">
+                      <label className="control-label">Brightness ({design.brightness}%)</label>
+                      <input
+                        type="range"
+                        min="50"
+                        max="150"
+                        value={design.brightness}
+                        onChange={(e) => updateDesign({ brightness: Number(e.target.value) })}
+                      />
+                    </div>
+                    <div className="control-group">
+                      <label className="control-label">Contrast ({design.contrast}%)</label>
+                      <input
+                        type="range"
+                        min="50"
+                        max="150"
+                        value={design.contrast}
+                        onChange={(e) => updateDesign({ contrast: Number(e.target.value) })}
+                      />
+                    </div>
+                  </div>
+                  <div className="chip-row">
+                    <button
+                      type="button"
+                      className={`chip ${design.flipX ? 'chip-active' : ''}`}
+                      onClick={() => updateDesign({ flipX: !design.flipX })}
+                    >
+                      Flip Horizontal
+                    </button>
+                    <button
