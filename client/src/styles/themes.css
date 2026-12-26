@@ -20,3 +20,25 @@
 }
 
 [data-theme="dark"] .brand-tag {
+  color: #22d3ee;
+}
+
+[data-theme="dark"] .card {
+  background-color: #0a1633;
+  border-color: #164e63;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+}
+
+[data-theme="dark"] .btn-secondary {
+  background-color: #0f2147;
+  color: #e0f2fe;
+  border-color: #155e75;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+}
+
+[data-theme="dark"] .btn-secondary:hover:not(:disabled) {
+  background-color: #164e63;
+  border-color: #22d3ee;
+  color: #ffffff;
+}
+
