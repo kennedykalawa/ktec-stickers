@@ -10,3 +10,15 @@ export const pool = mysql.createPool({
   ssl: env.db.ssl ? { rejectUnauthorized: true } : undefined,
   waitForConnections: true,
   connectionLimit: 10,
+  queueLimit: 0,
+});
+
+export async function pingDatabase() {
+  const connection = await pool.getConnection();
+  try {
+    await connection.ping();
+    return true;
+  } finally {
+    connection.release();
+  }
+}
