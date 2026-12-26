@@ -1,54 +1,42 @@
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import { env } from '../../shared/config/env.js';
-import { countAdmins, createAdmin, findAdminByUsername } from './auth.repo.js';
+import { ALL_PERMISSIONS } from '../../shared/middleware/auth-guard.js';
+import { recordAudit } from '../audit/audit.service.js';
+import {
+  countSuperAdmins,
+  createAdmin,
+  deleteAdminById,
+  findAdminById,
+  findAdminByUsername,
+  listAllAdmins,
+  updateAdminRecord,
+} from './auth.repo.js';
 
-export async function loginAdmin({ username, password }) {
-  if (!username || !password) {
-    const err = new Error('Username and password are required');
-    err.status = 400;
-    throw err;
+function parsePermissions(raw) {
+  if (Array.isArray(raw)) return raw;
+  if (typeof raw === 'string') {
+    try {
+      const parsed = JSON.parse(raw);
+      return Array.isArray(parsed) ? parsed : [];
+    } catch {
+      return [];
+    }
   }
+  return [];
+}
 
-  const admin = await findAdminByUsername(username.trim());
-  if (!admin) {
-    const err = new Error('Invalid credentials');
-    err.status = 401;
-    throw err;
-  }
-
-  const matches = await bcrypt.compare(password, admin.password_hash);
-  if (!matches) {
-    const err = new Error('Invalid credentials');
-    err.status = 401;
-    throw err;
-  }
-
-  const token = jwt.sign(
-    { id: admin.id, username: admin.username, role: 'admin' },
-    env.jwtSecret,
-    { expiresIn: '1h' },
-  );
-
+function serializeAdmin(row) {
+  if (!row) return null;
+  const role = row.role || 'admin';
   return {
-    token,
-    admin: { id: admin.id, username: admin.username },
+    id: row.id,
+    username: row.username,
+    role,
+    permissions: role === 'super_admin' ? ALL_PERMISSIONS : parsePermissions(row.permissions),
+    isActive: Boolean(row.is_active),
+    createdBy: row.created_by || null,
+    createdAt: row.created_at,
   };
 }
 
-export async function setupInitialAdmin({ username, password }) {
-  const total = await countAdmins();
-  if (total > 0) {
-    const err = new Error('Initial admin already exists');
-    err.status = 409;
-    throw err;
-  }
-  if (!username || !password || password.length < 6) {
-    const err = new Error('Username and password (min 6 chars) are required');
-    err.status = 400;
-    throw err;
-  }
-
-  const hash = await bcrypt.hash(password, 10);
-  return createAdmin(username.trim(), hash);
-}
