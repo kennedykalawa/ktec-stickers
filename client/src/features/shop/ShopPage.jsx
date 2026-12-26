@@ -97,3 +97,36 @@ export function ShopPage({ onCustomizeSticker, onGoToStudio }) {
             Browse ready-made stickers uploaded by Ktec Stickers. Order directly or customize any design in the studio.
           </p>
         </div>
+        <button type="button" className="btn btn-primary" onClick={onGoToStudio}>
+          <Icon name="Palette" size={16} />
+          <span>Create Your Own Sticker</span>
+        </button>
+      </div>
+
+      <div className="card shop-filters">
+        <div className="chip-row">
+          {categories.map((cat) => (
+            <button
+              key={cat}
+              type="button"
+              className={`chip ${category === cat ? 'chip-active' : ''}`}
+              onClick={() => setCategory(cat)}
+            >
+              {cat}
+            </button>
+          ))}
+        </div>
+        <input
+          type="search"
+          className="input-field search-input"
+          placeholder="Search shop stickers..."
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+        />
+      </div>
+
+      {loading ? (
+        <div className="card">
+          <p className="mono">Loading Ktec Stickers shop...</p>
+        </div>
+      ) : filtered.length === 0 ? (
