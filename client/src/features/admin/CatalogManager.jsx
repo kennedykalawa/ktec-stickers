@@ -142,3 +142,27 @@ export function CatalogManager() {
         </div>
 
         <div className="header-actions">
+          <label className="btn btn-secondary upload-btn">
+            <Icon name="Upload" size={16} />
+            <span>Choose Stickers (Multiple)</span>
+            <input
+              type="file"
+              accept="image/*"
+              multiple
+              hidden
+              onChange={handleFilesSelected}
+            />
+          </label>
+          <label className="btn btn-secondary upload-btn">
+            <Icon name="FolderUp" size={16} />
+            <span>Choose Folder</span>
+            <input
+              type="file"
+              accept="image/*"
+              multiple
+              webkitdirectory=""
+              directory=""
+              hidden
+              onChange={handleFilesSelected}
+            />
+          </label>
