@@ -118,3 +118,27 @@ export async function ensurePricingTables(defaultTiers, defaultFinishes) {
     CREATE TABLE IF NOT EXISTS pricing_tiers (
       id VARCHAR(32) PRIMARY KEY,
       label VARCHAR(64) NOT NULL,
+      width_mm INT NOT NULL,
+      height_mm INT NOT NULL,
+      unit_price_kes DECIMAL(10, 2) NOT NULL,
+      sort_order INT NOT NULL DEFAULT 0
+    )
+  `);
+  await pool.execute(`
+    CREATE TABLE IF NOT EXISTS pricing_finishes (
+      id VARCHAR(32) PRIMARY KEY,
+      label VARCHAR(64) NOT NULL,
+      extra_per_unit_kes DECIMAL(10, 2) NOT NULL DEFAULT 0
+    )
+  `);
+
+  const [tierCount] = await pool.execute('SELECT COUNT(*) AS total FROM pricing_tiers');
+  if (Number(tierCount[0]?.total || 0) === 0) {
+    for (let i = 0; i < defaultTiers.length; i += 1) {
+      const t = defaultTiers[i];
+      await pool.execute(
+        'INSERT INTO pricing_tiers (id, label, width_mm, height_mm, unit_price_kes, sort_order) VALUES (?, ?, ?, ?, ?, ?)',
+        [t.id, t.label, t.widthMm, t.heightMm, t.unitPriceKes, i],
+      );
+    }
+  }
