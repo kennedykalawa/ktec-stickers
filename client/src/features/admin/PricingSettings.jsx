@@ -23,3 +23,28 @@ export function PricingSettings() {
       prev.map((t) => (t.id === id ? { ...t, [field]: value } : t)),
     );
   }
+
+  function updateFinish(id, field, value) {
+    setFinishes((prev) =>
+      prev.map((f) => (f.id === id ? { ...f, [field]: value } : f)),
+    );
+  }
+
+  async function handleSave(e) {
+    e.preventDefault();
+    setSaving(true);
+    setMessage('');
+    setError('');
+    try {
+      const data = await apiRequest('/api/stickers/pricing', {
+        method: 'PUT',
+        body: JSON.stringify({ sizeTiers, finishes }),
+      });
+      setSizeTiers(data.sizeTiers);
+      setFinishes(data.finishes);
+      setMessage('Pricing updated! Customers will see the new prices immediately.');
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setSaving(false);
+    }
