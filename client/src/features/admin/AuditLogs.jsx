@@ -68,3 +68,38 @@ export function AuditLogs() {
         </div>
       </div>
 
+      <div className="filter-row">
+        <select
+          className="input-field status-select"
+          value={actionFilter}
+          onChange={(e) => setActionFilter(e.target.value)}
+        >
+          <option value="">All Actions</option>
+          <option value="LOGIN_SUCCESS">LOGIN_SUCCESS</option>
+          <option value="LOGIN_FAILED">LOGIN_FAILED</option>
+          <option value="ADMIN_CREATED">ADMIN_CREATED</option>
+          <option value="ADMIN_UPDATED">ADMIN_UPDATED</option>
+          <option value="ADMIN_DELETED">ADMIN_DELETED</option>
+          <option value="STICKER_STATUS_CHANGED">STICKER_STATUS_CHANGED</option>
+          <option value="STICKER_EDITED">STICKER_EDITED</option>
+          <option value="CATALOG_UPLOADED">CATALOG_UPLOADED</option>
+          <option value="CATALOG_BATCH_DELETED">CATALOG_BATCH_DELETED</option>
+          <option value="PRICING_UPDATED">PRICING_UPDATED</option>
+          <option value="SHEET_SAVED">SHEET_SAVED</option>
+          <option value="SHEET_PRINTED">SHEET_PRINTED</option>
+        </select>
+        <input
+          type="search"
+          className="input-field search-input"
+          placeholder="Search admin, action, or target..."
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+        />
+      </div>
+
+      {error && <div className="alert-error">{error}</div>}
+
+      {loading ? (
+        <p className="mono">Loading audit logs...</p>
+      ) : logs.length === 0 ? (
+        <p className="mono">No audit events recorded yet.</p>
