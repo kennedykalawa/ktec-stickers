@@ -48,3 +48,28 @@ export function PricingSettings() {
     } finally {
       setSaving(false);
     }
+  }
+
+  return (
+    <form className="card pricing-settings-card" onSubmit={handleSave}>
+      <div className="admin-title-row">
+        <h3>Dynamic Pricing &amp; Size Settings (KES)</h3>
+        <button type="submit" className="btn btn-primary" disabled={saving}>
+          <Icon name="Save" size={16} />
+          <span>{saving ? 'Saving...' : 'Save Pricing'}</span>
+        </button>
+      </div>
+
+      {error && <div className="alert-error">{error}</div>}
+      {message && <div className="sheet-notice mono">{message}</div>}
+
+      <div className="pricing-tables">
+        <div>
+          <h4>Size Tiers</h4>
+          <div className="pricing-grid">
+            {sizeTiers.map((tier) => (
+              <div key={tier.id} className="pricing-row-card">
+                <strong className="mono">{tier.id}</strong>
+                <label className="control-label">
+                  Label
+                  <input
