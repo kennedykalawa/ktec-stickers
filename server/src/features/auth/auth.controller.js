@@ -36,3 +36,22 @@ export async function handleCreateAdmin(req, res, next) {
   } catch (err) {
     next(err);
   }
+}
+
+export async function handleUpdateAdmin(req, res, next) {
+  try {
+    const admin = await updateSubAdmin(Number(req.params.id), req.body || {}, req.admin, req);
+    res.json({ admin });
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function handleDeleteAdmin(req, res, next) {
+  try {
+    const result = await removeSubAdmin(Number(req.params.id), req.admin, req);
+    res.json(result);
+  } catch (err) {
+    next(err);
+  }
+}
