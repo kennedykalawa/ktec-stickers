@@ -79,3 +79,30 @@ export function PriceBar({
               type="number"
               min="1"
               max="1000"
+              className="input-field qty-input mono"
+              value={quantity}
+              onChange={(e) => onChangeQuantity(Math.max(1, Number(e.target.value) || 1))}
+            />
+            <button
+              type="button"
+              className="btn btn-secondary"
+              onClick={() => onChangeQuantity(quantity + 1)}
+              aria-label="Increase quantity"
+            >
+              +
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div className="control-row">
+        <div className="control-group">
+          <label className="control-label" htmlFor="cust-name">
+            Your Name (optional)
+          </label>
+          <input
+            id="cust-name"
+            type="text"
+            className="input-field"
+            placeholder="e.g. Amina"
+            value={customerName}
