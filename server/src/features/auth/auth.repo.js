@@ -24,3 +24,29 @@ export async function ensureAdminRbacColumns() {
 export async function findAdminByUsername(username) {
   await ensureAdminRbacColumns();
   const [rows] = await pool.execute(
+    'SELECT id, username, password_hash, role, permissions, is_active, created_at FROM admins WHERE username = ? LIMIT 1',
+    [username],
+  );
+  return rows[0] || null;
+}
+
+export async function findAdminById(id) {
+  await ensureAdminRbacColumns();
+  const [rows] = await pool.execute(
+    'SELECT id, username, role, permissions, is_active, created_by, created_at FROM admins WHERE id = ? LIMIT 1',
+    [id],
+  );
+  return rows[0] || null;
+}
+
+export async function listAllAdmins() {
+  await ensureAdminRbacColumns();
+  const [rows] = await pool.execute(
+    'SELECT id, username, role, permissions, is_active, created_by, created_at FROM admins ORDER BY id ASC',
+  );
+  return rows;
+}
+
+export async function createAdmin({
+  username,
+  passwordHash,
