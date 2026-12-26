@@ -34,3 +34,17 @@ export function createApp() {
       await pingDatabase();
       dbStatus = 'connected';
     } catch {
+      dbStatus = 'disconnected';
+    }
+    res.json({ status: 'ok', db: dbStatus });
+  });
+
+  app.use('/api/auth', authRouter);
+  app.use('/api/stickers', stickersRouter);
+  app.use('/api/sheets', sheetsRouter);
+
+  app.use(notFoundHandler);
+  app.use(errorHandler);
+
+  return app;
+}
