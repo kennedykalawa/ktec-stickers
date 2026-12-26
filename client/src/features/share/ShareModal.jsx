@@ -44,3 +44,26 @@ export function ShareModal({ sticker, onClose, onShared }) {
           <img
             src={sticker.imageUrl}
             alt={`Sticker ${sticker.shortCode}`}
+            draggable={false}
+            className="protected-preview-img"
+            onContextMenu={(e) => e.preventDefault()}
+          />
+          <div className="preview-watermark mono" aria-hidden="true">
+            KTEC STICKERS
+          </div>
+          <div className="preview-shield" aria-hidden="true" />
+        </div>
+
+        <div className="share-summary">
+          <div className="summary-row">
+            <span>Order Code</span>
+            <button type="button" className="code-pill mono" onClick={handleCopyCode}>
+              {sticker.shortCode} · {copied ? 'Copied' : 'Copy'}
+            </button>
+          </div>
+          <div className="summary-row">
+            <span>Size &amp; Finish</span>
+            <span className="mono">
+              {sticker.widthMm}×{sticker.heightMm}mm · {sticker.finish}
+            </span>
+          </div>
