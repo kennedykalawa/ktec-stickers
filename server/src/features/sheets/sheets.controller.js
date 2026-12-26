@@ -22,3 +22,15 @@ export async function handleCreateSheet(req, res, next) {
     res.status(201).json({ sheet });
   } catch (err) {
     next(err);
+  }
+}
+
+export async function handleMarkPrinted(req, res, next) {
+  try {
+    const sheet = await markSheetAsPrinted(Number(req.params.id));
+    await recordAudit({ req, action: 'SHEET_PRINTED', target: `sheet:${sheet.id}` });
+    res.json({ sheet });
+  } catch (err) {
+    next(err);
+  }
+}
