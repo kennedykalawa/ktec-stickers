@@ -348,3 +348,38 @@ export function SheetArranger({ items, onUpdateItems, onPrinted }) {
               type="button"
               className={`chip ${safePage === idx ? 'chip-active' : ''}`}
               onClick={() => setActivePage(idx)}
+            >
+              Page {idx + 1}
+            </button>
+          ))}
+        </div>
+      )}
+
+      {message && <div className="sheet-notice mono">{message}</div>}
+
+      {selectedItem && (
+        <div className="sheet-notice control-row">
+          <label className="control-label">
+            Selected ({selectedItem.shortCode}) Width (mm)
+            <input
+              type="number"
+              min="10"
+              max="210"
+              className="input-field mono"
+              value={selectedItem.widthMm}
+              onChange={(e) => handleResizeSelected('widthMm', e.target.value)}
+            />
+          </label>
+          <label className="control-label">
+            Height (mm)
+            <input
+              type="number"
+              min="10"
+              max="297"
+              className="input-field mono"
+              value={selectedItem.heightMm}
+              onChange={(e) => handleResizeSelected('heightMm', e.target.value)}
+            />
+          </label>
+          <div className="header-actions">
+            <button
