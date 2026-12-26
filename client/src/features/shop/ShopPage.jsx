@@ -31,3 +31,36 @@ export function ShopPage({ onCustomizeSticker, onGoToStudio }) {
       setLoading(false);
     });
   }, []);
+
+  const sampleShopItems = SAMPLE_STICKERS.filter((s) => s.imageUrl).map((s) => ({
+    id: `sample-${s.id}`,
+    title: s.label,
+    category: s.category,
+    imageUrl: s.imageUrl,
+    defaultSizeTier: 'small',
+  }));
+
+  const allItems = [...items, ...sampleShopItems];
+  const categories = ['All', ...new Set(allItems.map((i) => i.category))];
+  const filtered = allItems.filter((item) => {
+    const matchCat = category === 'All' || item.category === category;
+    const matchSearch =
+      !search.trim() || item.title.toLowerCase().includes(search.trim().toLowerCase());
+    return matchCat && matchSearch;
+  });
+
+  function openQuickOrder(item) {
+    setSelectedItem(item);
+    setSizeTier(item.defaultSizeTier || 'small');
+    setFinish('glossy');
+    setQuantity(1);
+    setNotes('');
+    setError('');
+  }
+
+  async function handleQuickOrderSubmit(e) {
+    e.preventDefault();
+    if (!selectedItem) return;
+    setOrdering(true);
+    setError('');
+    try {
