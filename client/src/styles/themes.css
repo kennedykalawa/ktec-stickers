@@ -1,0 +1,22 @@
+[data-theme="dark"] body {
+  background-color: #040b1a;
+  color: #e2e8f0;
+}
+
+[data-theme="dark"] .app-shell {
+  background-color: #040b1a;
+  background-image: radial-gradient(#132347 1px, transparent 1px);
+}
+
+[data-theme="dark"] .app-header,
+[data-theme="dark"] .app-footer {
+  background-color: rgba(6, 18, 51, 0.94);
+  border-color: #164e63;
+}
+
+[data-theme="dark"] .brand,
+[data-theme="dark"] .footer-brand {
+  color: #f8fafc;
+}
+
+[data-theme="dark"] .brand-tag {
