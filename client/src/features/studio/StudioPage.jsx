@@ -65,3 +65,70 @@ export function StudioPage({ initialShopSticker = null, onClearInitialShopSticke
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
   const [savedSticker, setSavedSticker] = useState(null);
+  const [orderBag, setOrderBag] = useState([]);
+  const [previewItems, setPreviewItems] = useState(null);
+  const [shopCatalog, setShopCatalog] = useState([]);
+  const [dragTarget, setDragTarget] = useState('image');
+
+  const canvasRef = useRef(null);
+
+  useEffect(() => {
+    apiRequest('/api/stickers/pricing')
+      .then((data) => {
+        if (data?.sizeTiers?.length) setCatalog(data);
+      })
+      .catch(() => {});
+    apiRequest('/api/stickers/catalog')
+      .then((data) => {
+        if (data?.items) setShopCatalog(data.items);
+      })
+      .catch(() => {});
+  }, []);
+
+  useEffect(() => {
+    if (!initialShopSticker) return;
+    handleSelectShopSticker(initialShopSticker);
+    onClearInitialShopSticker?.();
+  }, [initialShopSticker]);
+
+  const pricing = computePrice(catalog, { sizeTier, finish, quantity });
+
+  function updateDesign(patch) {
+    setDesign((prev) => ({ ...prev, ...patch }));
+  }
+
+  function loadImageFile(file, onLoaded) {
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => onLoaded(img, reader.result);
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function handleForegroundUpload(e) {
+    loadImageFile(e.target.files?.[0], (img) => {
+      setLoadedImage(img);
+      updateDesign({
+        imageScale: 1,
+        imageRotation: 0,
+        imageOffsetX: 0,
+        imageOffsetY: 0,
+        flipX: false,
+        flipY: false,
+        brightness: 100,
+        contrast: 100,
+        grayscale: false,
+      });
+      setActiveTab('image');
+    });
+  }
+
+  function handleBackgroundUpload(e) {
+    loadImageFile(e.target.files?.[0], (img) => {
+      setLoadedBgImage(img);
+      updateDesign({ bgType: 'image' });
+      setActiveTab('background');
+    });
