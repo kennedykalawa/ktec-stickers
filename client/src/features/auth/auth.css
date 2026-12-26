@@ -1,0 +1,19 @@
+.auth-wrapper {
+  display: flex;
+  justify-content: center;
+  padding: 36px 16px;
+}
+
+.auth-card {
+  width: 100%;
+  max-width: 380px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.auth-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
