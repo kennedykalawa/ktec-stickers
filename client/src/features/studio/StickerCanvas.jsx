@@ -54,3 +54,31 @@ export function renderStickerToCanvas(
     ctx.fillStyle = design.bgColor || '#2563eb';
     ctx.fillRect(0, 0, w, h);
   } else if (design.bgType === 'gradient') {
+    const grad = ctx.createLinearGradient(0, 0, w, h);
+    grad.addColorStop(0, design.bgColor || '#2563eb');
+    grad.addColorStop(1, design.bgColor2 || '#7c3aed');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, w, h);
+  } else if (design.bgType === 'image' && loadedBgImage) {
+    const coverScale = Math.max(w / loadedBgImage.width, h / loadedBgImage.height);
+    const bgW = loadedBgImage.width * coverScale;
+    const bgH = loadedBgImage.height * coverScale;
+    ctx.drawImage(loadedBgImage, (w - bgW) / 2, (h - bgH) / 2, bgW, bgH);
+  }
+
+  // 2. Foreground uploaded image layer (with filters & flip)
+  if (loadedImage) {
+    const baseScale = Math.min(innerW / loadedImage.width, innerH / loadedImage.height);
+    const scale = baseScale * (design.imageScale || 1);
+    const drawW = loadedImage.width * scale;
+    const drawH = loadedImage.height * scale;
+
+    ctx.save();
+    ctx.translate(
+      w / 2 + (design.imageOffsetX || 0) * exportScale,
+      h / 2 + (design.imageOffsetY || 0) * exportScale,
+    );
+    ctx.rotate(((design.imageRotation || 0) * Math.PI) / 180);
+    ctx.scale(design.flipX ? -1 : 1, design.flipY ? -1 : 1);
+
+    const brightness = design.brightness ?? 100;
