@@ -103,3 +103,38 @@ export async function getDynamicPricingCatalog() {
       currency: 'KES',
       sizeTiers: tiers.map((t) => ({
         id: t.id,
+        label: t.label,
+        widthMm: Number(t.width_mm),
+        heightMm: Number(t.height_mm),
+        unitPriceKes: Number(t.unit_price_kes),
+        px300Dpi: {
+          width: mmTo300DpiPx(t.width_mm),
+          height: mmTo300DpiPx(t.height_mm),
+        },
+      })),
+      finishes: finishes.map((f) => ({
+        id: f.id,
+        label: f.label,
+        extraPerUnitKes: Number(f.extra_per_unit_kes),
+      })),
+    };
+  } catch {
+    return getPricingCatalog();
+  }
+}
+
+export async function updatePricingCatalog({ sizeTiers, finishes }) {
+  if (!Array.isArray(sizeTiers) || !Array.isArray(finishes)) {
+    const err = new Error('sizeTiers and finishes arrays are required');
+    err.status = 400;
+    throw err;
+  }
+  for (const t of sizeTiers) {
+    if (Number(t.unitPriceKes) < 1 || Number(t.widthMm) < 10 || Number(t.heightMm) < 10) {
+      const err = new Error(`Invalid pricing or dimensions for tier ${t.id}`);
+      err.status = 400;
+      throw err;
+    }
+  }
+  await ensurePricingTables(
+    Object.values(DEFAULT_SIZE_TIERS),
