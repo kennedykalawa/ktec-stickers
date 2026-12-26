@@ -36,3 +36,24 @@ export function createApp() {
   app.use('/uploads', express.static(path.resolve(process.cwd(), 'uploads')));
 
   app.get('/api/health', async (_req, res) => {
+    let dbStatus = 'disconnected';
+    try {
+      await pingDatabase();
+      dbStatus = 'connected';
+    } catch {
+      dbStatus = 'disconnected';
+    }
+    res.json({ status: 'ok', db: dbStatus });
+  });
+
+  app.use('/api/auth', authRouter);
+  app.use('/api/audit', auditRouter);
+  app.use('/api/stickers', stickersRouter);
+  app.use('/api/sheets', sheetsRouter);
+  app.use('/api/system', systemRouter);
+
+  app.use(notFoundHandler);
+  app.use(errorHandler);
+
+  return app;
+}
