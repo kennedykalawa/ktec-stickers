@@ -266,3 +266,70 @@ export function StudioPage({ initialShopSticker = null, onClearInitialShopSticke
         id: `bag-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
         name: design.text?.split('\n')[0] || 'Custom Sticker',
         blob,
+        previewUrl,
+        sizeTier,
+        finish,
+        quantity,
+        notes,
+        widthMm: pricing.tier.widthMm,
+        heightMm: pricing.tier.heightMm,
+        unitPrice: pricing.unitPrice,
+        totalPrice: pricing.totalPrice,
+        canvasJson: design,
+      },
+    ]);
+  }
+
+  function updateBagItem(id, patch) {
+    setOrderBag((prev) =>
+      prev.map((item) => {
+        if (item.id !== id) return item;
+        const next = { ...item, ...patch };
+        const calc = computePrice(catalog, {
+          sizeTier: next.sizeTier,
+          finish: next.finish,
+          quantity: next.quantity,
+        });
+        return {
+          ...next,
+          widthMm: calc.tier.widthMm,
+          heightMm: calc.tier.heightMm,
+          unitPrice: calc.unitPrice,
+          totalPrice: calc.totalPrice,
+        };
+      }),
+    );
+  }
+
+  function removeBagItem(id) {
+    setOrderBag((prev) => prev.filter((item) => item.id !== id));
+  }
+
+  function handleEditBagItem(item) {
+    const img = new Image();
+    img.onload = () => {
+      setLoadedImage(img);
+      setSizeTier(item.sizeTier);
+      setFinish(item.finish);
+      setQuantity(item.quantity);
+      setNotes(item.notes || '');
+      if (item.canvasJson) {
+        setDesign((prev) => ({ ...prev, ...item.canvasJson }));
+      } else {
+        setDesign((prev) => ({
+          ...prev,
+          bgType: 'transparent',
+          text: '',
+          imageScale: 1,
+          imageRotation: 0,
+          imageOffsetX: 0,
+          imageOffsetY: 0,
+        }));
+      }
+      setActiveTab('image');
+      removeBagItem(item.id);
+    };
+    img.src = item.previewUrl;
+  }
+
+  async function handleSendBagOrder() {
