@@ -169,3 +169,60 @@ export function TeamManager({ currentAdmin }) {
               required
               minLength={6}
               value={password}
+              onChange={(e) => setPassword(e.target.value)}
+            />
+          </div>
+          <div className="control-group">
+            <label className="control-label">Role</label>
+            <select
+              className="input-field"
+              value={role}
+              onChange={(e) => setRole(e.target.value)}
+            >
+              <option value="admin">Normal Admin (Custom Capabilities)</option>
+              <option value="super_admin">Super Admin (Full Access)</option>
+            </select>
+          </div>
+        </div>
+
+        {role === 'admin' && (
+          <div className="control-group">
+            <label className="control-label">Capability Presets &amp; Permissions</label>
+            <div className="chip-row">
+              <button
+                type="button"
+                className="chip"
+                onClick={() => setPermissions(ROLE_PRESETS.order_manager)}
+              >
+                Preset: Order Manager
+              </button>
+              <button
+                type="button"
+                className="chip"
+                onClick={() => setPermissions(ROLE_PRESETS.catalog_editor)}
+              >
+                Preset: Catalog Editor
+              </button>
+              <button
+                type="button"
+                className="chip"
+                onClick={() => setPermissions(ROLE_PRESETS.print_operator)}
+              >
+                Preset: Print Operator
+              </button>
+              <button
+                type="button"
+                className="chip"
+                onClick={() => setPermissions(ROLE_PRESETS.full_manager)}
+              >
+                Preset: All Except Users
+              </button>
+            </div>
+            <div className="perm-grid">
+              {availablePerms.map((perm) => (
+                <label key={perm} className="perm-check">
+                  <input
+                    type="checkbox"
+                    checked={permissions.includes(perm)}
+                    onChange={() => toggleNewPerm(perm)}
+                  />
