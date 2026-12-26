@@ -262,3 +262,91 @@
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
   gap: 12px;
+}
+
+.pricing-row-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  border-radius: 10px;
+  border: 1px solid #e2e8f0;
+  background-color: #f8fafc;
+}
+
+.admin-editor-modal {
+  max-width: 540px;
+}
+
+.admin-editor-preview {
+  display: flex;
+  justify-content: center;
+  padding: 12px;
+  border-radius: 10px;
+  background-color: #f1f5f9;
+}
+
+.catalog-manager {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.catalog-upload-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.catalog-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.catalog-item-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px;
+  border-radius: 10px;
+  border: 1.5px solid #e2e8f0;
+  background-color: #f8fafc;
+}
+
+.catalog-item-selected {
+  border-color: #0891b2;
+  background-color: #ecfeff;
+}
+
+.catalog-select-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.btn-danger {
+  background-color: #dc2626;
+  border-color: #b91c1c;
+  color: #ffffff;
+}
+
+.btn-danger:hover:not(:disabled) {
+  background-color: #b91c1c;
+}
+
+.team-layout,
+.team-list,
+.audit-panel,
+.health-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.team-create-card {
+  display: flex;
+  flex-direction: column;
