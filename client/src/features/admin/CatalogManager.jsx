@@ -22,3 +22,27 @@ export function CatalogManager() {
     } catch (err) {
       setError(err.message);
     }
+  }
+
+  useEffect(() => {
+    loadCatalog();
+  }, []);
+
+  function handleFilesSelected(e) {
+    const selected = Array.from(e.target.files || []).filter((f) =>
+      f.type.startsWith('image/'),
+    );
+    if (!selected.length) {
+      setError('No valid image files found in selection.');
+      return;
+    }
+    setError('');
+    setFiles(selected);
+  }
+
+  async function handleUpload(e) {
+    e.preventDefault();
+    if (!files.length) {
+      setError('Please choose one or more sticker images or a folder.');
+      return;
+    }
