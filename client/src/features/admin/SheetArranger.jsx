@@ -68,3 +68,38 @@ export function SheetArranger({ items, onUpdateItems, onPrinted }) {
   );
   const safePage = Math.min(activePage, totalPages - 1);
   const pageItems = items.filter((it) => (it.pageIndex || 0) === safePage);
+
+  function handlePointerDown(e, item) {
+    e.stopPropagation();
+    setSelectedUid(item.uid);
+    dragRef.current = {
+      uid: item.uid,
+      startX: e.clientX,
+      startY: e.clientY,
+      origXMm: item.xMm,
+      origYMm: item.yMm,
+    };
+  }
+
+  function handlePointerMove(e) {
+    if (!dragRef.current) return;
+    const { uid, startX, startY, origXMm, origYMm } = dragRef.current;
+    const dxMm = (e.clientX - startX) / SCREEN_PX_PER_MM;
+    const dyMm = (e.clientY - startY) / SCREEN_PX_PER_MM;
+
+    onUpdateItems(
+      items.map((it) =>
+        it.uid === uid
+          ? {
+              ...it,
+              xMm: Math.max(0, Math.min(A4_WIDTH_MM - it.widthMm, Math.round(origXMm + dxMm))),
+              yMm: Math.max(0, Math.min(A4_HEIGHT_MM - it.heightMm, Math.round(origYMm + dyMm))),
+            }
+          : it,
+      ),
+    );
+  }
+
+  function handlePointerUp() {
+    dragRef.current = null;
+  }
