@@ -85,3 +85,32 @@ flowchart TD
 
 ```mermaid
 stateDiagram-v2
+    [*] --> saved: Customer saves sticker or Order Bag
+    saved --> sent_whatsapp: Customer clicks "Send on WhatsApp"
+    sent_whatsapp --> paid: Admin confirms M-Pesa/cash payment
+    saved --> paid: Admin marks direct order paid
+    paid --> printed: Admin exports A4 Sheet & marks Printed
+    printed --> [*]
+```
+
+---
+
+## 4. Security & Authentication Flow
+
+```mermaid
+flowchart LR
+    User["Visitor at /"] -->|"Sees only Studio & Shop"| PublicUI["No Admin Links Visible"]
+    AdminUser["Admin visits /admin"] -->|"Token kept ONLY in RAM"| LoginForm["Credential-Only Login"]
+    LoginForm -->|"POST /api/auth/login"| RateLimit["Rate Limiter (10 tries / 15 min)"]
+    RateLimit -->|"bcrypt check + 1h JWT"| AdminPanel["Admin Dashboard"]
+    AdminPanel -->|"Leaves /admin or Refreshes"| Wiped["Token Wiped Immediately"]
+```
+
+- **No `localStorage` or `sessionStorage` tokens:** Leaving `/admin` or refreshing wipes the JWT from memory, requiring fresh credentials.
+- **No public signup:** Admin accounts are created only via CLI (`npm run seed:admin -- <user> <pass>`).
+- **Download Protection:** Public previews disable right-click/drag, remove download buttons, and overlay a `KTEC STICKERS` watermark while keeping the clean 300 DPI PNG on the server for printing.
+
+---
+
+## 5. MySQL Database Schema (ER Diagram)
+
