@@ -17,3 +17,22 @@ function parseCloudinaryUrl(url) {
 const storage = env.cloudinaryUrl
   ? multer.memoryStorage()
   : multer.diskStorage({
+      destination: (_req, _file, cb) => {
+        cb(null, UPLOAD_DIR);
+      },
+      filename: (_req, file, cb) => {
+        const ext = path.extname(file.originalname || '.png') || '.png';
+        const unique = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+        cb(null, `sticker-${unique}${ext}`);
+      },
+    });
+
+function fileFilter(_req, file, cb) {
+  const allowed = ['image/png', 'image/jpeg', 'image/webp'];
+  if (allowed.includes(file.mimetype)) {
+    cb(null, true);
+  } else {
+    const err = new Error('Only PNG, JPEG, and WEBP images are allowed');
+    err.status = 400;
+    cb(err);
+  }
