@@ -229,3 +229,36 @@ export function ShopPage({ onCustomizeSticker, onGoToStudio }) {
                 onChange={(e) => setSizeTier(e.target.value)}
               >
                 {catalog.sizeTiers.map((t) => (
+                  <option key={t.id} value={t.id}>
+                    {t.label} ({t.widthMm}×{t.heightMm}mm) — KES {t.unitPriceKes}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div className="control-row">
+              <div className="control-group">
+                <label className="control-label">Finish</label>
+                <select
+                  className="input-field"
+                  value={finish}
+                  onChange={(e) => setFinish(e.target.value)}
+                >
+                  {catalog.finishes.map((f) => (
+                    <option key={f.id} value={f.id}>
+                      {f.label}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div className="control-group">
+                <label className="control-label">Quantity</label>
+                <input
+                  type="number"
+                  min="1"
+                  max="1000"
+                  className="input-field mono"
+                  value={quantity}
+                  onChange={(e) => setQuantity(Math.max(1, Number(e.target.value) || 1))}
+                />
+              </div>
