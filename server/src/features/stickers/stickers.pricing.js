@@ -40,3 +40,24 @@ export const DEFAULT_FINISH_OPTIONS = {
 };
 
 export const SIZE_TIERS = DEFAULT_SIZE_TIERS;
+export const FINISH_OPTIONS = DEFAULT_FINISH_OPTIONS;
+
+export function mmTo300DpiPx(mm) {
+  return Math.round((Number(mm) * 300) / 25.4);
+}
+
+export function calculateStickerPrice(
+  { sizeTier, quantity = 1, finish = 'glossy' },
+  catalog = {
+    sizeTiers: Object.values(DEFAULT_SIZE_TIERS),
+    finishes: Object.values(DEFAULT_FINISH_OPTIONS),
+  },
+) {
+  const tier = catalog.sizeTiers.find((t) => t.id === sizeTier);
+  if (!tier) {
+    const err = new Error(`Invalid sizeTier: ${sizeTier}`);
+    err.status = 400;
+    throw err;
+  }
+
+  const finishOption = catalog.finishes.find((f) => f.id === finish);
