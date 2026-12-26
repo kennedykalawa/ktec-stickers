@@ -64,3 +64,25 @@
 }
 
 [data-theme="dark"] .sticker-hero-strip {
+  border-color: #0891b2;
+  background-color: #081c3a;
+}
+
+[data-theme="dark"] .sticker-hero-title {
+  color: #f8fafc;
+}
+
+[data-theme="dark"] .sticker-hero-sub,
+[data-theme="dark"] .footer-powered {
+  color: #94a3b8;
+}
+
+[data-theme="dark"] .footer-powered a {
+  color: #22d3ee;
+}
+
+[data-theme="dark"] .sticker-float-pill {
+  background-color: #0f2147;
+  color: #67e8f9;
+  border-color: #06b6d4;
+}
