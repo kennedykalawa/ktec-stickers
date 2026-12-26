@@ -214,3 +214,39 @@
 
 .sticker-hero-strip {
   display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 18px;
+  padding: 14px 18px;
+  border-radius: 14px;
+  border: 1.5px solid #67e8f9;
+  background-color: #ecfeff;
+}
+
+.sticker-hero-title {
+  margin: 0;
+  font-size: 18px;
+  color: #061233;
+}
+
+.sticker-hero-sub {
+  margin: 2px 0 0;
+  font-size: 13px;
+  color: #155e75;
+}
+
+.sticker-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.sticker-float-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
