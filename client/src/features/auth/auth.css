@@ -17,3 +17,23 @@
   align-items: center;
   gap: 10px;
 }
+
+.auth-header h2 {
+  margin: 0;
+  font-size: 18px;
+}
+
+.password-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.alert-success {
+  padding: 10px 14px;
+  border-radius: 8px;
+  background-color: #f0fdf4;
+  border: 1px solid #bbf7d0;
+  color: #166534;
+  font-size: 14px;
+}
