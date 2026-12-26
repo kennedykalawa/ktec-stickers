@@ -19,11 +19,11 @@ export const DEFAULT_PRICING = {
     },
     {
       id: 'half_a4',
-      label: 'Half A4',
-      widthMm: 148,
-      heightMm: 210,
+      label: 'Half A4 (Horizontal)',
+      widthMm: 210,
+      heightMm: 148,
       unitPriceKes: 150,
-      px300Dpi: { width: 1748, height: 2480 },
+      px300Dpi: { width: 2480, height: 1748 },
     },
     {
       id: 'a4',
@@ -41,16 +41,6 @@ export const DEFAULT_PRICING = {
   ],
 };
 
-export function computePrice(catalog, { sizeTier, finish, quantity }) {
-  const tier = catalog.sizeTiers.find((t) => t.id === sizeTier) || catalog.sizeTiers[0];
-  const finishObj = catalog.finishes.find((f) => f.id === finish) || catalog.finishes[0];
-  const qty = Math.max(1, Number(quantity) || 1);
-  const unitPrice = tier.unitPriceKes + finishObj.extraPerUnitKes;
-  return {
-    tier,
-    finish: finishObj,
-    quantity: qty,
-    unitPrice,
-    totalPrice: unitPrice * qty,
-  };
+function mmTo300DpiPx(mm) {
+  return Math.round((Number(mm) * 300) / 25.4);
 }
