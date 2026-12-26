@@ -109,3 +109,40 @@ export function AdminStickerEditor({ sticker, onClose, onSaved }) {
     } catch (err) {
       setError(err.message);
     } finally {
+      setSaving(false);
+    }
+  }
+
+  return (
+    <div className="modal-backdrop" role="dialog" aria-modal="true" aria-label="Edit Sticker">
+      <div className="card modal-card admin-editor-modal">
+        <div className="modal-header">
+          <h3>Admin Sticker Editor · {sticker.shortCode}</h3>
+          <button type="button" className="btn btn-secondary" onClick={onClose}>
+            <Icon name="X" size={16} />
+          </button>
+        </div>
+
+        {error && <div className="alert-error">{error}</div>}
+
+        <div className="admin-editor-preview">
+          <canvas ref={canvasRef} />
+        </div>
+
+        <div className="chip-row">
+          <label className="btn btn-secondary upload-btn">
+            <Icon name="Upload" size={14} />
+            <span>Replace Image</span>
+            <input type="file" accept="image/*" hidden onChange={(e) => handleUploadReplace(e, false)} />
+          </label>
+          <label className="btn btn-secondary upload-btn">
+            <Icon name="ImagePlus" size={14} />
+            <span>Add Background</span>
+            <input type="file" accept="image/*" hidden onChange={(e) => handleUploadReplace(e, true)} />
+          </label>
+          <button
+            type="button"
+            className={`chip ${design.flipX ? 'chip-active' : ''}`}
+            onClick={() => updateDesign({ flipX: !design.flipX })}
+          >
+            Flip H
