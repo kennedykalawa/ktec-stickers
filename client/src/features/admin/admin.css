@@ -194,3 +194,31 @@
 
 .a4-scroll {
   overflow: auto;
+  padding: 10px;
+  border-radius: 10px;
+  background-color: #e2e8f0;
+  display: flex;
+  justify-content: center;
+}
+
+.a4-page {
+  position: relative;
+  background-color: #ffffff;
+  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.14);
+  flex-shrink: 0;
+}
+
+.a4-item {
+  position: absolute;
+  cursor: grab;
+  user-select: none;
+  border: 1px dashed transparent;
+}
+
+.a4-item:hover,
+.a4-item-selected {
+  border-color: #2563eb;
+}
+
+.a4-item img {
+  width: 100%;
