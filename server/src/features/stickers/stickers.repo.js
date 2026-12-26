@@ -94,3 +94,27 @@ export async function markWhatsappSent(shortCode) {
   return findStickerByCode(shortCode);
 }
 
+export async function updateStickerStatus(shortCode, status) {
+  await pool.execute('UPDATE stickers SET status = ? WHERE short_code = ?', [
+    status,
+    shortCode,
+  ]);
+  return findStickerByCode(shortCode);
+}
+
+export async function updateStickerDesign(shortCode, { imagePath, canvasJson }) {
+  await pool.execute(
+    `UPDATE stickers
+     SET image_path = COALESCE(?, image_path),
+         canvas_json = ?
+     WHERE short_code = ?`,
+    [imagePath || null, canvasJson ? JSON.stringify(canvasJson) : null, shortCode],
+  );
+  return findStickerByCode(shortCode);
+}
+
+export async function ensurePricingTables(defaultTiers, defaultFinishes) {
+  await pool.execute(`
+    CREATE TABLE IF NOT EXISTS pricing_tiers (
+      id VARCHAR(32) PRIMARY KEY,
+      label VARCHAR(64) NOT NULL,
