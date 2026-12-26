@@ -24,3 +24,29 @@ const CASSETTE_SVG = svgToDataUrl(`
 const ROCKET_SVG = svgToDataUrl(`
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
   <path d="M100 22 C130 50 138 96 128 134 L72 134 C62 96 70 50 100 22 Z" fill="#f8fafc" stroke="#0f172a" stroke-width="7"/>
+  <circle cx="100" cy="82" r="16" fill="#38bdf8" stroke="#0f172a" stroke-width="6"/>
+  <path d="M72 110 L46 138 L72 134 Z" fill="#ef4444" stroke="#0f172a" stroke-width="6"/>
+  <path d="M128 110 L154 138 L128 134 Z" fill="#ef4444" stroke="#0f172a" stroke-width="6"/>
+  <path d="M84 138 L100 178 L116 138 Z" fill="#f59e0b" stroke="#0f172a" stroke-width="5"/>
+</svg>`);
+
+const COFFEE_SVG = svgToDataUrl(`
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <path d="M52 72 L136 72 L126 156 C125 164 118 170 110 170 L78 170 C70 170 63 164 62 156 Z" fill="#fef3c7" stroke="#451a03" stroke-width="7"/>
+  <path d="M136 86 C162 86 162 126 132 126" fill="none" stroke="#451a03" stroke-width="7" stroke-linecap="round"/>
+  <path d="M56 96 L132 96 L128 132 L60 132 Z" fill="#d97706"/>
+  <path d="M76 48 Q84 34 76 22 M96 48 Q104 34 96 22 M116 48 Q124 34 116 22" fill="none" stroke="#f59e0b" stroke-width="6" stroke-linecap="round"/>
+</svg>`);
+
+const SUN_AESTHETIC_SVG = svgToDataUrl(`
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <circle cx="100" cy="94" r="38" fill="#fbbf24" stroke="#0f172a" stroke-width="6"/>
+  <path d="M100 32 L100 46 M100 142 L100 156 M38 94 L52 94 M148 94 L162 94 M56 50 L66 60 M134 128 L144 138 M144 50 L134 60 M66 128 L56 138" stroke="#f59e0b" stroke-width="7" stroke-linecap="round"/>
+  <path d="M44 134 C44 118 68 112 78 122 C86 106 116 106 124 122 C136 114 158 120 158 136 C158 150 144 156 128 156 L68 156 C52 156 44 148 44 134 Z" fill="#ffffff" stroke="#0f172a" stroke-width="6"/>
+</svg>`);
+
+const CROWN_GRAFFITI_SVG = svgToDataUrl(`
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <path d="M32 142 L26 62 L68 98 L100 42 L132 98 L174 62 L168 142 Z" fill="#facc15" stroke="#0f172a" stroke-width="8" stroke-linejoin="round"/>
+  <rect x="34" y="144" width="132" height="18" rx="6" fill="#ec4899" stroke="#0f172a" stroke-width="7"/>
+  <circle cx="26" cy="56" r="9" fill="#38bdf8" stroke="#0f172a" stroke-width="5"/>
