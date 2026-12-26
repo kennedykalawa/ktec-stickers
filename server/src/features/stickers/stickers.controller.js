@@ -9,6 +9,7 @@ import {
   getStickerByCode,
   recordWhatsappShare,
   removeCatalogSticker,
+  removeCatalogStickersBatch,
   updatePricingCatalog,
 } from './stickers.service.js';
 
@@ -33,6 +34,15 @@ export async function handleAddCatalog(req, res, next) {
 export async function handleDeleteCatalog(req, res, next) {
   try {
     const result = await removeCatalogSticker(req.params.id);
+    res.json(result);
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function handleBatchDeleteCatalog(req, res, next) {
+  try {
+    const result = await removeCatalogStickersBatch(req.body?.ids);
     res.json(result);
   } catch (err) {
     next(err);

@@ -10,6 +10,7 @@ import {
 } from './stickers.pricing.js';
 import {
   deleteCatalogStickerById,
+  deleteCatalogStickersByIds,
   ensurePricingTables,
   fetchPricingFromDb,
   findStickerByCode,
@@ -316,4 +317,20 @@ export async function removeCatalogSticker(id) {
     throw err;
   }
   return { deleted: true };
+}
+
+export async function removeCatalogStickersBatch(ids) {
+  if (!Array.isArray(ids) || ids.length === 0) {
+    const err = new Error('Select at least one sticker to remove');
+    err.status = 400;
+    throw err;
+  }
+  const cleanIds = ids.map((id) => Number(id)).filter((id) => Number.isInteger(id) && id > 0);
+  if (!cleanIds.length) {
+    const err = new Error('No valid sticker IDs provided');
+    err.status = 400;
+    throw err;
+  }
+  const deletedCount = await deleteCatalogStickersByIds(cleanIds);
+  return { deletedCount };
 }

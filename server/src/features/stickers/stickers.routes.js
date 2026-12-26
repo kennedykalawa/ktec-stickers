@@ -4,6 +4,7 @@ import { getStoredImageById, stickerUpload } from '../../shared/middleware/uploa
 import {
   handleAddCatalog,
   handleAdminEditSticker,
+  handleBatchDeleteCatalog,
   handleCreateSticker,
   handleDeleteCatalog,
   handleGetPricing,
@@ -35,6 +36,7 @@ stickersRouter.get('/pricing', handleGetPricing);
 stickersRouter.put('/pricing', authGuard, handleUpdatePricing);
 stickersRouter.get('/catalog', handleListCatalog);
 stickersRouter.post('/catalog', authGuard, stickerUpload.single('image'), handleAddCatalog);
+stickersRouter.post('/catalog/batch-delete', authGuard, handleBatchDeleteCatalog);
 stickersRouter.delete('/catalog/:id', authGuard, handleDeleteCatalog);
 stickersRouter.post('/', stickerUpload.single('image'), handleCreateSticker);
 stickersRouter.get('/', authGuard, handleListAdminStickers);

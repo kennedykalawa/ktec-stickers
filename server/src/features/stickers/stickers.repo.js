@@ -222,3 +222,14 @@ export async function deleteCatalogStickerById(id) {
   const [result] = await pool.execute('DELETE FROM catalog_stickers WHERE id = ?', [id]);
   return result.affectedRows > 0;
 }
+
+export async function deleteCatalogStickersByIds(ids) {
+  if (!ids.length) return 0;
+  await ensureCatalogTable();
+  const placeholders = ids.map(() => '?').join(', ');
+  const [result] = await pool.execute(
+    `DELETE FROM catalog_stickers WHERE id IN (${placeholders})`,
+    ids,
+  );
+  return result.affectedRows;
+}

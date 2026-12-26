@@ -47,6 +47,8 @@ export function CatalogManager() {
   const [category, setCategory] = useState('Trending');
   const [defaultSizeTier, setDefaultSizeTier] = useState('small');
   const [files, setFiles] = useState([]);
+  const [selectedIds, setSelectedIds] = useState([]);
+  const [deletingBatch, setDeletingBatch] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [progress, setProgress] = useState('');
   const [error, setError] = useState('');
@@ -127,10 +129,45 @@ export function CatalogManager() {
     }
   }
 
+  function toggleSelect(id) {
+    setSelectedIds((prev) =>
+      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id],
+    );
+  }
+
+  function handleSelectAllToggle() {
+    if (selectedIds.length === items.length) {
+      setSelectedIds([]);
+    } else {
+      setSelectedIds(items.map((item) => item.id));
+    }
+  }
+
+  async function handleBatchDelete() {
+    if (!selectedIds.length) return;
+    setDeletingBatch(true);
+    setError('');
+    setMessage('');
+    try {
+      const data = await apiRequest('/api/stickers/catalog/batch-delete', {
+        method: 'POST',
+        body: JSON.stringify({ ids: selectedIds }),
+      });
+      setItems((prev) => prev.filter((item) => !selectedIds.includes(item.id)));
+      setMessage(`Removed ${data.deletedCount} sticker(s) from the shop.`);
+      setSelectedIds([]);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setDeletingBatch(false);
+    }
+  }
+
   async function handleDelete(id) {
     try {
       await apiRequest(`/api/stickers/catalog/${id}`, { method: 'DELETE' });
       setItems((prev) => prev.filter((item) => item.id !== id));
+      setSelectedIds((prev) => prev.filter((item) => item !== id));
     } catch (err) {
       setError(err.message);
     }
@@ -231,30 +268,75 @@ export function CatalogManager() {
       </form>
 
       <div className="card">
-        <h3>Published Shop Stickers ({items.length})</h3>
+        <div className="admin-title-row">
+          <h3>Published Shop Stickers ({items.length})</h3>
+          {items.length > 0 && (
+            <div className="header-actions">
+              <button
+                type="button"
+                className="btn btn-secondary"
+                onClick={handleSelectAllToggle}
+              >
+                <Icon name="CheckSquare" size={15} />
+                <span>
+                  {selectedIds.length === items.length ? 'Deselect All' : 'Select All'}
+                </span>
+              </button>
+              {selectedIds.length > 0 && (
+                <button
+                  type="button"
+                  className="btn btn-danger"
+                  disabled={deletingBatch}
+                  onClick={handleBatchDelete}
+                >
+                  <Icon name="Trash2" size={15} />
+                  <span>
+                    {deletingBatch
+                      ? 'Removing...'
+                      : `Remove Selected (${selectedIds.length})`}
+                  </span>
+                </button>
+              )}
+            </div>
+          )}
+        </div>
         {items.length === 0 ? (
           <p className="mono section-hint">No admin stickers uploaded yet.</p>
         ) : (
           <div className="catalog-grid">
-            {items.map((item) => (
-              <div key={item.id} className="catalog-item-card">
-                <img src={item.imageUrl} alt={item.title} className="catalog-item-img" />
-                <div className="catalog-item-meta">
-                  <strong>{item.title}</strong>
-                  <span className="mono section-hint">
-                    {item.category} · {item.defaultSizeTier}
-                  </span>
-                </div>
-                <button
-                  type="button"
-                  className="btn btn-secondary"
-                  onClick={() => handleDelete(item.id)}
+            {items.map((item) => {
+              const isSelected = selectedIds.includes(item.id);
+              return (
+                <div
+                  key={item.id}
+                  className={`catalog-item-card ${isSelected ? 'catalog-item-selected' : ''}`}
                 >
-                  <Icon name="Trash2" size={14} />
-                  <span>Remove</span>
-                </button>
-              </div>
-            ))}
+                  <label className="catalog-select-row">
+                    <input
+                      type="checkbox"
+                      checked={isSelected}
+                      onChange={() => toggleSelect(item.id)}
+                    />
+                    <span className="mono">Select</span>
+                  </label>
+                  <img src={item.imageUrl} alt={item.title} className="catalog-item-img" />
+                  <div className="catalog-item-meta">
+                    <strong>{item.title}</strong>
+                    <span className="mono section-hint">
+                      {item.category} · {item.defaultSizeTier}
+                    </span>
+                  </div>
+                  <button
+                    type="button"
+                    className="btn btn-secondary"
+                    onClick={() => handleDelete(item.id)}
+                  >
+                    <Icon name="Trash2" size={14} />
+                    <span>Remove</span>
+                  </button>
+                </div>
+              );
+            })}
           </div>
         )}
       </div>

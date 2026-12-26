@@ -311,8 +311,31 @@
   gap: 8px;
   padding: 10px;
   border-radius: 10px;
-  border: 1px solid #e2e8f0;
+  border: 1.5px solid #e2e8f0;
   background-color: #f8fafc;
+}
+
+.catalog-item-selected {
+  border-color: #0891b2;
+  background-color: #ecfeff;
+}
+
+.catalog-select-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.btn-danger {
+  background-color: #dc2626;
+  border-color: #b91c1c;
+  color: #ffffff;
+}
+
+.btn-danger:hover:not(:disabled) {
+  background-color: #b91c1c;
 }
 
 .catalog-item-img {
