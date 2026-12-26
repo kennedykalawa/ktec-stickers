@@ -56,3 +56,32 @@ flowchart LR
     Login -->|"POST /api/auth/login"| Auth
     Orders -->|"GET/PUT /api/stickers"| Stickers
     Catalog -->|"POST /api/stickers/catalog"| Stickers
+    Pricing -->|"PUT /api/stickers/pricing"| Stickers
+    A4 -->|"POST /api/sheets"| Sheets
+```
+
+---
+
+## 2. How Each Feature Connects (Module Boundaries)
+
+```mermaid
+flowchart TD
+    AppJS["server/src/app.js"] --> AuthMod["features/auth"]
+    AppJS --> StickersMod["features/stickers"]
+    AppJS --> SheetsMod["features/sheets"]
+
+    SheetsMod -->|"Calls getStickersByCodes() & changeStickerStatus()"| StickersMod
+
+    AuthMod --> SharedMod["shared/ (db.js, env.js, auth-guard.js, rate-limit.js, upload.js)"]
+    StickersMod --> SharedMod
+    SheetsMod --> SharedMod
+```
+
+**Core Rule:** Features never query another feature's MySQL tables directly. `sheets` asks `stickers.service.js` for sticker metadata and status updates, keeping every module clean and replaceable.
+
+---
+
+## 3. Order Lifecycle (From Design to Printed A4 Sheet)
+
+```mermaid
+stateDiagram-v2
