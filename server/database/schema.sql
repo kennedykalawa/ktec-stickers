@@ -21,3 +21,26 @@ CREATE TABLE IF NOT EXISTS stickers (
   customer_name VARCHAR(100) NULL,
   customer_phone VARCHAR(32) NULL,
   size_tier ENUM('small', 'medium', 'half_a4', 'a4') NOT NULL,
+  width_mm INT NOT NULL,
+  height_mm INT NOT NULL,
+  quantity INT NOT NULL DEFAULT 1,
+  unit_price DECIMAL(10, 2) NOT NULL,
+  total_price DECIMAL(10, 2) NOT NULL,
+  finish ENUM('glossy', 'matte', 'transparent') NOT NULL DEFAULT 'glossy',
+  notes TEXT NULL,
+  image_path VARCHAR(255) NOT NULL,
+  canvas_json JSON NULL,
+  status ENUM('saved', 'sent_whatsapp', 'paid', 'printed') NOT NULL DEFAULT 'saved',
+  whatsapp_sent_at DATETIME NULL,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  INDEX idx_stickers_status (status),
+  INDEX idx_stickers_created_at (created_at)
+);
+
+CREATE TABLE IF NOT EXISTS print_sheets (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  title VARCHAR(120) NOT NULL,
+  paper_size ENUM('a4') NOT NULL DEFAULT 'a4',
+  layout_json JSON NOT NULL,
+  status ENUM('draft', 'printed') NOT NULL DEFAULT 'draft',
