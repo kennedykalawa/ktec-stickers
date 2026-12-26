@@ -294,3 +294,44 @@ export function AdminStickerEditor({ sticker, onClose, onSaved }) {
             <label className="control-label">Brightness ({design.brightness ?? 100}%)</label>
             <input
               type="range"
+              min="50"
+              max="150"
+              value={design.brightness ?? 100}
+              onChange={(e) => updateDesign({ brightness: Number(e.target.value) })}
+            />
+          </div>
+          <div className="control-group">
+            <label className="control-label">Contrast ({design.contrast ?? 100}%)</label>
+            <input
+              type="range"
+              min="50"
+              max="150"
+              value={design.contrast ?? 100}
+              onChange={(e) => updateDesign({ contrast: Number(e.target.value) })}
+            />
+          </div>
+          <div className="control-group">
+            <label className="control-label">Text Size ({design.fontSize || 32}px)</label>
+            <input
+              type="range"
+              min="14"
+              max="72"
+              value={design.fontSize || 32}
+              onChange={(e) => updateDesign({ fontSize: Number(e.target.value) })}
+            />
+          </div>
+        </div>
+
+        <div className="header-actions">
+          <button type="button" className="btn btn-primary" disabled={saving} onClick={handleSave}>
+            <Icon name="Save" size={16} />
+            <span>{saving ? 'Saving...' : 'Save Changes'}</span>
+          </button>
+          <button type="button" className="btn btn-secondary" onClick={onClose}>
+            Cancel
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
