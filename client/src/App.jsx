@@ -70,3 +70,39 @@ export function App() {
               >
                 <Icon name="Palette" size={16} />
                 <span>Sticker Studio</span>
+              </button>
+              <button
+                type="button"
+                className={`btn ${publicTab === 'shop' ? 'btn-primary' : 'btn-secondary'}`}
+                onClick={() => setPublicTab('shop')}
+              >
+                <Icon name="Store" size={16} />
+                <span>Shop Stickers</span>
+              </button>
+            </>
+          ) : (
+            <a
+              className="btn btn-secondary"
+              href="/"
+              onClick={() => {
+                setAdminToken(null);
+                setAdmin(null);
+              }}
+            >
+              <Icon name="Palette" size={16} />
+              <span>Customer Studio</span>
+            </a>
+          )}
+          <button
+            type="button"
+            className="btn btn-secondary"
+            onClick={handleThemeToggle}
+            aria-label="Toggle dark mode"
+          >
+            <Icon name={theme === 'dark' ? 'Sun' : 'Moon'} size={16} />
+            <span>{theme === 'dark' ? 'Light' : 'Dark'}</span>
+          </button>
+        </div>
+      </header>
+
+      <main id="main-content" className="main-container">
