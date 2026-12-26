@@ -98,3 +98,28 @@ export function AdminDashboard({ onLogout }) {
               <span>Sticker Catalog</span>
             </button>
             <button
+              type="button"
+              className={`btn ${section === 'pricing' ? 'btn-primary' : 'btn-secondary'}`}
+              onClick={() => setSection('pricing')}
+            >
+              <Icon name="Sliders" size={16} />
+              <span>Pricing Settings</span>
+            </button>
+            <button type="button" className="btn btn-secondary" onClick={loadStickers}>
+              <Icon name="RefreshCw" size={16} />
+              <span>Refresh</span>
+            </button>
+            <button type="button" className="btn btn-secondary" onClick={onLogout}>
+              <Icon name="LogOut" size={16} />
+              <span>Sign Out</span>
+            </button>
+          </div>
+        </div>
+
+        {section === 'orders' && (
+          <div className="filter-row">
+            <div className="chip-row">
+              {STATUS_TABS.map((tab) => (
+                <button
+                  key={tab.id || 'all'}
+                  type="button"
