@@ -65,3 +65,49 @@ export function PrintPreviewModal({ items, onClose }) {
   const { placed, overflowCount } = packForPreview(items);
 
   return (
+    <div
+      className="modal-backdrop"
+      role="dialog"
+      aria-modal="true"
+      aria-label="A4 Print Preview"
+      onContextMenu={(e) => e.preventDefault()}
+    >
+      <div className="card modal-card print-preview-modal">
+        <div className="modal-header">
+          <div>
+            <h3>A4 Print Sheet Preview (210×297 mm)</h3>
+            <p className="mono section-hint">
+              Full A4 page view · {placed.length} sticker(s) on sheet
+              {overflowCount > 0 ? ` (+${overflowCount} on next A4 sheet)` : ''}
+            </p>
+          </div>
+          <button type="button" className="btn btn-secondary" onClick={onClose} aria-label="Close">
+            <Icon name="X" size={16} />
+          </button>
+        </div>
+
+        <div className="a4-customer-scroll">
+          <div className="a4-customer-sheet a4-responsive-sheet">
+            {placed.map((p) => (
+              <div
+                key={p.key}
+                className="a4-customer-item"
+                style={{
+                  left: `${(p.x / A4_W) * 100}%`,
+                  top: `${(p.y / A4_H) * 100}%`,
+                  width: `${(p.w / A4_W) * 100}%`,
+                  height: `${(p.h / A4_H) * 100}%`,
+                }}
+              >
+                <img src={p.previewUrl} alt="Sticker print preview" draggable={false} />
+              </div>
+            ))}
+            <div className="preview-watermark mono" aria-hidden="true">
+              KTEC STICKERS PRINT PREVIEW
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
