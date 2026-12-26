@@ -1,0 +1,33 @@
+import { useEffect, useState } from 'react';
+import { apiRequest } from '../../shared/api-client.js';
+import { Icon } from '../../shared/icons.jsx';
+import { ShareModal } from '../share/ShareModal.jsx';
+import { SAMPLE_STICKERS } from '../studio/sample-stickers.js';
+import { DEFAULT_PRICING, computePrice } from '../studio/studio-pricing.js';
+import './shop.css';
+
+export function ShopPage({ onCustomizeSticker, onGoToStudio }) {
+  const [items, setItems] = useState([]);
+  const [catalog, setCatalog] = useState(DEFAULT_PRICING);
+  const [category, setCategory] = useState('All');
+  const [search, setSearch] = useState('');
+  const [loading, setLoading] = useState(true);
+  const [selectedItem, setSelectedItem] = useState(null);
+  const [sizeTier, setSizeTier] = useState('small');
+  const [finish, setFinish] = useState('glossy');
+  const [quantity, setQuantity] = useState(1);
+  const [notes, setNotes] = useState('');
+  const [ordering, setOrdering] = useState(false);
+  const [error, setError] = useState('');
+  const [savedOrder, setSavedOrder] = useState(null);
+
+  useEffect(() => {
+    Promise.all([
+      apiRequest('/api/stickers/catalog').catch(() => ({ items: [] })),
+      apiRequest('/api/stickers/pricing').catch(() => DEFAULT_PRICING),
+    ]).then(([catData, priceData]) => {
+      setItems(catData.items || []);
+      if (priceData?.sizeTiers?.length) setCatalog(priceData);
+      setLoading(false);
+    });
+  }, []);
