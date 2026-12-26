@@ -46,3 +46,27 @@ export function CatalogManager() {
       setError('Please choose one or more sticker images or a folder.');
       return;
     }
+    setUploading(true);
+    setError('');
+    setMessage('');
+    let uploadedCount = 0;
+
+    try {
+      for (let i = 0; i < files.length; i += 1) {
+        const file = files[i];
+        setProgress(`Uploading ${i + 1} / ${files.length}...`);
+        const formData = new FormData();
+        formData.append('image', file);
+        const derivedTitle =
+          files.length === 1 && title.trim()
+            ? title.trim()
+            : file.name.replace(/\.[^.]+$/, '').replace(/[-_]+/g, ' ');
+        formData.append('title', derivedTitle);
+        formData.append('category', category);
+        formData.append('defaultSizeTier', defaultSizeTier);
+
+        await apiRequest('/api/stickers/catalog', {
+          method: 'POST',
+          body: formData,
+        });
+        uploadedCount += 1;
