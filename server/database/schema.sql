@@ -67,3 +67,10 @@ CREATE TABLE IF NOT EXISTS catalog_stickers (
   default_size_tier ENUM('small', 'medium', 'half_a4', 'a4') NOT NULL DEFAULT 'small',
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
+
+CREATE TABLE IF NOT EXISTS stored_images (
+  id VARCHAR(40) PRIMARY KEY,
+  mime_type VARCHAR(64) NOT NULL,
+  data MEDIUMBLOB NOT NULL,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);

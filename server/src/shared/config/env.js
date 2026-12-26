@@ -17,4 +17,5 @@ export const env = {
   whatsappNumber: process.env.WHATSAPP_BUSINESS_NUMBER || '254700000000',
   publicBaseUrl: process.env.PUBLIC_BASE_URL || 'http://localhost:5000',
   cloudinaryUrl: process.env.CLOUDINARY_URL || '',
+  storageMode: process.env.STORAGE_MODE || (process.env.DB_SSL === 'true' ? 'db' : 'local'),
 };

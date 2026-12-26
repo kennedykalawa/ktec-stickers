@@ -2,6 +2,7 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import multer from 'multer';
+import { pool } from '../config/db.js';
 import { env } from '../config/env.js';
 
 const UPLOAD_DIR = path.resolve(process.cwd(), 'uploads', 'stickers');
@@ -14,11 +15,13 @@ function parseCloudinaryUrl(url) {
   return { apiKey: match[1], apiSecret: match[2], cloudName: match[3] };
 }
 
+const useMemory = Boolean(env.cloudinaryUrl || env.storageMode === 'db');
+
 /**
- * Uses memory storage when CLOUDINARY_URL is configured (for ephemeral cloud hosts),
+ * Uses memory storage when saving to MySQL (STORAGE_MODE=db) or Cloudinary,
  * and falls back to local disk storage during local development.
  */
-const storage = env.cloudinaryUrl
+const storage = useMemory
   ? multer.memoryStorage()
   : multer.diskStorage({
       destination: (_req, _file, cb) => {
@@ -48,37 +51,72 @@ export const stickerUpload = multer({
   limits: { fileSize: 50 * 1024 * 1024 },
 });
 
+async function ensureStoredImagesTable() {
+  await pool.execute(`
+    CREATE TABLE IF NOT EXISTS stored_images (
+      id VARCHAR(40) PRIMARY KEY,
+      mime_type VARCHAR(64) NOT NULL,
+      data MEDIUMBLOB NOT NULL,
+      created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    )
+  `);
+}
+
+export async function getStoredImageById(id) {
+  await ensureStoredImagesTable();
+  const [rows] = await pool.execute(
+    'SELECT mime_type, data FROM stored_images WHERE id = ? LIMIT 1',
+    [id],
+  );
+  return rows[0] || null;
+}
+
 /**
- * Persists an uploaded image either to local disk or to Cloudinary via signed REST upload.
- * Returns a relative `/uploads/...` path locally or an HTTPS URL in cloud mode.
+ * Persists an uploaded image to Cloudinary, MySQL MEDIUMBLOB (STORAGE_MODE=db),
+ * or local disk depending on environment configuration.
  */
 export async function persistUploadedImage(file) {
   const creds = parseCloudinaryUrl(env.cloudinaryUrl);
-  if (!creds) {
-    return `/uploads/stickers/${file.filename}`;
+  if (creds) {
+    const timestamp = Math.floor(Date.now() / 1000);
+    const folder = 'ktec-stickers';
+    const signatureBase = `folder=${folder}&timestamp=${timestamp}${creds.apiSecret}`;
+    const signature = crypto.createHash('sha1').update(signatureBase).digest('hex');
+
+    const formData = new FormData();
+    formData.append(
+      'file',
+      new Blob([file.buffer], { type: file.mimetype }),
+      file.originalname || 'sticker.png',
+    );
+    formData.append('api_key', creds.apiKey);
+    formData.append('timestamp', String(timestamp));
+    formData.append('folder', folder);
+    formData.append('signature', signature);
+
+    const res = await fetch(`https://api.cloudinary.com/v1_1/${creds.cloudName}/image/upload`, {
+      method: 'POST',
+      body: formData,
+    });
+    const data = await res.json();
+    if (!res.ok || !data.secure_url) {
+      const err = new Error(data.error?.message || 'Cloudinary upload failed');
+      err.status = 502;
+      throw err;
+    }
+    return data.secure_url;
   }
 
-  const timestamp = Math.floor(Date.now() / 1000);
-  const folder = 'ktec-stickers';
-  const signatureBase = `folder=${folder}&timestamp=${timestamp}${creds.apiSecret}`;
-  const signature = crypto.createHash('sha1').update(signatureBase).digest('hex');
-
-  const formData = new FormData();
-  formData.append('file', new Blob([file.buffer], { type: file.mimetype }), file.originalname || 'sticker.png');
-  formData.append('api_key', creds.apiKey);
-  formData.append('timestamp', String(timestamp));
-  formData.append('folder', folder);
-  formData.append('signature', signature);
-
-  const res = await fetch(`https://api.cloudinary.com/v1_1/${creds.cloudName}/image/upload`, {
-    method: 'POST',
-    body: formData,
-  });
-  const data = await res.json();
-  if (!res.ok || !data.secure_url) {
-    const err = new Error(data.error?.message || 'Cloudinary upload failed');
-    err.status = 502;
-    throw err;
+  if (env.storageMode === 'db') {
+    await ensureStoredImagesTable();
+    const id = `img_${Date.now()}_${crypto.randomBytes(4).toString('hex')}`;
+    await pool.execute('INSERT INTO stored_images (id, mime_type, data) VALUES (?, ?, ?)', [
+      id,
+      file.mimetype,
+      file.buffer,
+    ]);
+    return `/api/stickers/files/${id}`;
   }
-  return data.secure_url;
+
+  return `/uploads/stickers/${file.filename}`;
 }

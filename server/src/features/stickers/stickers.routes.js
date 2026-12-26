@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import { authGuard } from '../../shared/middleware/auth-guard.js';
-import { stickerUpload } from '../../shared/middleware/upload.js';
+import { getStoredImageById, stickerUpload } from '../../shared/middleware/upload.js';
 import {
   handleAddCatalog,
   handleAdminEditSticker,
@@ -16,6 +16,20 @@ import {
 } from './stickers.controller.js';
 
 export const stickersRouter = Router();
+
+stickersRouter.get('/files/:id', async (req, res, next) => {
+  try {
+    const img = await getStoredImageById(req.params.id);
+    if (!img) {
+      return res.status(404).json({ error: 'Image not found' });
+    }
+    res.setHeader('Content-Type', img.mime_type);
+    res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+    return res.send(img.data);
+  } catch (err) {
+    return next(err);
+  }
+});
 
 stickersRouter.get('/pricing', handleGetPricing);
 stickersRouter.put('/pricing', authGuard, handleUpdatePricing);
