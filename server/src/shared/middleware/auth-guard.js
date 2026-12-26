@@ -38,3 +38,23 @@ export async function authGuard(req, res, next) {
   }
 
   try {
+    const payload = jwt.verify(token, env.jwtSecret);
+    const [rows] = await pool.execute(
+      'SELECT id, username, role, permissions, is_active FROM admins WHERE id = ? LIMIT 1',
+      [payload.id],
+    );
+    const admin = rows[0];
+    if (!admin || !admin.is_active) {
+      return res.status(401).json({ error: 'Account disabled or no longer exists' });
+    }
+
+    req.admin = {
+      id: admin.id,
+      username: admin.username,
+      role: admin.role || 'super_admin',
+      permissions:
+        admin.role === 'super_admin'
+          ? ALL_PERMISSIONS
+          : parsePermissions(admin.permissions),
+    };
+    return next();
