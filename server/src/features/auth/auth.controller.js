@@ -9,3 +9,15 @@ export async function handleLogin(req, res, next) {
   }
 }
 
+export async function handleSetup(req, res, next) {
+  try {
+    const admin = await setupInitialAdmin(req.body || {});
+    res.status(201).json({ admin });
+  } catch (err) {
+    next(err);
+  }
+}
+
+export function handleMe(req, res) {
+  res.json({ admin: req.admin });
+}
