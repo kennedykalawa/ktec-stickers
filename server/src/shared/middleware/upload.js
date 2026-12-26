@@ -36,3 +36,22 @@ function fileFilter(_req, file, cb) {
     err.status = 400;
     cb(err);
   }
+}
+
+export const stickerUpload = multer({
+  storage,
+  fileFilter,
+  limits: { fileSize: 50 * 1024 * 1024 },
+});
+
+export async function persistUploadedImage(file) {
+  const creds = parseCloudinaryUrl(env.cloudinaryUrl);
+  if (!creds) {
+    return `/uploads/stickers/${file.filename}`;
+  }
+
+  const timestamp = Math.floor(Date.now() / 1000);
+  const folder = 'ktec-stickers';
+  const signatureBase = `folder=${folder}&timestamp=${timestamp}${creds.apiSecret}`;
+  const signature = crypto.createHash('sha1').update(signatureBase).digest('hex');
+
