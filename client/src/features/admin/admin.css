@@ -86,3 +86,91 @@
   justify-content: space-between;
 }
 
+.sticker-meta {
+  font-size: 12px;
+  color: #475569;
+}
+
+.sticker-customer {
+  font-size: 13px;
+  color: #0f172a;
+}
+
+.sticker-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.status-select {
+  width: auto;
+}
+
+.status-pill {
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.status-saved {
+  background-color: #f1f5f9;
+  color: #475569;
+}
+
+.status-sent_whatsapp {
+  background-color: #dcfce7;
+  color: #166534;
+}
+
+.status-paid {
+  background-color: #dbeafe;
+  color: #1d4ed8;
+}
+
+.status-printed {
+  background-color: #ede9fe;
+  color: #6d28d9;
+}
+
+.sheet-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.sheet-header h3 {
+  margin: 0;
+  font-size: 16px;
+}
+
+.sheet-sub {
+  margin: 2px 0 10px;
+  font-size: 12px;
+  color: #64748b;
+}
+
+.sheet-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.sheet-title-input {
+  max-width: 190px;
+}
+
+.per-page-box {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+}
+
+.per-page-input {
+  width: 72px;
+}
+
+.a4-preview-cut-item {
