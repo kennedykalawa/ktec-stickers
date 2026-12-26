@@ -148,6 +148,11 @@ export async function ensurePricingTables(defaultTiers, defaultFinishes) {
         [t.id, t.label, t.widthMm, t.heightMm, t.unitPriceKes, i],
       );
     }
+  } else {
+    // Ensure half_a4 defaults to horizontal (210x148 mm) if it was seeded vertically
+    await pool.execute(
+      "UPDATE pricing_tiers SET width_mm = 210, height_mm = 148, label = 'Half A4 (Horizontal)' WHERE id = 'half_a4' AND width_mm = 148 AND height_mm = 210",
+    );
   }
 
   const [finishCount] = await pool.execute('SELECT COUNT(*) AS total FROM pricing_finishes');
