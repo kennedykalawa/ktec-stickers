@@ -143,3 +143,32 @@ erDiagram
     }
 
     catalog_stickers {
+        INT id PK
+        VARCHAR title
+        VARCHAR category
+        VARCHAR image_path
+        ENUM default_size_tier
+    }
+
+    pricing_tiers {
+        VARCHAR id PK
+        VARCHAR label
+        INT width_mm
+        INT height_mm
+        DECIMAL unit_price_kes
+    }
+
+    pricing_finishes {
+        VARCHAR id PK
+        VARCHAR label
+        DECIMAL extra_per_unit_kes
+    }
+
+    print_sheets {
+        INT id PK
+        VARCHAR title
+        ENUM paper_size "a4"
+        JSON layout_json
+        ENUM status "draft | printed"
+    }
+```
