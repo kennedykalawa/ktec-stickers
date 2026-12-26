@@ -64,3 +64,28 @@ export function LoginPage({ onSuccess }) {
               type={showPassword ? 'text' : 'password'}
               className="input-field"
               autoComplete="current-password"
+              placeholder="Enter password"
+              required
+              minLength={6}
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+            />
+            <button
+              type="button"
+              className="btn btn-secondary"
+              onClick={() => setShowPassword((prev) => !prev)}
+              aria-label={showPassword ? 'Hide password' : 'Show password'}
+            >
+              <Icon name={showPassword ? 'EyeOff' : 'Eye'} size={16} />
+            </button>
+          </div>
+        </div>
+
+        <button type="submit" className="btn btn-primary" disabled={loading}>
+          <Icon name="LogIn" size={16} />
+          <span>{loading ? 'Signing in...' : 'Sign In'}</span>
+        </button>
+      </form>
+    </div>
+  );
+}
