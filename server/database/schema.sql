@@ -32,3 +32,20 @@ CREATE TABLE IF NOT EXISTS stickers (
   updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   INDEX idx_stickers_status (status),
   INDEX idx_stickers_created_at (created_at)
+);
+
+CREATE TABLE IF NOT EXISTS print_sheets (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  title VARCHAR(120) NOT NULL,
+  paper_size ENUM('a4') NOT NULL DEFAULT 'a4',
+  layout_json JSON NOT NULL,
+  status ENUM('draft', 'printed') NOT NULL DEFAULT 'draft',
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS pricing_tiers (
+  id VARCHAR(32) PRIMARY KEY,
+  label VARCHAR(64) NOT NULL,
+  width_mm INT NOT NULL,
+  height_mm INT NOT NULL,
