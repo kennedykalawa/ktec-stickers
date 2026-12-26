@@ -38,3 +38,23 @@ export function SystemHealth() {
 
       {loading || !health ? (
         <p className="mono">Checking system health...</p>
+      ) : (
+        <div className="health-grid">
+          <div className="health-card">
+            <span className="control-label">Overall Status</span>
+            <strong className="mono health-big">{health.status.toUpperCase()}</strong>
+            <span className="mono section-hint">
+              DB Ping: {health.database.connected ? `${health.database.latencyMs} ms` : 'Disconnected'}
+            </span>
+          </div>
+
+          <div className="health-card">
+            <span className="control-label">Image Storage ({health.storage.mode})</span>
+            <strong className="mono health-big">{health.storage.dbImageMb} MB</strong>
+            <span className={`status-pill ${health.storage.alert === 'warning' ? 'status-disabled' : 'status-sent_whatsapp'}`}>
+              {health.storage.quotaPercent}% of {health.storage.freeQuotaGb} GB Free Quota
+            </span>
+          </div>
+
+          <div className="health-card">
+            <span className="control-label">Node.js Runtime</span>
