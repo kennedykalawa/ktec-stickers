@@ -226,3 +226,60 @@ export function TeamManager({ currentAdmin }) {
                     checked={permissions.includes(perm)}
                     onChange={() => toggleNewPerm(perm)}
                   />
+                  <span>{PERMISSION_LABELS[perm] || perm}</span>
+                </label>
+              ))}
+            </div>
+          </div>
+        )}
+
+        <div className="header-actions">
+          <button type="submit" className="btn btn-primary" disabled={saving}>
+            <Icon name="UserPlus" size={16} />
+            <span>{saving ? 'Creating...' : 'Create Admin'}</span>
+          </button>
+        </div>
+      </form>
+
+      <div className="card">
+        <h3>Admin Accounts ({admins.length})</h3>
+        {loading ? (
+          <p className="mono">Loading team...</p>
+        ) : (
+          <div className="team-list">
+            {admins.map((a) => {
+              const isSelf = a.id === currentAdmin?.id;
+              return (
+                <div key={a.id} className="team-member-card">
+                  <div className="team-member-top">
+                    <div>
+                      <strong className="mono">{a.username}</strong>{' '}
+                      <span className={`status-pill ${a.role === 'super_admin' ? 'status-paid' : 'status-saved'}`}>
+                        {a.role}
+                      </span>{' '}
+                      <span className={`status-pill ${a.isActive ? 'status-sent_whatsapp' : 'status-disabled'}`}>
+                        {a.isActive ? 'active' : 'disabled'}
+                      </span>
+                    </div>
+                    {!isSelf && (
+                      <div className="header-actions">
+                        <button
+                          type="button"
+                          className="btn btn-secondary"
+                          onClick={() => handleToggleActive(a)}
+                        >
+                          {a.isActive ? 'Disable' : 'Enable'}
+                        </button>
+                        <button
+                          type="button"
+                          className="btn btn-secondary"
+                          onClick={() => {
+                            setResetTarget(a);
+                            setNewPassword('');
+                          }}
+                        >
+                          Reset Password
+                        </button>
+                        <button
+                          type="button"
+                          className="btn btn-danger"
