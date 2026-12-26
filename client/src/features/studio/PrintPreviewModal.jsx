@@ -70,3 +70,30 @@ export function PrintPreviewModal({ items, onClose }) {
           <div
             className="a4-customer-sheet"
             style={{
+              width: `${Math.round(A4_W * PREVIEW_SCALE)}px`,
+              height: `${Math.round(A4_H * PREVIEW_SCALE)}px`,
+            }}
+          >
+            {placed.map((p) => (
+              <div
+                key={p.key}
+                className="a4-customer-item"
+                style={{
+                  left: `${p.x * PREVIEW_SCALE}px`,
+                  top: `${p.y * PREVIEW_SCALE}px`,
+                  width: `${p.w * PREVIEW_SCALE}px`,
+                  height: `${p.h * PREVIEW_SCALE}px`,
+                }}
+              >
+                <img src={p.previewUrl} alt="Sticker print preview" draggable={false} />
+              </div>
+            ))}
+            <div className="preview-watermark mono" aria-hidden="true">
+              KTEC STICKERS PRINT PREVIEW
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
