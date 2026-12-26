@@ -11,3 +11,16 @@ export async function loginAdmin({ username, password }) {
   }
 
   const admin = await findAdminByUsername(username.trim());
+  if (!admin) {
+    const err = new Error('Invalid credentials');
+    err.status = 401;
+    throw err;
+  }
+
+  const matches = await bcrypt.compare(password, admin.password_hash);
+  if (!matches) {
+    const err = new Error('Invalid credentials');
+    err.status = 401;
+    throw err;
+  }
+
