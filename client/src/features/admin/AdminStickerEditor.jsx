@@ -183,3 +183,40 @@ export function AdminStickerEditor({ sticker, onClose, onSaved }) {
                 >
                   {s}
                 </button>
+              ))}
+            </div>
+          </div>
+          <div className="control-group">
+            <label className="control-label">Background</label>
+            <div className="chip-row">
+              {['transparent', 'solid', 'gradient'].map((bg) => (
+                <button
+                  key={bg}
+                  type="button"
+                  className={`chip ${design.bgType === bg ? 'chip-active' : ''}`}
+                  onClick={() => updateDesign({ bgType: bg })}
+                >
+                  {bg}
+                </button>
+              ))}
+              {design.bgType !== 'transparent' && (
+                <input
+                  type="color"
+                  value={design.bgColor || '#ffffff'}
+                  onChange={(e) => updateDesign({ bgColor: e.target.value })}
+                />
+              )}
+              {design.bgType === 'gradient' && (
+                <input
+                  type="color"
+                  value={design.bgColor2 || '#e2e8f0'}
+                  onChange={(e) => updateDesign({ bgColor2: e.target.value })}
+                />
+              )}
+            </div>
+          </div>
+        </div>
+
+        <div className="control-row">
+          <div className="control-group">
+            <label className="control-label">Text Overlay</label>
