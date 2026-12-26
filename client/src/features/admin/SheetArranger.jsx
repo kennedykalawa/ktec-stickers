@@ -243,3 +243,38 @@ export function SheetArranger({ items, onUpdateItems, onPrinted }) {
   }
 
   async function handleMarkPrinted() {
+    if (!savedSheet) return;
+    try {
+      await apiRequest(`/api/sheets/${savedSheet.id}/printed`, { method: 'PATCH' });
+      setMessage(`Sheet #${savedSheet.id} and its stickers marked as Printed.`);
+      onPrinted?.();
+    } catch (err) {
+      setMessage(err.message);
+    }
+  }
+
+  return (
+    <div className="card sheet-panel">
+      <div className="sheet-header">
+        <div>
+          <h3>A4 Sheet Arranger (210×297 mm)</h3>
+          <p className="mono sheet-sub">
+            {items.length} total sticker(s) · Page {safePage + 1} of {totalPages} ({pageItems.length}{' '}
+            on this page)
+          </p>
+        </div>
+        <div className="sheet-actions">
+          <input
+            type="text"
+            className="input-field sheet-title-input"
+            value={title}
+            onChange={(e) => setTitle(e.target.value)}
+            aria-label="Sheet title"
+          />
+          <label className="per-page-box mono">
+            <span>Max / Page:</span>
+            <input
+              type="number"
+              min="0"
+              max="200"
+              className="input-field per-page-input mono"
