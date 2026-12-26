@@ -278,3 +278,31 @@
   max-width: 540px;
 }
 
+.admin-editor-preview {
+  display: flex;
+  justify-content: center;
+  padding: 12px;
+  border-radius: 10px;
+  background-color: #f1f5f9;
+}
+
+.catalog-manager {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.catalog-upload-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.catalog-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.catalog-item-card {
