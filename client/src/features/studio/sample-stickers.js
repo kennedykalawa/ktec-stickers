@@ -50,3 +50,29 @@ const CROWN_GRAFFITI_SVG = svgToDataUrl(`
   <path d="M32 142 L26 62 L68 98 L100 42 L132 98 L174 62 L168 142 Z" fill="#facc15" stroke="#0f172a" stroke-width="8" stroke-linejoin="round"/>
   <rect x="34" y="144" width="132" height="18" rx="6" fill="#ec4899" stroke="#0f172a" stroke-width="7"/>
   <circle cx="26" cy="56" r="9" fill="#38bdf8" stroke="#0f172a" stroke-width="5"/>
+  <circle cx="100" cy="36" r="10" fill="#ec4899" stroke="#0f172a" stroke-width="5"/>
+  <circle cx="174" cy="56" r="9" fill="#38bdf8" stroke="#0f172a" stroke-width="5"/>
+</svg>`);
+
+export const SAMPLE_STICKERS = [
+  // Graffiti / Streetwear
+  {
+    id: 'graf-spray',
+    category: 'Graffiti',
+    label: 'SPRAY CAN',
+    imageUrl: SPRAY_CAN_SVG,
+    design: {
+      shape: 'circle',
+      bgType: 'gradient',
+      bgColor: '#0f172a',
+      bgColor2: '#be185d',
+      borderWidth: 10,
+      borderColor: '#facc15',
+      text: 'STREET\nART',
+      fontFamily: "'DM Sans', sans-serif",
+      fontSize: 28,
+      textColor: '#ffffff',
+      textOutlineWidth: 6,
+      textOutlineColor: '#0f172a',
+      textRotation: -8,
+      textOffsetY: 56,
