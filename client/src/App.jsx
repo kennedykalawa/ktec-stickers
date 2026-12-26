@@ -94,3 +94,27 @@ export function App() {
             </a>
           )}
           <button
+            type="button"
+            className="btn btn-secondary"
+            onClick={handleThemeToggle}
+            aria-label="Toggle dark mode"
+          >
+            <Icon name={theme === 'dark' ? 'Sun' : 'Moon'} size={16} />
+            <span>{theme === 'dark' ? 'Light' : 'Dark'}</span>
+          </button>
+        </div>
+      </header>
+
+      <main id="main-content" className="main-container">
+        {isAdminRoute ? (
+          admin ? (
+            <AdminDashboard onLogout={handleLogout} />
+          ) : (
+            <LoginPage onSuccess={(loggedAdmin) => setAdmin(loggedAdmin)} />
+          )
+        ) : publicTab === 'shop' ? (
+          <ShopPage
+            onCustomizeSticker={handleCustomizeFromShop}
+            onGoToStudio={() => setPublicTab('studio')}
+          />
+        ) : (
