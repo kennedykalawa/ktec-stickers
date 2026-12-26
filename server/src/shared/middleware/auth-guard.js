@@ -18,3 +18,23 @@ function parsePermissions(raw) {
     try {
       const parsed = JSON.parse(raw);
       return Array.isArray(parsed) ? parsed : [];
+    } catch {
+      return [];
+    }
+  }
+  return [];
+}
+
+/**
+ * Verifies the Bearer JWT and loads the admin's current role, permissions,
+ * and `is_active` flag from MySQL so deactivated admins are revoked immediately.
+ */
+export async function authGuard(req, res, next) {
+  const header = req.headers.authorization || '';
+  const token = header.startsWith('Bearer ') ? header.slice(7) : null;
+
+  if (!token) {
+    return res.status(401).json({ error: 'Authentication required' });
+  }
+
+  try {
