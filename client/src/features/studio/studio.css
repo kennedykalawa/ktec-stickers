@@ -256,3 +256,46 @@ input[type="range"] {
 .shop-sample-thumb {
   width: 100%;
   height: 64px;
+  object-fit: contain;
+  border-radius: 6px;
+}
+
+[data-theme="dark"] .canvas-mode-label {
+  color: #94a3b8;
+}
+
+[data-theme="dark"] .shop-gallery-block {
+  border-bottom-color: #1e293b;
+}
+
+.protected-media {
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-user-drag: none;
+}
+
+.editor-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.editor-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 12px;
+  border-radius: 8px;
+  border: 1px solid #cbd5e1;
+  background-color: #f8fafc;
+  color: #334155;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.editor-tab-active {
+  background-color: #0891b2;
+  border-color: #0891b2;
