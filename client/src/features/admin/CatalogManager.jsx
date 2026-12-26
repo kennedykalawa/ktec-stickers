@@ -70,3 +70,27 @@ export function CatalogManager() {
           body: formData,
         });
         uploadedCount += 1;
+      }
+
+      setTitle('');
+      setFiles([]);
+      setProgress('');
+      setMessage(`Published ${uploadedCount} sticker(s) to Ktec Stickers shop!`);
+      loadCatalog();
+    } catch (err) {
+      setError(`${err.message} (${uploadedCount} uploaded before error)`);
+    } finally {
+      setUploading(false);
+      setProgress('');
+    }
+  }
+
+  async function handleDelete(id) {
+    try {
+      await apiRequest(`/api/stickers/catalog/${id}`, { method: 'DELETE' });
+      setItems((prev) => prev.filter((item) => item.id !== id));
+    } catch (err) {
+      setError(err.message);
+    }
+  }
+
