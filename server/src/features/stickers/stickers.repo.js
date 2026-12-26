@@ -46,3 +46,27 @@ export async function findStickerByCode(shortCode) {
     'SELECT * FROM stickers WHERE short_code = ? LIMIT 1',
     [shortCode],
   );
+  return rows[0] || null;
+}
+
+export async function findStickersByCodes(codes) {
+  if (!codes.length) return [];
+  const placeholders = codes.map(() => '?').join(', ');
+  const [rows] = await pool.execute(
+    `SELECT * FROM stickers WHERE short_code IN (${placeholders})`,
+    codes,
+  );
+  return rows;
+}
+
+export async function listStickers({ status, search, limit = 100 }) {
+  const conditions = [];
+  const params = [];
+
+  if (status) {
+    conditions.push('status = ?');
+    params.push(status);
+  }
+  if (search) {
+    conditions.push('(short_code LIKE ? OR customer_name LIKE ? OR customer_phone LIKE ?)');
+    const term = `%${search}%`;
