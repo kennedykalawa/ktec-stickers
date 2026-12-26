@@ -25,3 +25,30 @@ export function PriceBar({
       <div className="control-group">
         <label className="control-label">1. Sticker Size</label>
         <div className="tier-grid">
+          {catalog.sizeTiers.map((tier) => (
+            <button
+              key={tier.id}
+              type="button"
+              className={`tier-btn ${sizeTier === tier.id ? 'tier-btn-active' : ''}`}
+              onClick={() => onChangeSize(tier.id)}
+            >
+              <span className="tier-name">{tier.label}</span>
+              <span className="tier-meta mono">
+                {tier.widthMm}×{tier.heightMm}mm
+              </span>
+              <span className="tier-price mono">KES {tier.unitPriceKes}</span>
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div className="control-row">
+        <div className="control-group">
+          <label className="control-label" htmlFor="finish-select">
+            2. Material Finish
+          </label>
+          <select
+            id="finish-select"
+            className="input-field"
+            value={finish}
+            onChange={(e) => onChangeFinish(e.target.value)}
