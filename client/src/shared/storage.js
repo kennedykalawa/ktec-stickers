@@ -21,3 +21,26 @@ export const storage = {
       // Ignore
     }
   },
+  getSession(key, fallback = null) {
+    try {
+      const raw = window.sessionStorage.getItem(key);
+      return raw !== null ? raw : fallback;
+    } catch {
+      return fallback;
+    }
+  },
+  setSession(key, value) {
+    try {
+      window.sessionStorage.setItem(key, value);
+    } catch {
+      // Ignore
+    }
+  },
+  removeSession(key) {
+    try {
+      window.sessionStorage.removeItem(key);
+    } catch {
+      // Ignore
+    }
+  },
+};
