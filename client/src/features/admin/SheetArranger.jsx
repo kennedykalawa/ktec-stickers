@@ -418,3 +418,38 @@ export function SheetArranger({ items, onUpdateItems, onPrinted }) {
                 }}
                 onPointerDown={(e) => handlePointerDown(e, item)}
               >
+                <img src={item.imageUrl} alt={item.shortCode} draggable={false} />
+                {isSelected && (
+                  <div className="a4-item-tools" onPointerDown={(e) => e.stopPropagation()}>
+                    <button
+                      type="button"
+                      title="Rotate 90°"
+                      onClick={() => handleRotate(item.uid)}
+                    >
+                      ↻
+                    </button>
+                    <button
+                      type="button"
+                      title="Remove"
+                      onClick={() => handleRemove(item.uid)}
+                    >
+                      ×
+                    </button>
+                  </div>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      </div>
+
+      {showRealPreview && (
+        <div className="modal-backdrop" role="dialog" aria-modal="true" aria-label="Real A4 Preview">
+          <div className="card modal-card print-preview-modal">
+            <div className="modal-header">
+              <div>
+                <h3>
+                  Real A4 Print Preview · Page {safePage + 1}/{totalPages}
+                </h3>
+                <p className="mono section-hint">
+                  210×297 mm · {pageItems.length} sticker(s) · Dashed cut lines
