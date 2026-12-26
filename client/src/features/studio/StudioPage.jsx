@@ -400,3 +400,70 @@ export function StudioPage({ initialShopSticker = null, onClearInitialShopSticke
 
   return (
     <div className="studio-wrapper">
+      <div className="sticker-hero-strip">
+        <div>
+          <h1 className="sticker-hero-title">Custom Die-Cut Stickers, Made Your Way</h1>
+          <p className="sticker-hero-sub">
+            Upload your art, pick a Graffiti/Techie/Aesthetic sample, preview on A4, and order via WhatsApp.
+          </p>
+        </div>
+        <div className="sticker-pills">
+          <span className="sticker-float-pill mono">From KES 20</span>
+          <span className="sticker-float-pill mono">300 DPI Print</span>
+          <span className="sticker-float-pill mono">Waterproof Vinyl</span>
+        </div>
+      </div>
+
+      <div className="studio-layout">
+      <div className="studio-left">
+        <div className="card studio-preview-card">
+          <div className="studio-toolbar">
+            <label className="btn btn-primary upload-btn">
+              <Icon name="Upload" size={16} />
+              <span>Upload Sticker Image</span>
+              <input type="file" accept="image/*" hidden onChange={handleForegroundUpload} />
+            </label>
+            <label className="btn btn-secondary upload-btn">
+              <Icon name="ImagePlus" size={16} />
+              <span>Add Background</span>
+              <input type="file" accept="image/*" hidden onChange={handleBackgroundUpload} />
+            </label>
+            <label className="btn btn-secondary upload-btn">
+              <Icon name="FolderUp" size={16} />
+              <span>Upload Own Stickers (Bulk)</span>
+              <input
+                type="file"
+                accept="image/*"
+                multiple
+                hidden
+                onChange={handleBulkUpload}
+              />
+            </label>
+            <label className="btn btn-secondary upload-btn">
+              <Icon name="Folder" size={16} />
+              <span>Upload Folder</span>
+              <input
+                type="file"
+                accept="image/*"
+                multiple
+                webkitdirectory=""
+                directory=""
+                hidden
+                onChange={handleBulkUpload}
+              />
+            </label>
+            {loadedImage && (
+              <button
+                type="button"
+                className="btn btn-secondary"
+                onClick={() => setLoadedImage(null)}
+              >
+                <Icon name="Trash2" size={16} />
+                <span>Remove Image</span>
+              </button>
+            )}
+          </div>
+
+          <StickerCanvas
+            canvasRef={canvasRef}
+            design={design}
