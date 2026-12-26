@@ -118,3 +118,30 @@ export function App() {
             onGoToStudio={() => setPublicTab('studio')}
           />
         ) : (
+          <StudioPage
+            initialShopSticker={selectedShopSticker}
+            onClearInitialShopSticker={() => setSelectedShopSticker(null)}
+            onGoToShop={() => setPublicTab('shop')}
+          />
+        )}
+      </main>
+
+      <footer className="app-footer">
+        <div className="footer-inner">
+          <span className="footer-brand">
+            <KtecLogo size={22} />
+            <span>Ktec Stickers</span>
+          </span>
+          <span className="footer-powered mono">
+            Powered by{' '}
+            <a href={PORTFOLIO_URL} target="_blank" rel="noopener noreferrer">
+              Ktec
+            </a>
+          </span>
+        </div>
+      </footer>
+    </div>
+  );
+}
+
+export default App;
