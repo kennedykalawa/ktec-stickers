@@ -448,6 +448,12 @@ input[type="range"] {
   overflow: hidden;
 }
 
+.a4-responsive-sheet {
+  width: 100%;
+  max-width: 350px;
+  aspect-ratio: 210 / 297;
+}
+
 .a4-customer-item {
   position: absolute;
   border: 1px dashed #94a3b8;
