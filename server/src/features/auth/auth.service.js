@@ -24,3 +24,16 @@ export async function loginAdmin({ username, password }) {
     throw err;
   }
 
+  const token = jwt.sign(
+    { id: admin.id, username: admin.username, role: 'admin' },
+    env.jwtSecret,
+    { expiresIn: '1h' },
+  );
+
+  return {
+    token,
+    admin: { id: admin.id, username: admin.username },
+  };
+}
+
+export async function setupInitialAdmin({ username, password }) {
