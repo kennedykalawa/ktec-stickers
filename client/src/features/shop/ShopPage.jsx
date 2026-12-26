@@ -163,3 +163,36 @@ export function ShopPage({ onCustomizeSticker, onGoToStudio }) {
                     From KES {baseTier?.unitPriceKes || 20}
                   </span>
                 </div>
+                <div className="shop-card-actions">
+                  <button
+                    type="button"
+                    className="btn btn-primary"
+                    onClick={() => openQuickOrder(item)}
+                  >
+                    <Icon name="ShoppingBag" size={15} />
+                    <span>Order</span>
+                  </button>
+                  <button
+                    type="button"
+                    className="btn btn-secondary"
+                    onClick={() => onCustomizeSticker(item)}
+                  >
+                    <Icon name="Edit3" size={15} />
+                    <span>Customize</span>
+                  </button>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      )}
+
+      {selectedItem && (
+        <div
+          className="modal-backdrop"
+          role="dialog"
+          aria-modal="true"
+          onContextMenu={(e) => e.preventDefault()}
+        >
+          <form className="card modal-card" onSubmit={handleQuickOrderSubmit}>
+            <div className="modal-header">
