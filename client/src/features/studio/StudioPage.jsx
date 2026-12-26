@@ -534,3 +534,70 @@ export function StudioPage({ initialShopSticker = null, onClearInitialShopSticke
               <div className="chip-row sample-cats">
                 {SAMPLE_CATEGORIES.map((cat) => (
                   <button
+                    key={cat}
+                    type="button"
+                    className={`chip ${sampleCat === cat ? 'chip-active' : ''}`}
+                    onClick={() => setSampleCat(cat)}
+                  >
+                    {cat}
+                  </button>
+                ))}
+                {onGoToShop && (
+                  <button type="button" className="btn btn-secondary" onClick={onGoToShop}>
+                    <Icon name="Store" size={14} />
+                    <span>Open Full Shop →</span>
+                  </button>
+                )}
+              </div>
+              <div className="samples-grid">
+                {filteredSamples.map((sample) => (
+                  <button
+                    key={sample.id}
+                    type="button"
+                    className="sample-card"
+                    onClick={() => applySample(sample)}
+                  >
+                    <span className="sample-cat mono">{sample.category}</span>
+                    <span className="sample-label">{sample.label}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {activeTab === 'background' && (
+            <div className="control-row">
+              <div className="control-group">
+                <label className="control-label">Background Style</label>
+                <div className="chip-row">
+                  {['transparent', 'solid', 'gradient', 'image'].map((type) => (
+                    <button
+                      key={type}
+                      type="button"
+                      className={`chip ${design.bgType === type ? 'chip-active' : ''}`}
+                      onClick={() => updateDesign({ bgType: type })}
+                    >
+                      {type}
+                    </button>
+                  ))}
+                </div>
+              </div>
+              {(design.bgType === 'solid' || design.bgType === 'gradient') && (
+                <div className="control-group">
+                  <label className="control-label">Background Colors</label>
+                  <div className="chip-row">
+                    <input
+                      type="color"
+                      aria-label="Primary background color"
+                      value={design.bgColor}
+                      onChange={(e) => updateDesign({ bgColor: e.target.value })}
+                    />
+                    {design.bgType === 'gradient' && (
+                      <input
+                        type="color"
+                        aria-label="Secondary gradient color"
+                        value={design.bgColor2}
+                        onChange={(e) => updateDesign({ bgColor2: e.target.value })}
+                      />
+                    )}
+                  </div>
