@@ -94,3 +94,27 @@ export function CatalogManager() {
     }
   }
 
+  return (
+    <div className="catalog-manager">
+      <form className="card catalog-upload-card" onSubmit={handleUpload}>
+        <h3>Upload Stickers or Folder for Customers to View &amp; Order</h3>
+        {error && <div className="alert-error">{error}</div>}
+        {message && <div className="sheet-notice mono">{message}</div>}
+
+        <div className="control-row">
+          <div className="control-group">
+            <label className="control-label">Title (used for single upload; filename used for batch)</label>
+            <input
+              type="text"
+              className="input-field"
+              placeholder="e.g. Nairobi Graffiti Crown"
+              value={title}
+              onChange={(e) => setTitle(e.target.value)}
+            />
+          </div>
+          <div className="control-group">
+            <label className="control-label">Category</label>
+            <select
+              className="input-field"
+              value={category}
+              onChange={(e) => setCategory(e.target.value)}
