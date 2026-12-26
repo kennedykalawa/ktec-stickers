@@ -58,3 +58,26 @@ export function SystemHealth() {
 
           <div className="health-card">
             <span className="control-label">Node.js Runtime</span>
+            <strong className="mono health-big">{health.server.nodeVersion}</strong>
+            <span className="mono section-hint">
+              Uptime: {health.server.uptimeSeconds}s · RAM: {health.server.heapUsedMb} MB /{' '}
+              {health.server.rssMb} MB
+            </span>
+          </div>
+
+          <div className="health-card health-counts">
+            <span className="control-label">Database Table Counts</span>
+            <div className="mono counts-list">
+              <span>Admins: {health.database.counts.admins}</span>
+              <span>Orders/Stickers: {health.database.counts.stickers}</span>
+              <span>Catalog Stickers: {health.database.counts.catalogStickers}</span>
+              <span>Print Sheets: {health.database.counts.printSheets}</span>
+              <span>Stored Images: {health.database.counts.storedImages}</span>
+              <span>Audit Logs: {health.database.counts.auditLogs}</span>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
