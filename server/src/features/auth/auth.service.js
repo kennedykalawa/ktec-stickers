@@ -166,3 +166,45 @@ export async function updateSubAdmin(id, payload, actor, req) {
     err.status = 404;
     throw err;
   }
+
+  if (Number(id) === Number(actor.id) && payload.isActive === false) {
+    const err = new Error('You cannot disable your own active session');
+    err.status = 400;
+    throw err;
+  }
+
+  if (target.role === 'super_admin' && payload.role === 'admin') {
+    const supers = await countSuperAdmins();
+    if (supers <= 1) {
+      const err = new Error('At least one active super_admin is required');
+      err.status = 400;
+      throw err;
+    }
+  }
+
+  const patch = {};
+  if (payload.role === 'super_admin' || payload.role === 'admin') {
+    patch.role = payload.role;
+  }
+  if (Array.isArray(payload.permissions)) {
+    patch.permissions = payload.permissions.filter((p) => ALL_PERMISSIONS.includes(p));
+  }
+  if (typeof payload.isActive === 'boolean') {
+    patch.isActive = payload.isActive;
+  }
+  if (payload.password) {
+    if (payload.password.length < 6) {
+      const err = new Error('New password must be at least 6 characters');
+      err.status = 400;
+      throw err;
+    }
+    patch.passwordHash = await bcrypt.hash(payload.password, 10);
+  }
+
+  const updated = await updateAdminRecord(id, patch);
+
+  await recordAudit({
+    req,
+    actor,
+    action: 'ADMIN_UPDATED',
+    target: target.username,
