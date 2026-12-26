@@ -20,3 +20,25 @@ export function LoginPage({ onSuccess }) {
         body: JSON.stringify({ username, password }),
       });
       setAdminToken(data.token);
+      onSuccess(data.admin);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  return (
+    <div className="auth-wrapper">
+      <form className="card auth-card" onSubmit={handleSubmit}>
+        <div className="auth-header">
+          <Icon name="ShieldCheck" size={24} />
+          <h2>Ktec Stickers · Admin Sign In</h2>
+        </div>
+
+        {error && <div className="alert-error">{error}</div>}
+
+        <div className="control-group">
+          <label className="control-label" htmlFor="admin-user">
+            Username
+          </label>
