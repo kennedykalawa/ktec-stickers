@@ -44,3 +44,41 @@ export const DEFAULT_PRICING = {
 function mmTo300DpiPx(mm) {
   return Math.round((Number(mm) * 300) / 25.4);
 }
+
+export function computePrice(
+  catalog,
+  { sizeTier, finish, quantity, customWidthMm, customHeightMm },
+) {
+  const tier = catalog.sizeTiers.find((t) => t.id === sizeTier) || catalog.sizeTiers[0];
+  const finishObj = catalog.finishes.find((f) => f.id === finish) || catalog.finishes[0];
+  const qty = Math.max(1, Number(quantity) || 1);
+
+  let widthMm = Number(tier.widthMm);
+  let heightMm = Number(tier.heightMm);
+  let baseUnitPrice = Number(tier.unitPriceKes);
+
+  if (customWidthMm && customHeightMm) {
+    widthMm = Math.max(20, Math.min(210, Math.round(Number(customWidthMm))));
+    heightMm = Math.max(20, Math.min(297, Math.round(Number(customHeightMm))));
+    const baseArea = Math.max(1, Number(tier.widthMm) * Number(tier.heightMm));
+    const customArea = widthMm * heightMm;
+    baseUnitPrice = Math.max(20, Math.round((Number(tier.unitPriceKes) * customArea) / baseArea));
+  }
+
+  const unitPrice = baseUnitPrice + Number(finishObj.extraPerUnitKes);
+  return {
+    tier: {
+      ...tier,
+      widthMm,
+      heightMm,
+      px300Dpi: {
+        width: mmTo300DpiPx(widthMm),
+        height: mmTo300DpiPx(heightMm),
+      },
+    },
+    finish: finishObj,
+    quantity: qty,
+    unitPrice,
+    totalPrice: unitPrice * qty,
+  };
+}
