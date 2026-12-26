@@ -82,3 +82,31 @@ export function renderStickerToCanvas(
     ctx.scale(design.flipX ? -1 : 1, design.flipY ? -1 : 1);
 
     const brightness = design.brightness ?? 100;
+    const contrast = design.contrast ?? 100;
+    const grayscale = design.grayscale ? 100 : 0;
+    ctx.filter = `brightness(${brightness}%) contrast(${contrast}%) grayscale(${grayscale}%)`;
+
+    ctx.drawImage(loadedImage, -drawW / 2, -drawH / 2, drawW, drawH);
+    ctx.restore();
+  }
+
+  // 3. Text sticker layer
+  if (design.text && design.text.trim()) {
+    const fontSize = Math.round((design.fontSize || 34) * exportScale);
+    const weight = design.fontBold === false ? '500' : '700';
+    ctx.font = `${weight} ${fontSize}px ${design.fontFamily || "'DM Sans', sans-serif"}`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+
+    const lines = design.text.split('\n');
+    const lineHeight = fontSize * 1.18;
+
+    ctx.save();
+    ctx.translate(
+      w / 2 + (design.textOffsetX || 0) * exportScale,
+      h / 2 + (design.textOffsetY || 0) * exportScale,
+    );
+    ctx.rotate(((design.textRotation || 0) * Math.PI) / 180);
+
+    const startY = -((lines.length - 1) * lineHeight) / 2;
+    lines.forEach((line, idx) => {
