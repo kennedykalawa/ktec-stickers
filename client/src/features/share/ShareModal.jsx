@@ -21,3 +21,26 @@ export function ShareModal({ sticker, onClose, onShared }) {
   }
 
   function handleCopyCode() {
+    navigator.clipboard?.writeText(sticker.shortCode);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 1800);
+  }
+
+  return (
+    <div className="modal-backdrop" role="dialog" aria-modal="true" aria-label="Share Sticker">
+      <div className="card modal-card">
+        <div className="modal-header">
+          <h2>Saved to Ktec Stickers!</h2>
+          <button type="button" className="btn btn-secondary" onClick={onClose} aria-label="Close">
+            <Icon name="X" size={16} />
+          </button>
+        </div>
+
+        <div
+          className="share-preview"
+          onContextMenu={(e) => e.preventDefault()}
+          onDragStart={(e) => e.preventDefault()}
+        >
+          <img
+            src={sticker.imageUrl}
+            alt={`Sticker ${sticker.shortCode}`}
