@@ -49,3 +49,20 @@
   border-radius: 8px;
   background-color: #f1f5f9;
   overflow: hidden;
+}
+
+.shop-img {
+  max-height: 130px;
+  object-fit: contain;
+  pointer-events: none;
+}
+
+.shop-card-body {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.shop-card-title {
+  margin: 0;
+  font-size: 15px;
