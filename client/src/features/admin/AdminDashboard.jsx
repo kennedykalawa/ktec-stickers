@@ -49,3 +49,54 @@ export function AdminDashboard({ admin, onLogout }) {
       return;
     }
     setLoading(true);
+    setError('');
+    try {
+      const params = new URLSearchParams();
+      if (statusFilter) params.set('status', statusFilter);
+      if (search.trim()) params.set('search', search.trim());
+      const data = await apiRequest(`/api/stickers?${params.toString()}`);
+      setStickers(data.stickers || []);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setLoading(false);
+    }
+  }, [statusFilter, search, hasPerm]);
+
+  useEffect(() => {
+    loadStickers();
+  }, [loadStickers]);
+
+  async function handleStatusChange(shortCode, nextStatus) {
+    try {
+      await apiRequest(`/api/stickers/${encodeURIComponent(shortCode)}/status`, {
+        method: 'PATCH',
+        body: JSON.stringify({ status: nextStatus }),
+      });
+      loadStickers();
+    } catch (err) {
+      setError(err.message);
+    }
+  }
+
+  function handleAddToSheet(sticker) {
+    const copies = [];
+    for (let i = 0; i < sticker.quantity; i += 1) {
+      copies.push({
+        uid: `${sticker.shortCode}-${Date.now()}-${i}-${Math.random().toString(36).slice(2, 6)}`,
+        shortCode: sticker.shortCode,
+        imagePath: sticker.imagePath,
+        imageUrl: sticker.imageUrl,
+        widthMm: sticker.widthMm,
+        heightMm: sticker.heightMm,
+        xMm: 5,
+        yMm: 5,
+        rotationDeg: 0,
+      });
+    }
+    setSheetItems((prev) => autoPackItems([...prev, ...copies]));
+  }
+
+  return (
+    <div className="admin-layout">
+      <div className="card admin-toolbar">
