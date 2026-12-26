@@ -22,3 +22,27 @@ export async function insertSticker(sticker) {
       sticker.customerPhone || null,
       sticker.sizeTier,
       sticker.widthMm,
+      sticker.heightMm,
+      sticker.quantity,
+      sticker.unitPrice,
+      sticker.totalPrice,
+      sticker.finish,
+      sticker.notes || null,
+      sticker.imagePath,
+      sticker.canvasJson ? JSON.stringify(sticker.canvasJson) : null,
+      sticker.status || 'saved',
+    ],
+  );
+  return findStickerById(result.insertId);
+}
+
+export async function findStickerById(id) {
+  const [rows] = await pool.execute('SELECT * FROM stickers WHERE id = ? LIMIT 1', [id]);
+  return rows[0] || null;
+}
+
+export async function findStickerByCode(shortCode) {
+  const [rows] = await pool.execute(
+    'SELECT * FROM stickers WHERE short_code = ? LIMIT 1',
+    [shortCode],
+  );
