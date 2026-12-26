@@ -67,3 +67,27 @@ CREATE TABLE IF NOT EXISTS catalog_stickers (
   id INT AUTO_INCREMENT PRIMARY KEY,
   title VARCHAR(100) NOT NULL,
   category VARCHAR(48) NOT NULL DEFAULT 'Trending',
+  image_path VARCHAR(255) NOT NULL,
+  default_size_tier ENUM('small', 'medium', 'half_a4', 'a4') NOT NULL DEFAULT 'small',
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS stored_images (
+  id VARCHAR(40) PRIMARY KEY,
+  mime_type VARCHAR(64) NOT NULL,
+  data MEDIUMBLOB NOT NULL,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS audit_logs (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  actor_id INT NULL,
+  actor_username VARCHAR(64) NOT NULL,
+  action VARCHAR(64) NOT NULL,
+  target VARCHAR(128) NULL,
+  details_json JSON NULL,
+  ip_address VARCHAR(64) NULL,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  INDEX idx_audit_action (action),
+  INDEX idx_audit_created (created_at)
+);
