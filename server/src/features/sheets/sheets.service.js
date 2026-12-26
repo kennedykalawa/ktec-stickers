@@ -70,3 +70,21 @@ export async function createPrintSheet({ title, layout }) {
   const byCode = new Map(stickers.map((s) => [s.shortCode, s]));
 
   const hydratedLayout = validated.map((item) => {
+    const sticker = byCode.get(item.shortCode);
+    if (!sticker) {
+      const err = new Error(`Sticker not found for sheet: ${item.shortCode}`);
+      err.status = 404;
+      throw err;
+    }
+    return {
+      ...item,
+      imagePath: sticker.imagePath,
+    };
+  });
+
+  const created = await insertSheet({
+    title: cleanTitle,
+    paperSize: 'a4',
+    layoutJson: hydratedLayout,
+  });
+  return serializeSheet(created);
