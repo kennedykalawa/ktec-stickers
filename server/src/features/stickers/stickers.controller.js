@@ -17,3 +17,22 @@ export async function handleListCatalog(_req, res, next) {
     const items = await getCatalogStickers();
     res.json({ items });
   } catch (err) {
+    next(err);
+  }
+}
+
+export async function handleAddCatalog(req, res, next) {
+  try {
+    const item = await addCatalogSticker(req.body || {}, req.file);
+    res.status(201).json({ item });
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function handleDeleteCatalog(req, res, next) {
+  try {
+    const result = await removeCatalogSticker(req.params.id);
+    res.json(result);
+  } catch (err) {
+    next(err);
