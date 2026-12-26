@@ -76,3 +76,31 @@ export async function updateAdminRecord(id, { role, permissions, isActive, passw
     params.push(JSON.stringify(permissions));
   }
   if (isActive !== undefined) {
+    fields.push('is_active = ?');
+    params.push(isActive ? 1 : 0);
+  }
+  if (passwordHash !== undefined) {
+    fields.push('password_hash = ?');
+    params.push(passwordHash);
+  }
+
+  if (fields.length === 0) return findAdminById(id);
+
+  params.push(id);
+  await pool.execute(`UPDATE admins SET ${fields.join(', ')} WHERE id = ?`, params);
+  return findAdminById(id);
+}
+
+export async function deleteAdminById(id) {
+  await ensureAdminRbacColumns();
+  const [result] = await pool.execute('DELETE FROM admins WHERE id = ?', [id]);
+  return result.affectedRows > 0;
+}
+
+export async function countSuperAdmins() {
+  await ensureAdminRbacColumns();
+  const [rows] = await pool.execute(
+    "SELECT COUNT(*) AS total FROM admins WHERE role = 'super_admin' AND is_active = 1",
+  );
+  return Number(rows[0]?.total || 0);
+}
