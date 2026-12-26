@@ -313,3 +313,38 @@ export function SheetArranger({ items, onUpdateItems, onPrinted }) {
             <Icon name="Eye" size={16} />
             <span>Real A4 Preview</span>
           </button>
+          <button
+            type="button"
+            className="btn btn-secondary"
+            disabled={!pageItems.length || saving}
+            onClick={handleSaveSheet}
+          >
+            <Icon name="Save" size={16} />
+            <span>{saving ? 'Saving...' : 'Save Sheet'}</span>
+          </button>
+          <button
+            type="button"
+            className="btn btn-primary"
+            disabled={!pageItems.length}
+            onClick={handleExport300Dpi}
+          >
+            <Icon name="Printer" size={16} />
+            <span>Export 300 DPI A4</span>
+          </button>
+          {savedSheet && (
+            <button type="button" className="btn btn-secondary" onClick={handleMarkPrinted}>
+              <Icon name="CheckCircle2" size={16} />
+              <span>Mark Printed</span>
+            </button>
+          )}
+        </div>
+      </div>
+
+      {totalPages > 1 && (
+        <div className="chip-row">
+          {Array.from({ length: totalPages }).map((_, idx) => (
+            <button
+              key={idx}
+              type="button"
+              className={`chip ${safePage === idx ? 'chip-active' : ''}`}
+              onClick={() => setActivePage(idx)}
