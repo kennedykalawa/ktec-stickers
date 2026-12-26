@@ -68,3 +68,38 @@ function serializeSticker(row) {
     sizeTier: row.size_tier,
     widthMm: row.width_mm,
     heightMm: row.height_mm,
+    quantity: row.quantity,
+    unitPrice: Number(row.unit_price),
+    totalPrice: Number(row.total_price),
+    finish: row.finish,
+    notes: row.notes || '',
+    imagePath: row.image_path,
+    imageUrl: resolveImageUrl(row.image_path),
+    canvasJson: parsedCanvas,
+    status: row.status,
+    whatsappSentAt: row.whatsapp_sent_at,
+    whatsappUrl: buildWhatsappShareUrl(row),
+    createdAt: row.created_at,
+    updatedAt: row.updated_at,
+  };
+}
+
+export function getPricingCatalog() {
+  return {
+    currency: 'KES',
+    sizeTiers: Object.values(DEFAULT_SIZE_TIERS),
+    finishes: Object.values(DEFAULT_FINISH_OPTIONS),
+  };
+}
+
+export async function getDynamicPricingCatalog() {
+  try {
+    await ensurePricingTables(
+      Object.values(DEFAULT_SIZE_TIERS),
+      Object.values(DEFAULT_FINISH_OPTIONS),
+    );
+    const { tiers, finishes } = await fetchPricingFromDb();
+    return {
+      currency: 'KES',
+      sizeTiers: tiers.map((t) => ({
+        id: t.id,
