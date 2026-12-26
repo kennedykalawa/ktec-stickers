@@ -42,3 +42,27 @@ stickersRouter.post(
   stickerUpload.single('image'),
   handleAddCatalog,
 );
+stickersRouter.post(
+  '/catalog/batch-delete',
+  authGuard,
+  requirePermission('catalog:manage'),
+  handleBatchDeleteCatalog,
+);
+stickersRouter.delete(
+  '/catalog/:id',
+  authGuard,
+  requirePermission('catalog:manage'),
+  handleDeleteCatalog,
+);
+stickersRouter.post('/', stickerUpload.single('image'), handleCreateSticker);
+stickersRouter.get('/', authGuard, requirePermission('orders:view'), handleListAdminStickers);
+stickersRouter.get('/:code', handleGetSticker);
+stickersRouter.put(
+  '/:code',
+  authGuard,
+  requirePermission('orders:edit'),
+  stickerUpload.single('image'),
+  handleAdminEditSticker,
+);
+stickersRouter.patch('/:code/whatsapp', handleWhatsappShare);
+stickersRouter.patch('/:code/status', authGuard, requirePermission('orders:edit'), handleUpdateStatus);
