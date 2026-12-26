@@ -1,0 +1,11 @@
+{
+  "name": "sticker-shop-server",
+  "version": "1.0.0",
+  "description": "Sticker Shop backend - Feature-Based Modular Monolith (Express + MySQL)",
+  "main": "src/server.js",
+  "type": "module",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "test": "node --test src/features/**/*.test.js",
+    "seed:admin": "node src/features/auth/seed-admin.js"
