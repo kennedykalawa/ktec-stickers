@@ -138,3 +138,31 @@
 .sheet-panel {
   display: flex;
   flex-direction: column;
+  gap: 12px;
+}
+
+.sheet-header h3 {
+  margin: 0;
+  font-size: 16px;
+}
+
+.sheet-sub {
+  margin: 2px 0 10px;
+  font-size: 12px;
+  color: #64748b;
+}
+
+.sheet-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.sheet-title-input {
+  max-width: 190px;
+}
+
+.per-page-box {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
