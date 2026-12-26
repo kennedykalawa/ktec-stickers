@@ -74,3 +74,22 @@
   display: flex;
   flex-direction: column;
   gap: 8px;
+  font-size: 14px;
+}
+
+.summary-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.code-pill {
+  border: 1px solid #cbd5e1;
+  background-color: #eff6ff;
+  color: #1d4ed8;
+  padding: 4px 10px;
+  border-radius: 6px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
