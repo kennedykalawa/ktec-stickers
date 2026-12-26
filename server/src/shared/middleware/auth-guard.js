@@ -1,19 +1,20 @@
 import jwt from 'jsonwebtoken';
+import { pool } from '../config/db.js';
 import { env } from '../config/env.js';
 
-export function authGuard(req, res, next) {
-  const header = req.headers.authorization || '';
-  const token = header.startsWith('Bearer ') ? header.slice(7) : null;
+export const ALL_PERMISSIONS = [
+  'orders:view',
+  'orders:edit',
+  'sheets:manage',
+  'catalog:manage',
+  'pricing:edit',
+  'audit:view',
+  'users:manage',
+];
 
-  if (!token) {
-    return res.status(401).json({ error: 'Authentication required' });
-  }
-
-  try {
-    const payload = jwt.verify(token, env.jwtSecret);
-    req.admin = payload;
-    return next();
-  } catch {
-    return res.status(401).json({ error: 'Invalid or expired token' });
-  }
-}
+function parsePermissions(raw) {
+  if (Array.isArray(raw)) return raw;
+  if (typeof raw === 'string') {
+    try {
+      const parsed = JSON.parse(raw);
+      return Array.isArray(parsed) ? parsed : [];
