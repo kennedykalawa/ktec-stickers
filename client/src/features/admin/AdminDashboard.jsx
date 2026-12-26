@@ -123,3 +123,28 @@ export function AdminDashboard({ onLogout }) {
                 <button
                   key={tab.id || 'all'}
                   type="button"
+                  className={`chip ${statusFilter === tab.id ? 'chip-active' : ''}`}
+                  onClick={() => setStatusFilter(tab.id)}
+                >
+                  {tab.label}
+                </button>
+              ))}
+            </div>
+            <input
+              type="search"
+              className="input-field search-input"
+              placeholder="Search STK-code, name, phone..."
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+            />
+          </div>
+        )}
+      </div>
+
+      {error && <div className="alert-error">{error}</div>}
+
+      {section === 'pricing' ? (
+        <PricingSettings />
+      ) : section === 'catalog' ? (
+        <CatalogManager />
+      ) : (
