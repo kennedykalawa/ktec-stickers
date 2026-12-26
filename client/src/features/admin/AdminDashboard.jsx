@@ -151,3 +151,54 @@ export function AdminDashboard({ admin, onLogout }) {
             {hasPerm('audit:view') && (
               <>
                 <button
+                  type="button"
+                  className={`btn ${section === 'audit' ? 'btn-primary' : 'btn-secondary'}`}
+                  onClick={() => setSection('audit')}
+                >
+                  <Icon name="FileText" size={16} />
+                  <span>Audit Logs</span>
+                </button>
+                <button
+                  type="button"
+                  className={`btn ${section === 'health' ? 'btn-primary' : 'btn-secondary'}`}
+                  onClick={() => setSection('health')}
+                >
+                  <Icon name="Activity" size={16} />
+                  <span>System Health</span>
+                </button>
+              </>
+            )}
+            <button type="button" className="btn btn-secondary" onClick={onLogout}>
+              <Icon name="LogOut" size={16} />
+              <span>Sign Out</span>
+            </button>
+          </div>
+        </div>
+
+        {section === 'orders' && hasPerm('orders:view') && (
+          <div className="filter-row">
+            <div className="chip-row">
+              {STATUS_TABS.map((tab) => (
+                <button
+                  key={tab.id || 'all'}
+                  type="button"
+                  className={`chip ${statusFilter === tab.id ? 'chip-active' : ''}`}
+                  onClick={() => setStatusFilter(tab.id)}
+                >
+                  {tab.label}
+                </button>
+              ))}
+            </div>
+            <input
+              type="search"
+              className="input-field search-input"
+              placeholder="Search STK-code, name, phone..."
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+            />
+          </div>
+        )}
+      </div>
+
+      {error && <div className="alert-error">{error}</div>}
+
