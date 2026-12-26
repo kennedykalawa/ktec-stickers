@@ -278,3 +278,38 @@ export function SheetArranger({ items, onUpdateItems, onPrinted }) {
               min="0"
               max="200"
               className="input-field per-page-input mono"
+              title="0 = Auto max fit"
+              value={maxPerPage}
+              onChange={(e) => {
+                const val = Math.max(0, Number(e.target.value) || 0);
+                setMaxPerPage(val);
+              }}
+            />
+          </label>
+          <button
+            type="button"
+            className="btn btn-secondary"
+            disabled={!items.length}
+            onClick={() => handleAutoPack(maxPerPage)}
+          >
+            <Icon name="LayoutGrid" size={16} />
+            <span>Auto-Pack Tight</span>
+          </button>
+          <button
+            type="button"
+            className="btn btn-secondary"
+            disabled={!items.length}
+            onClick={handleFillPageWithSelected}
+          >
+            <Icon name="CopyPlus" size={16} />
+            <span>Fill A4 Page</span>
+          </button>
+          <button
+            type="button"
+            className="btn btn-secondary"
+            disabled={!pageItems.length}
+            onClick={() => setShowRealPreview(true)}
+          >
+            <Icon name="Eye" size={16} />
+            <span>Real A4 Preview</span>
+          </button>
