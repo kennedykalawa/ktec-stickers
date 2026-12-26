@@ -9,3 +9,14 @@ export async function findAdminByUsername(username) {
 }
 
 export async function createAdmin(username, passwordHash) {
+  const [result] = await pool.execute(
+    'INSERT INTO admins (username, password_hash) VALUES (?, ?)',
+    [username, passwordHash],
+  );
+  return { id: result.insertId, username };
+}
+
+export async function countAdmins() {
+  const [rows] = await pool.execute('SELECT COUNT(*) AS total FROM admins');
+  return Number(rows[0]?.total || 0);
+}
