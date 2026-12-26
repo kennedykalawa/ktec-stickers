@@ -8,6 +8,10 @@ import { authRouter } from './features/auth/auth.routes.js';
 import { stickersRouter } from './features/stickers/stickers.routes.js';
 import { sheetsRouter } from './features/sheets/sheets.routes.js';
 
+/**
+ * Creates and configures the Express modular monolith application.
+ * Security headers and no-store cache rules are applied before any route handlers.
+ */
 export function createApp() {
   const app = express();
 
@@ -19,6 +23,7 @@ export function createApp() {
     next();
   });
 
+  // Prevent browsers from caching admin or order API responses.
   app.use('/api', (_req, res, next) => {
     res.setHeader('Cache-Control', 'no-store');
     next();

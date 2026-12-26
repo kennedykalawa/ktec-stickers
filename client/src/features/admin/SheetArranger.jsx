@@ -7,6 +7,10 @@ const A4_HEIGHT_MM = 297;
 const SCREEN_PX_PER_MM = 2.3;
 const PRINT_300DPI_PX_PER_MM = 300 / 25.4;
 
+/**
+ * Shelf-packs stickers tightly onto A4 pages (210x297 mm) with minimal whitespace.
+ * Splits items across multiple `pageIndex` values when `maxPerPage` or A4 height is reached.
+ */
 export function autoPackItems(items, marginMm = 2, gapMm = 1.5, maxPerPage = 0) {
   let cursorX = marginMm;
   let cursorY = marginMm;

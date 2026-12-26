@@ -11,6 +11,11 @@ function drawRoundedRect(ctx, x, y, width, height, radius) {
   ctx.closePath();
 }
 
+/**
+ * Renders the complete sticker composition (shape clip, die-cut border, background,
+ * filtered foreground image, and rotated multiline text) onto a target canvas.
+ * `exportScale` scales preview coordinates up to 300 DPI print resolution.
+ */
 export function renderStickerToCanvas(
   canvas,
   design,
@@ -126,6 +131,10 @@ export function renderStickerToCanvas(
   ctx.restore();
 }
 
+/**
+ * Computes canvas dimensions that either match the uploaded image's natural aspect
+ * ratio or lock to the selected print tier's physical ratio.
+ */
 export function getCanvasDimensions(tier, loadedImage, matchImageAspect, baseHeight = 340) {
   const aspect =
     matchImageAspect && loadedImage && loadedImage.height > 0

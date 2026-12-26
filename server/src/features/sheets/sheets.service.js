@@ -3,6 +3,10 @@ import { findSheetById, insertSheet, listSheets, updateSheetStatus } from './she
 
 export const A4_MM = { width: 210, height: 297 };
 
+/**
+ * Normalizes and clamps every placed sticker to physical A4 dimensions (210x297 mm)
+ * before saving a print sheet layout.
+ */
 export function validateSheetLayout(items) {
   if (!Array.isArray(items) || items.length === 0) {
     const err = new Error('Sheet layout must include at least one sticker');
@@ -106,6 +110,7 @@ export async function markSheetAsPrinted(sheetId) {
   const updated = await updateSheetStatus(sheetId, 'printed');
   const serialized = serializeSheet(updated);
 
+  // Respect feature boundaries by updating sticker statuses through stickers.service.
   const uniqueCodes = [...new Set(serialized.layout.map((item) => item.shortCode))];
   await Promise.all(uniqueCodes.map((code) => changeStickerStatus(code, 'printed')));
 

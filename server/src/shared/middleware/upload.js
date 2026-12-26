@@ -14,6 +14,10 @@ function parseCloudinaryUrl(url) {
   return { apiKey: match[1], apiSecret: match[2], cloudName: match[3] };
 }
 
+/**
+ * Uses memory storage when CLOUDINARY_URL is configured (for ephemeral cloud hosts),
+ * and falls back to local disk storage during local development.
+ */
 const storage = env.cloudinaryUrl
   ? multer.memoryStorage()
   : multer.diskStorage({
@@ -44,6 +48,10 @@ export const stickerUpload = multer({
   limits: { fileSize: 50 * 1024 * 1024 },
 });
 
+/**
+ * Persists an uploaded image either to local disk or to Cloudinary via signed REST upload.
+ * Returns a relative `/uploads/...` path locally or an HTTPS URL in cloud mode.
+ */
 export async function persistUploadedImage(file) {
   const creds = parseCloudinaryUrl(env.cloudinaryUrl);
   if (!creds) {

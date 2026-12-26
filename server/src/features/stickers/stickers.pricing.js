@@ -42,10 +42,17 @@ export const DEFAULT_FINISH_OPTIONS = {
 export const SIZE_TIERS = DEFAULT_SIZE_TIERS;
 export const FINISH_OPTIONS = DEFAULT_FINISH_OPTIONS;
 
+/**
+ * Converts physical millimeter dimensions to pixel dimensions at 300 DPI print quality.
+ */
 export function mmTo300DpiPx(mm) {
   return Math.round((Number(mm) * 300) / 25.4);
 }
 
+/**
+ * Validates size tier, material finish, and quantity server-side so clients
+ * cannot tamper with calculated KES prices.
+ */
 export function calculateStickerPrice(
   { sizeTier, quantity = 1, finish = 'glossy' },
   catalog = {
