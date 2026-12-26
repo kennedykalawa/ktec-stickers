@@ -333,3 +333,70 @@ export function StudioPage({ initialShopSticker = null, onClearInitialShopSticke
   }
 
   async function handleSendBagOrder() {
+    if (!orderBag.length) return;
+    setError('');
+    setSaving(true);
+    try {
+      const created = [];
+      for (const item of orderBag) {
+        const formData = new FormData();
+        formData.append('image', item.blob, `${item.name || 'sticker'}.png`);
+        formData.append('sizeTier', item.sizeTier);
+        formData.append('finish', item.finish);
+        formData.append('quantity', String(item.quantity));
+        formData.append('customerName', customerName);
+        formData.append('customerPhone', customerPhone);
+        formData.append('notes', item.notes || notes);
+        if (item.canvasJson) {
+          formData.append('canvasJson', JSON.stringify(item.canvasJson));
+        }
+        const res = await apiRequest('/api/stickers', { method: 'POST', body: formData });
+        const marked = await markStickerWhatsappShared(res.sticker.shortCode).catch(
+          () => res.sticker,
+        );
+        created.push(marked);
+      }
+
+      const grandTotal = created.reduce((sum, s) => sum + Number(s.totalPrice), 0);
+      const summaryLines = [
+        `Hi Ktec Stickers! I have a multi-sticker order (${created.length} designs):`,
+        ...created.map(
+          (s, idx) =>
+            `${idx + 1}. ${s.shortCode} — ${s.widthMm}x${s.heightMm}mm (${s.finish}) × ${s.quantity} = KES ${s.totalPrice}${s.notes ? ` [${s.notes}]` : ''}`,
+        ),
+        `Grand Total: KES ${grandTotal.toLocaleString('en-KE')}`,
+      ];
+      const baseWa = created[0].whatsappUrl.split('?text=')[0];
+      const combinedUrl = `${baseWa}?text=${encodeURIComponent(summaryLines.join('\n'))}`;
+      setOrderBag([]);
+      window.open(combinedUrl, '_blank', 'noopener,noreferrer');
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  function handleOpenCurrentPrintPreview() {
+    const url = canvasRef.current?.toDataURL('image/png');
+    if (!url) return;
+    setPreviewItems([
+      {
+        id: 'current',
+        previewUrl: url,
+        widthMm: pricing.tier.widthMm,
+        heightMm: pricing.tier.heightMm,
+        quantity,
+      },
+    ]);
+  }
+
+  const filteredSamples =
+    sampleCat === 'All'
+      ? SAMPLE_STICKERS
+      : SAMPLE_STICKERS.filter((s) => s.category === sampleCat);
+
+  const bagTotal = orderBag.reduce((sum, item) => sum + item.totalPrice, 0);
+
+  return (
+    <div className="studio-wrapper">
