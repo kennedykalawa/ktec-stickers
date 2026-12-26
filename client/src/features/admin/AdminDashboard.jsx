@@ -198,3 +198,36 @@ export function AdminDashboard({ onLogout }) {
                           onChange={(e) => handleStatusChange(s.shortCode, e.target.value)}
                         >
                           <option value="saved">saved</option>
+                          <option value="sent_whatsapp">sent_whatsapp</option>
+                          <option value="paid">paid</option>
+                          <option value="printed">printed</option>
+                        </select>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+
+          <SheetArranger
+            items={sheetItems}
+            onUpdateItems={setSheetItems}
+            onPrinted={loadStickers}
+          />
+        </div>
+      )}
+
+      {editingSticker && (
+        <AdminStickerEditor
+          sticker={editingSticker}
+          onClose={() => setEditingSticker(null)}
+          onSaved={() => {
+            setEditingSticker(null);
+            loadStickers();
+          }}
+        />
+      )}
+    </div>
+  );
+}
