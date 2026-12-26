@@ -166,3 +166,27 @@ export function CatalogManager() {
               onChange={handleFilesSelected}
             />
           </label>
+          <button type="submit" className="btn btn-primary" disabled={uploading || !files.length}>
+            <Icon name="PlusCircle" size={16} />
+            <span>
+              {uploading
+                ? progress || 'Publishing...'
+                : files.length
+                  ? `Publish ${files.length} Sticker(s)`
+                  : 'Publish to Shop'}
+            </span>
+          </button>
+        </div>
+
+        {files.length > 0 && (
+          <p className="mono section-hint">
+            Selected {files.length} image(s): {files.slice(0, 4).map((f) => f.name).join(', ')}
+            {files.length > 4 ? ` +${files.length - 4} more` : ''}
+          </p>
+        )}
+      </form>
+
+      <div className="card">
+        <h3>Published Shop Stickers ({items.length})</h3>
+        {items.length === 0 ? (
+          <p className="mono section-hint">No admin stickers uploaded yet.</p>
