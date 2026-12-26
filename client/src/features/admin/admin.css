@@ -82,3 +82,31 @@
 
 .sticker-top {
   display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.sticker-meta {
+  font-size: 12px;
+  color: #475569;
+}
+
+.sticker-customer {
+  font-size: 13px;
+  color: #0f172a;
+}
+
+.sticker-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.status-select {
+  width: auto;
+}
+
+.status-pill {
+  padding: 2px 8px;
+  border-radius: 999px;
