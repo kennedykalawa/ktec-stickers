@@ -103,3 +103,38 @@ export function SheetArranger({ items, onUpdateItems, onPrinted }) {
   function handlePointerUp() {
     dragRef.current = null;
   }
+
+  function handleRotate(uid) {
+    onUpdateItems(
+      items.map((it) =>
+        it.uid === uid ? { ...it, rotationDeg: (it.rotationDeg + 90) % 360 } : it,
+      ),
+    );
+  }
+
+  function handleDuplicate(item) {
+    const copy = {
+      ...item,
+      uid: `${item.shortCode}-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+      xMm: Math.min(A4_WIDTH_MM - item.widthMm, item.xMm + 4),
+      yMm: Math.min(A4_HEIGHT_MM - item.heightMm, item.yMm + 4),
+      pageIndex: safePage,
+    };
+    onUpdateItems([...items, copy]);
+    setSelectedUid(copy.uid);
+  }
+
+  function handleResizeSelected(field, value) {
+    const num = Math.max(10, Math.min(297, Number(value) || 10));
+    onUpdateItems(
+      items.map((it) => (it.uid === selectedUid ? { ...it, [field]: num } : it)),
+    );
+  }
+
+  const selectedItem = items.find((it) => it.uid === selectedUid) || null;
+
+  function handleRemove(uid) {
+    onUpdateItems(items.filter((it) => it.uid !== uid));
+    if (selectedUid === uid) setSelectedUid(null);
+  }
+
