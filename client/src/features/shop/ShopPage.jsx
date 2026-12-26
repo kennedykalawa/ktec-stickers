@@ -196,3 +196,36 @@ export function ShopPage({ onCustomizeSticker, onGoToStudio }) {
         >
           <form className="card modal-card" onSubmit={handleQuickOrderSubmit}>
             <div className="modal-header">
+              <h3>Order · {selectedItem.title}</h3>
+              <button
+                type="button"
+                className="btn btn-secondary"
+                onClick={() => setSelectedItem(null)}
+              >
+                <Icon name="X" size={16} />
+              </button>
+            </div>
+
+            {error && <div className="alert-error">{error}</div>}
+
+            <div className="share-preview">
+              <img
+                src={selectedItem.imageUrl}
+                alt={selectedItem.title}
+                draggable={false}
+                className="protected-preview-img"
+              />
+              <div className="preview-watermark mono" aria-hidden="true">
+                KTEC STICKERS
+              </div>
+              <div className="preview-shield" aria-hidden="true" />
+            </div>
+
+            <div className="control-group">
+              <label className="control-label">Size</label>
+              <select
+                className="input-field"
+                value={sizeTier}
+                onChange={(e) => setSizeTier(e.target.value)}
+              >
+                {catalog.sizeTiers.map((t) => (
