@@ -514,3 +514,46 @@ input[type="range"] {
     grid-template-columns: 1fr 72px;
   }
 }
+
+@media (max-width: 380px) {
+  .studio-toolbar,
+  .tier-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+[data-theme="dark"] .editor-tabs {
+  border-bottom-color: #1e293b;
+}
+
+[data-theme="dark"] .editor-tab,
+[data-theme="dark"] .sample-card {
+  background-color: #1e293b;
+  border-color: #334155;
+  color: #e2e8f0;
+}
+
+[data-theme="dark"] .editor-tab-active {
+  background-color: #2563eb;
+  border-color: #2563eb;
+  color: #ffffff;
+}
+
+[data-theme="dark"] .sample-cat {
+  color: #93c5fd;
+}
+
+[data-theme="dark"] .canvas-stage {
+  border-color: #334155;
+  background-color: #0f172a;
+  background-image: linear-gradient(45deg, #1e293b 25%, transparent 25%),
+    linear-gradient(-45deg, #1e293b 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, #1e293b 75%),
+    linear-gradient(-45deg, transparent 75%, #1e293b 75%);
+}
+
+[data-theme="dark"] .canvas-hint {
+  color: #94a3b8;
+}
+
+[data-theme="dark"] .control-label {
