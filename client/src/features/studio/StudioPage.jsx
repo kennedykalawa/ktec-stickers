@@ -199,3 +199,70 @@ export function StudioPage({ initialShopSticker = null, onClearInitialShopSticke
     img.onload = () => {
       setLoadedImage(img);
       setDragTarget('image');
+      setSizeTier(item.defaultSizeTier || 'small');
+      updateDesign({
+        bgType: 'transparent',
+        text: '',
+        imageScale: 1,
+        imageOffsetX: 0,
+        imageOffsetY: 0,
+        imageRotation: 0,
+      });
+    };
+    img.src = item.imageUrl;
+  }
+
+  async function exportHighResBlob() {
+    const target = document.createElement('canvas');
+    const previewDims = getCanvasDimensions(pricing.tier, loadedImage, matchImageAspect, 340);
+    const maxExportPx = Math.max(pricing.tier.px300Dpi.width, pricing.tier.px300Dpi.height);
+    const exportDims = getCanvasDimensions(
+      pricing.tier,
+      loadedImage,
+      matchImageAspect,
+      maxExportPx,
+    );
+    const scale = exportDims.height / previewDims.height;
+    target.width = exportDims.width;
+    target.height = exportDims.height;
+    renderStickerToCanvas(target, design, loadedImage, scale, loadedBgImage);
+    return new Promise((resolve) => target.toBlob(resolve, 'image/png'));
+  }
+
+  async function handleSaveSingle() {
+    setError('');
+    setSaving(true);
+    try {
+      const blob = await exportHighResBlob();
+      const formData = new FormData();
+      formData.append('image', blob, 'sticker.png');
+      formData.append('sizeTier', sizeTier);
+      formData.append('finish', finish);
+      formData.append('quantity', String(quantity));
+      formData.append('customerName', customerName);
+      formData.append('customerPhone', customerPhone);
+      formData.append('notes', notes);
+      formData.append('canvasJson', JSON.stringify(design));
+
+      const data = await apiRequest('/api/stickers', {
+        method: 'POST',
+        body: formData,
+      });
+      setSavedSticker(data.sticker);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function handleAddToBag() {
+    setError('');
+    const blob = await exportHighResBlob();
+    const previewUrl = canvasRef.current?.toDataURL('image/png') || URL.createObjectURL(blob);
+    setOrderBag((prev) => [
+      ...prev,
+      {
+        id: `bag-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+        name: design.text?.split('\n')[0] || 'Custom Sticker',
+        blob,
