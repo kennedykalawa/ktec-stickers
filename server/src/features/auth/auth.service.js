@@ -40,3 +40,45 @@ function serializeAdmin(row) {
   };
 }
 
+export async function loginAdmin({ username, password }, req) {
+  if (!username || !password) {
+    const err = new Error('Username and password are required');
+    err.status = 400;
+    throw err;
+  }
+
+  const cleanUsername = username.trim();
+  const admin = await findAdminByUsername(cleanUsername);
+  if (!admin) {
+    await recordAudit({
+      req,
+      actor: { username: cleanUsername },
+      action: 'LOGIN_FAILED',
+      target: cleanUsername,
+      details: { reason: 'unknown_user' },
+    });
+    const err = new Error('Invalid credentials');
+    err.status = 401;
+    throw err;
+  }
+
+  if (!admin.is_active) {
+    await recordAudit({
+      req,
+      actor: { id: admin.id, username: admin.username },
+      action: 'LOGIN_FAILED',
+      target: admin.username,
+      details: { reason: 'account_disabled' },
+    });
+    const err = new Error('This admin account has been disabled');
+    err.status = 403;
+    throw err;
+  }
+
+  const matches = await bcrypt.compare(password, admin.password_hash);
+  if (!matches) {
+    await recordAudit({
+      req,
+      actor: { id: admin.id, username: admin.username },
+      action: 'LOGIN_FAILED',
+      target: admin.username,
