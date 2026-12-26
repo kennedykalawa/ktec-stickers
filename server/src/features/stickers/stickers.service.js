@@ -158,6 +158,8 @@ export async function createStickerOrder(payload, file) {
       sizeTier: payload.sizeTier || 'small',
       quantity: payload.quantity ?? 1,
       finish: payload.finish || 'glossy',
+      customWidthMm: payload.customWidthMm,
+      customHeightMm: payload.customHeightMm,
     },
     catalog,
   );
