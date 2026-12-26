@@ -11,3 +11,17 @@ if (!username || !password || password.length < 6) {
 }
 
 await ensureAdminRbacColumns();
+const hash = await bcrypt.hash(password, 10);
+await pool.execute(
+  `INSERT INTO admins (username, password_hash, role, permissions, is_active)
+   VALUES (?, ?, 'super_admin', ?, 1)
+   ON DUPLICATE KEY UPDATE
+     password_hash = VALUES(password_hash),
+     role = 'super_admin',
+     permissions = VALUES(permissions),
+     is_active = 1`,
+  [username.trim(), hash, JSON.stringify(ALL_PERMISSIONS)],
+);
+
+console.log(`Super Admin credentials saved for "${username.trim()}".`);
+await pool.end();
