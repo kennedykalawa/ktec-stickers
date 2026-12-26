@@ -148,3 +148,28 @@ export function AdminDashboard({ onLogout }) {
       ) : section === 'catalog' ? (
         <CatalogManager />
       ) : (
+        <div className="admin-grid">
+          <div className="card orders-list">
+            {loading ? (
+              <p className="mono">Loading stickers...</p>
+            ) : stickers.length === 0 ? (
+              <p className="mono">No stickers found for this filter.</p>
+            ) : (
+              <div className="sticker-cards">
+                {stickers.map((s) => (
+                  <div key={s.id} className="sticker-row">
+                    <img className="sticker-thumb" src={s.imageUrl} alt={s.shortCode} />
+                    <div className="sticker-info">
+                      <div className="sticker-top">
+                        <strong className="mono">{s.shortCode}</strong>
+                        <span className={`status-pill status-${s.status}`}>{s.status}</span>
+                      </div>
+                      <div className="sticker-meta mono">
+                        {s.sizeTier} ({s.widthMm}×{s.heightMm}mm) · {s.finish} · Qty {s.quantity} ·
+                        KES {s.totalPrice}
+                      </div>
+                      {(s.customerName || s.customerPhone) && (
+                        <div className="sticker-customer">
+                          {s.customerName || 'Customer'} {s.customerPhone ? `· ${s.customerPhone}` : ''}
+                        </div>
+                      )}
