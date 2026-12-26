@@ -67,3 +67,28 @@ export function ShareModal({ sticker, onClose, onShared }) {
               {sticker.widthMm}×{sticker.heightMm}mm · {sticker.finish}
             </span>
           </div>
+          <div className="summary-row">
+            <span>Quantity</span>
+            <span className="mono">{sticker.quantity}</span>
+          </div>
+          <div className="summary-row">
+            <span>Total</span>
+            <strong className="mono">KES {sticker.totalPrice.toLocaleString('en-KE')}</strong>
+          </div>
+        </div>
+
+        <div className="share-actions">
+          <button
+            type="button"
+            className="btn btn-whatsapp"
+            disabled={sharing}
+            onClick={handleWhatsappClick}
+          >
+            <Icon name="MessageCircle" size={18} />
+            <span>{sharing ? 'Opening WhatsApp...' : 'Send Order on WhatsApp'}</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
