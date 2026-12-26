@@ -802,3 +802,70 @@ export function StudioPage({ initialShopSticker = null, onClearInitialShopSticke
               </div>
             </div>
           )}
+        </div>
+      </div>
+
+      <div className="studio-right">
+        {error && <div className="alert-error">{error}</div>}
+        <PriceBar
+          catalog={catalog}
+          sizeTier={sizeTier}
+          finish={finish}
+          quantity={quantity}
+          customerName={customerName}
+          customerPhone={customerPhone}
+          notes={notes}
+          pricing={pricing}
+          saving={saving}
+          onChangeSize={setSizeTier}
+          onChangeFinish={setFinish}
+          onChangeQuantity={setQuantity}
+          onChangeCustomerName={setCustomerName}
+          onChangeCustomerPhone={setCustomerPhone}
+          onChangeNotes={setNotes}
+          onPreviewPrint={handleOpenCurrentPrintPreview}
+          onAddToBag={handleAddToBag}
+          onSave={handleSaveSingle}
+        />
+
+        {orderBag.length > 0 && (
+          <div className="card bag-panel">
+            <div className="bag-header">
+              <h3>
+                Order Bag ({orderBag.length} {orderBag.length === 1 ? 'design' : 'designs'})
+              </h3>
+              <button
+                type="button"
+                className="btn btn-secondary"
+                onClick={() => setPreviewItems(orderBag)}
+              >
+                <Icon name="Eye" size={15} />
+                <span>Preview All on A4</span>
+              </button>
+            </div>
+
+            <div className="bag-list">
+              {orderBag.map((item) => (
+                <div key={item.id} className="bag-item">
+                  <img
+                    src={item.previewUrl}
+                    alt={item.name}
+                    draggable={false}
+                    className="bag-thumb protected-media"
+                    onContextMenu={(e) => e.preventDefault()}
+                  />
+                  <div className="bag-info">
+                    <div className="bag-top">
+                      <strong>{item.name}</strong>
+                      <span className="mono">KES {item.totalPrice}</span>
+                    </div>
+                    <div className="bag-controls">
+                      <select
+                        className="input-field"
+                        value={item.sizeTier}
+                        onChange={(e) => updateBagItem(item.id, { sizeTier: e.target.value })}
+                      >
+                        {catalog.sizeTiers.map((t) => (
+                          <option key={t.id} value={t.id}>
+                            {t.label} (KES {t.unitPriceKes})
+                          </option>
