@@ -453,3 +453,44 @@ export function SheetArranger({ items, onUpdateItems, onPrinted }) {
                 </h3>
                 <p className="mono section-hint">
                   210×297 mm · {pageItems.length} sticker(s) · Dashed cut lines
+                </p>
+              </div>
+              <button
+                type="button"
+                className="btn btn-secondary"
+                onClick={() => setShowRealPreview(false)}
+              >
+                <Icon name="X" size={16} />
+              </button>
+            </div>
+            <div className="a4-scroll">
+              <div
+                className="a4-page"
+                style={{
+                  width: `${Math.round(A4_WIDTH_MM * 1.85)}px`,
+                  height: `${Math.round(A4_HEIGHT_MM * 1.85)}px`,
+                }}
+              >
+                {pageItems.map((item) => (
+                  <div
+                    key={`prev-${item.uid}`}
+                    className="a4-preview-cut-item"
+                    style={{
+                      left: `${item.xMm * 1.85}px`,
+                      top: `${item.yMm * 1.85}px`,
+                      width: `${item.widthMm * 1.85}px`,
+                      height: `${item.heightMm * 1.85}px`,
+                      transform: `rotate(${item.rotationDeg}deg)`,
+                    }}
+                  >
+                    <img src={item.imageUrl} alt={item.shortCode} draggable={false} />
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
