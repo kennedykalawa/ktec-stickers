@@ -19,3 +19,24 @@ export const DEFAULT_SIZE_TIERS = {
     id: 'half_a4',
     label: 'Half A4',
     widthMm: 148,
+    heightMm: 210,
+    unitPriceKes: 150,
+    px300Dpi: { width: 1748, height: 2480 },
+  },
+  a4: {
+    id: 'a4',
+    label: 'Full A4',
+    widthMm: 210,
+    heightMm: 297,
+    unitPriceKes: 280,
+    px300Dpi: { width: 2480, height: 3508 },
+  },
+};
+
+export const DEFAULT_FINISH_OPTIONS = {
+  glossy: { id: 'glossy', label: 'Glossy Vinyl', extraPerUnitKes: 0 },
+  matte: { id: 'matte', label: 'Matte Vinyl', extraPerUnitKes: 0 },
+  transparent: { id: 'transparent', label: 'Transparent Clear', extraPerUnitKes: 5 },
+};
+
+export const SIZE_TIERS = DEFAULT_SIZE_TIERS;
