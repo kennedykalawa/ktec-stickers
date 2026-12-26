@@ -735,3 +735,70 @@ export function StudioPage({ initialShopSticker = null, onClearInitialShopSticke
                   <label className="control-label">Text Size ({design.fontSize}px)</label>
                   <input
                     type="range"
+                    min="14"
+                    max="72"
+                    value={design.fontSize}
+                    onChange={(e) => updateDesign({ fontSize: Number(e.target.value) })}
+                  />
+                </div>
+                <div className="control-group">
+                  <label className="control-label">Text Tilt ({design.textRotation}°)</label>
+                  <input
+                    type="range"
+                    min="-45"
+                    max="45"
+                    value={design.textRotation}
+                    onChange={(e) => updateDesign({ textRotation: Number(e.target.value) })}
+                  />
+                </div>
+                <div className="control-group">
+                  <label className="control-label">Move Y ({design.textOffsetY}px)</label>
+                  <input
+                    type="range"
+                    min="-120"
+                    max="120"
+                    value={design.textOffsetY}
+                    onChange={(e) => updateDesign({ textOffsetY: Number(e.target.value) })}
+                  />
+                </div>
+              </div>
+            </div>
+          )}
+
+          {activeTab === 'border' && (
+            <div className="control-row">
+              <div className="control-group">
+                <label className="control-label">Sticker Shape</label>
+                <div className="chip-row">
+                  {['rounded', 'circle', 'square'].map((s) => (
+                    <button
+                      key={s}
+                      type="button"
+                      className={`chip ${design.shape === s ? 'chip-active' : ''}`}
+                      onClick={() => updateDesign({ shape: s })}
+                    >
+                      {s}
+                    </button>
+                  ))}
+                </div>
+              </div>
+              <div className="control-group">
+                <label className="control-label">Die-Cut Border ({design.borderWidth}px)</label>
+                <div className="chip-row">
+                  <input
+                    type="range"
+                    min="0"
+                    max="18"
+                    value={design.borderWidth}
+                    onChange={(e) => updateDesign({ borderWidth: Number(e.target.value) })}
+                  />
+                  <input
+                    type="color"
+                    title="Border color"
+                    value={design.borderColor}
+                    onChange={(e) => updateDesign({ borderColor: e.target.value })}
+                  />
+                </div>
+              </div>
+            </div>
+          )}
