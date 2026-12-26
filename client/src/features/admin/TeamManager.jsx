@@ -55,3 +55,60 @@ export function TeamManager({ currentAdmin }) {
   function toggleNewPerm(perm) {
     setPermissions((prev) =>
       prev.includes(perm) ? prev.filter((p) => p !== perm) : [...prev, perm],
+    );
+  }
+
+  async function handleCreateAdmin(e) {
+    e.preventDefault();
+    setSaving(true);
+    setError('');
+    setMessage('');
+    try {
+      await apiRequest('/api/auth/admins', {
+        method: 'POST',
+        body: JSON.stringify({ username, password, role, permissions }),
+      });
+      setUsername('');
+      setPassword('');
+      setMessage(`Created admin "${username}".`);
+      loadAdmins();
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function handleToggleActive(target) {
+    setError('');
+    setMessage('');
+    try {
+      await apiRequest(`/api/auth/admins/${target.id}`, {
+        method: 'PATCH',
+        body: JSON.stringify({ isActive: !target.isActive }),
+      });
+      setMessage(
+        `${target.username} is now ${!target.isActive ? 'active' : 'disabled (revoked)'}.`,
+      );
+      loadAdmins();
+    } catch (err) {
+      setError(err.message);
+    }
+  }
+
+  async function handleToggleExistingPerm(target, perm) {
+    const next = target.permissions.includes(perm)
+      ? target.permissions.filter((p) => p !== perm)
+      : [...target.permissions, perm];
+    try {
+      await apiRequest(`/api/auth/admins/${target.id}`, {
+        method: 'PATCH',
+        body: JSON.stringify({ permissions: next }),
+      });
+      loadAdmins();
+    } catch (err) {
+      setError(err.message);
+    }
+  }
+
+  async function handleResetPassword(e) {
