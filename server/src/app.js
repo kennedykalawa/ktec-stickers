@@ -22,3 +22,15 @@ export function createApp() {
   app.use('/api', (_req, res, next) => {
     res.setHeader('Cache-Control', 'no-store');
     next();
+  });
+
+  app.use(cors({ origin: env.clientOrigin }));
+  app.use(express.json({ limit: '20mb' }));
+  app.use('/uploads', express.static(path.resolve(process.cwd(), 'uploads')));
+
+  app.get('/api/health', async (_req, res) => {
+    let dbStatus = 'disconnected';
+    try {
+      await pingDatabase();
+      dbStatus = 'connected';
+    } catch {
