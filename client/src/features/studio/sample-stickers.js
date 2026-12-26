@@ -232,3 +232,29 @@ export const SAMPLE_STICKERS = [
     },
   },
 
+  // Techie
+  {
+    id: 'tech-rocket',
+    category: 'Techie',
+    label: 'SHIP IT!',
+    imageUrl: ROCKET_SVG,
+    design: {
+      shape: 'circle',
+      bgType: 'gradient',
+      bgColor: '#0f172a',
+      bgColor2: '#1d4ed8',
+      borderWidth: 10,
+      borderColor: '#38bdf8',
+      text: 'SHIP IT\nTO PROD',
+      fontFamily: "'DM Mono', monospace",
+      fontSize: 24,
+      textColor: '#fde047',
+      textOutlineWidth: 5,
+      textOutlineColor: '#0f172a',
+      textRotation: 0,
+      textOffsetY: 62,
+    },
+  },
+  {
+    id: 'tech-code',
+    category: 'Techie',
