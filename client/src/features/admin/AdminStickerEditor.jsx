@@ -257,3 +257,40 @@ export function AdminStickerEditor({ sticker, onClose, onSaved }) {
 
         <div className="control-row">
           <div className="control-group">
+            <label className="control-label">Zoom ({Math.round((design.imageScale || 1) * 100)}%)</label>
+            <input
+              type="range"
+              min="0.4"
+              max="2.5"
+              step="0.05"
+              value={design.imageScale || 1}
+              onChange={(e) => updateDesign({ imageScale: Number(e.target.value) })}
+            />
+          </div>
+          <div className="control-group">
+            <label className="control-label">Rotate ({design.imageRotation || 0}°)</label>
+            <input
+              type="range"
+              min="-180"
+              max="180"
+              value={design.imageRotation || 0}
+              onChange={(e) => updateDesign({ imageRotation: Number(e.target.value) })}
+            />
+          </div>
+          <div className="control-group">
+            <label className="control-label">Border ({design.borderWidth || 0}px)</label>
+            <input
+              type="range"
+              min="0"
+              max="18"
+              value={design.borderWidth || 0}
+              onChange={(e) => updateDesign({ borderWidth: Number(e.target.value) })}
+            />
+          </div>
+        </div>
+
+        <div className="control-row">
+          <div className="control-group">
+            <label className="control-label">Brightness ({design.brightness ?? 100}%)</label>
+            <input
+              type="range"
