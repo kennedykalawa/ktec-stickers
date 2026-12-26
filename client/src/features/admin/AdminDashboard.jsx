@@ -73,3 +73,28 @@ export function AdminDashboard({ onLogout }) {
       });
     }
     setSheetItems((prev) => autoPackItems([...prev, ...copies]));
+  }
+
+  return (
+    <div className="admin-layout">
+      <div className="card admin-toolbar">
+        <div className="admin-title-row">
+          <h2>Ktec Stickers — Admin</h2>
+          <div className="header-actions">
+            <button
+              type="button"
+              className={`btn ${section === 'orders' ? 'btn-primary' : 'btn-secondary'}`}
+              onClick={() => setSection('orders')}
+            >
+              <Icon name="Layers" size={16} />
+              <span>Orders &amp; A4 Sheet</span>
+            </button>
+            <button
+              type="button"
+              className={`btn ${section === 'catalog' ? 'btn-primary' : 'btn-secondary'}`}
+              onClick={() => setSection('catalog')}
+            >
+              <Icon name="ImagePlus" size={16} />
+              <span>Sticker Catalog</span>
+            </button>
+            <button
