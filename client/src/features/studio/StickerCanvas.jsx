@@ -138,3 +138,31 @@ export function getCanvasDimensions(tier, loadedImage, matchImageAspect, baseHei
     return { width, height, aspect };
   }
   const height = baseHeight;
+  const width = Math.max(160, Math.round(height * aspect));
+  return { width, height, aspect };
+}
+
+export function StickerCanvas({
+  design,
+  loadedImage,
+  loadedBgImage,
+  tier,
+  canvasRef,
+  matchImageAspect = true,
+  onToggleMatchAspect,
+  dragTarget = 'image',
+  onChangeDragTarget,
+  onMoveImage,
+  onMoveText,
+  onZoomImage,
+}) {
+  const dragRef = useRef({ active: false, startX: 0, startY: 0, origX: 0, origY: 0, mode: 'image' });
+
+  const { width: previewWidth, height: previewHeight } = getCanvasDimensions(
+    tier,
+    loadedImage,
+    matchImageAspect,
+    340,
+  );
+
+  useEffect(() => {
