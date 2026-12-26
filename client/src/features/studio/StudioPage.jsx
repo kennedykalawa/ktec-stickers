@@ -640,3 +640,200 @@ export function StudioPage({ initialShopSticker = null, onClearInitialShopSticke
                   </div>
                 </div>
               )}
+            </div>
+          )}
+
+          {activeTab === 'image' && (
+            <div className="control-stack">
+              {!loadedImage ? (
+                <p className="section-hint">
+                  Upload a photo above or pick an illustrated sample to zoom, rotate, flip, or apply filters.
+                </p>
+              ) : (
+                <>
+                  <div className="control-row">
+                    <div className="control-group">
+                      <label className="control-label">Zoom ({Math.round(design.imageScale * 100)}%)</label>
+                      <input
+                        type="range"
+                        min="0.4"
+                        max="2.5"
+                        step="0.05"
+                        value={design.imageScale}
+                        onChange={(e) => updateDesign({ imageScale: Number(e.target.value) })}
+                      />
+                    </div>
+                    <div className="control-group">
+                      <label className="control-label">Rotate ({design.imageRotation}°)</label>
+                      <input
+                        type="range"
+                        min="-180"
+                        max="180"
+                        value={design.imageRotation}
+                        onChange={(e) => updateDesign({ imageRotation: Number(e.target.value) })}
+                      />
+                    </div>
+                  </div>
+                  <div className="control-row">
+                    <div className="control-group">
+                      <label className="control-label">Brightness ({design.brightness}%)</label>
+                      <input
+                        type="range"
+                        min="50"
+                        max="150"
+                        value={design.brightness}
+                        onChange={(e) => updateDesign({ brightness: Number(e.target.value) })}
+                      />
+                    </div>
+                    <div className="control-group">
+                      <label className="control-label">Contrast ({design.contrast}%)</label>
+                      <input
+                        type="range"
+                        min="50"
+                        max="150"
+                        value={design.contrast}
+                        onChange={(e) => updateDesign({ contrast: Number(e.target.value) })}
+                      />
+                    </div>
+                  </div>
+                  <div className="chip-row">
+                    <button
+                      type="button"
+                      className={`chip ${design.flipX ? 'chip-active' : ''}`}
+                      onClick={() => updateDesign({ flipX: !design.flipX })}
+                    >
+                      Flip Horizontal
+                    </button>
+                    <button
+                      type="button"
+                      className={`chip ${design.flipY ? 'chip-active' : ''}`}
+                      onClick={() => updateDesign({ flipY: !design.flipY })}
+                    >
+                      Flip Vertical
+                    </button>
+                    <button
+                      type="button"
+                      className={`chip ${design.grayscale ? 'chip-active' : ''}`}
+                      onClick={() => updateDesign({ grayscale: !design.grayscale })}
+                    >
+                      B&amp;W Filter
+                    </button>
+                  </div>
+                </>
+              )}
+            </div>
+          )}
+
+          {activeTab === 'text' && (
+            <div className="control-stack">
+              <div className="control-row">
+                <div className="control-group">
+                  <label className="control-label" htmlFor="sticker-text">
+                    Sticker Text / Words
+                  </label>
+                  <textarea
+                    id="sticker-text"
+                    rows={2}
+                    className="input-field"
+                    placeholder="Type words for your sticker..."
+                    value={design.text}
+                    onChange={(e) => updateDesign({ text: e.target.value })}
+                  />
+                </div>
+                <div className="control-group">
+                  <label className="control-label">Font &amp; Colors</label>
+                  <div className="chip-row">
+                    <select
+                      className="input-field"
+                      value={design.fontFamily}
+                      onChange={(e) => updateDesign({ fontFamily: e.target.value })}
+                    >
+                      <option value="'DM Sans', sans-serif">DM Sans</option>
+                      <option value="'DM Mono', monospace">DM Mono (Code)</option>
+                      <option value="Georgia, serif">Serif</option>
+                    </select>
+                    <input
+                      type="color"
+                      title="Text color"
+                      value={design.textColor}
+                      onChange={(e) => updateDesign({ textColor: e.target.value })}
+                    />
+                    <input
+                      type="color"
+                      title="Outline color"
+                      value={design.textOutlineColor}
+                      onChange={(e) => updateDesign({ textOutlineColor: e.target.value })}
+                    />
+                  </div>
+                </div>
+              </div>
+              <div className="control-row">
+                <div className="control-group">
+                  <label className="control-label">Text Size ({design.fontSize}px)</label>
+                  <input
+                    type="range"
+                    min="14"
+                    max="72"
+                    value={design.fontSize}
+                    onChange={(e) => updateDesign({ fontSize: Number(e.target.value) })}
+                  />
+                </div>
+                <div className="control-group">
+                  <label className="control-label">Text Tilt ({design.textRotation}°)</label>
+                  <input
+                    type="range"
+                    min="-45"
+                    max="45"
+                    value={design.textRotation}
+                    onChange={(e) => updateDesign({ textRotation: Number(e.target.value) })}
+                  />
+                </div>
+                <div className="control-group">
+                  <label className="control-label">Move Y ({design.textOffsetY}px)</label>
+                  <input
+                    type="range"
+                    min="-120"
+                    max="120"
+                    value={design.textOffsetY}
+                    onChange={(e) => updateDesign({ textOffsetY: Number(e.target.value) })}
+                  />
+                </div>
+              </div>
+            </div>
+          )}
+
+          {activeTab === 'border' && (
+            <div className="control-row">
+              <div className="control-group">
+                <label className="control-label">Sticker Shape</label>
+                <div className="chip-row">
+                  {['rounded', 'circle', 'square'].map((s) => (
+                    <button
+                      key={s}
+                      type="button"
+                      className={`chip ${design.shape === s ? 'chip-active' : ''}`}
+                      onClick={() => updateDesign({ shape: s })}
+                    >
+                      {s}
+                    </button>
+                  ))}
+                </div>
+              </div>
+              <div className="control-group">
+                <label className="control-label">Die-Cut Border ({design.borderWidth}px)</label>
+                <div className="chip-row">
+                  <input
+                    type="range"
+                    min="0"
+                    max="18"
+                    value={design.borderWidth}
+                    onChange={(e) => updateDesign({ borderWidth: Number(e.target.value) })}
+                  />
+                  <input
+                    type="color"
+                    title="Border color"
+                    value={design.borderColor}
+                    onChange={(e) => updateDesign({ borderColor: e.target.value })}
+                  />
+                </div>
+              </div>
