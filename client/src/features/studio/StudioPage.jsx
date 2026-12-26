@@ -467,3 +467,70 @@ export function StudioPage({ initialShopSticker = null, onClearInitialShopSticke
           <StickerCanvas
             canvasRef={canvasRef}
             design={design}
+            loadedImage={loadedImage}
+            loadedBgImage={loadedBgImage}
+            tier={pricing.tier}
+            matchImageAspect={matchImageAspect}
+            onToggleMatchAspect={setMatchImageAspect}
+            dragTarget={dragTarget}
+            onChangeDragTarget={setDragTarget}
+            onMoveImage={(x, y) => updateDesign({ imageOffsetX: x, imageOffsetY: y })}
+            onMoveText={(x, y) => updateDesign({ textOffsetX: x, textOffsetY: y })}
+            onZoomImage={(scale) => updateDesign({ imageScale: scale })}
+          />
+        </div>
+
+        <div className="card editor-controls">
+          <div className="editor-tabs">
+            {EDITOR_TABS.map((tab) => (
+              <button
+                key={tab.id}
+                type="button"
+                className={`editor-tab ${activeTab === tab.id ? 'editor-tab-active' : ''}`}
+                onClick={() => {
+                  if (tab.id === 'samples' && onGoToShop) {
+                    onGoToShop();
+                  } else {
+                    setActiveTab(tab.id);
+                  }
+                }}
+              >
+                <Icon name={tab.icon} size={15} />
+                <span>{tab.label}</span>
+              </button>
+            ))}
+          </div>
+
+          {activeTab === 'samples' && (
+            <div className="samples-section">
+              {shopCatalog.length > 0 && (
+                <div className="shop-gallery-block">
+                  <p className="section-hint">
+                    <strong>Ktec Shop Stickers</strong> — click any sticker to customize or order:
+                  </p>
+                  <div className="samples-grid">
+                    {shopCatalog.map((item) => (
+                      <button
+                        key={item.id}
+                        type="button"
+                        className="sample-card shop-sample-card"
+                        onClick={() => handleSelectShopSticker(item)}
+                        onContextMenu={(e) => e.preventDefault()}
+                      >
+                        <img
+                          src={item.imageUrl}
+                          alt={item.title}
+                          draggable={false}
+                          className="shop-sample-thumb protected-media"
+                        />
+                        <span className="sample-cat mono">{item.category}</span>
+                        <span className="sample-label">{item.title}</span>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              <div className="chip-row sample-cats">
+                {SAMPLE_CATEGORIES.map((cat) => (
+                  <button
