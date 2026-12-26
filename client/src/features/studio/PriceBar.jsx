@@ -52,3 +52,30 @@ export function PriceBar({
             className="input-field"
             value={finish}
             onChange={(e) => onChangeFinish(e.target.value)}
+          >
+            {catalog.finishes.map((f) => (
+              <option key={f.id} value={f.id}>
+                {f.label} {f.extraPerUnitKes > 0 ? `(+KES ${f.extraPerUnitKes})` : ''}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        <div className="control-group">
+          <label className="control-label" htmlFor="qty-input">
+            3. Quantity
+          </label>
+          <div className="qty-stepper">
+            <button
+              type="button"
+              className="btn btn-secondary"
+              onClick={() => onChangeQuantity(Math.max(1, quantity - 1))}
+              aria-label="Decrease quantity"
+            >
+              -
+            </button>
+            <input
+              id="qty-input"
+              type="number"
+              min="1"
+              max="1000"
