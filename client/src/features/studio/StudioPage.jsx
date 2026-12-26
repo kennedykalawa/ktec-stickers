@@ -668,3 +668,70 @@ export function StudioPage({ initialShopSticker = null, onClearInitialShopSticke
                       Flip Horizontal
                     </button>
                     <button
+                      type="button"
+                      className={`chip ${design.flipY ? 'chip-active' : ''}`}
+                      onClick={() => updateDesign({ flipY: !design.flipY })}
+                    >
+                      Flip Vertical
+                    </button>
+                    <button
+                      type="button"
+                      className={`chip ${design.grayscale ? 'chip-active' : ''}`}
+                      onClick={() => updateDesign({ grayscale: !design.grayscale })}
+                    >
+                      B&amp;W Filter
+                    </button>
+                  </div>
+                </>
+              )}
+            </div>
+          )}
+
+          {activeTab === 'text' && (
+            <div className="control-stack">
+              <div className="control-row">
+                <div className="control-group">
+                  <label className="control-label" htmlFor="sticker-text">
+                    Sticker Text / Words
+                  </label>
+                  <textarea
+                    id="sticker-text"
+                    rows={2}
+                    className="input-field"
+                    placeholder="Type words for your sticker..."
+                    value={design.text}
+                    onChange={(e) => updateDesign({ text: e.target.value })}
+                  />
+                </div>
+                <div className="control-group">
+                  <label className="control-label">Font &amp; Colors</label>
+                  <div className="chip-row">
+                    <select
+                      className="input-field"
+                      value={design.fontFamily}
+                      onChange={(e) => updateDesign({ fontFamily: e.target.value })}
+                    >
+                      <option value="'DM Sans', sans-serif">DM Sans</option>
+                      <option value="'DM Mono', monospace">DM Mono (Code)</option>
+                      <option value="Georgia, serif">Serif</option>
+                    </select>
+                    <input
+                      type="color"
+                      title="Text color"
+                      value={design.textColor}
+                      onChange={(e) => updateDesign({ textColor: e.target.value })}
+                    />
+                    <input
+                      type="color"
+                      title="Outline color"
+                      value={design.textOutlineColor}
+                      onChange={(e) => updateDesign({ textOutlineColor: e.target.value })}
+                    />
+                  </div>
+                </div>
+              </div>
+              <div className="control-row">
+                <div className="control-group">
+                  <label className="control-label">Text Size ({design.fontSize}px)</label>
+                  <input
+                    type="range"
