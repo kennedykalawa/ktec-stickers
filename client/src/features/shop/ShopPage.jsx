@@ -64,3 +64,36 @@ export function ShopPage({ onCustomizeSticker, onGoToStudio }) {
     setOrdering(true);
     setError('');
     try {
+      const response = await fetch(selectedItem.imageUrl);
+      const blob = await response.blob();
+      const formData = new FormData();
+      formData.append('image', blob, `${selectedItem.title}.png`);
+      formData.append('sizeTier', sizeTier);
+      formData.append('finish', finish);
+      formData.append('quantity', String(quantity));
+      formData.append('notes', notes);
+
+      const data = await apiRequest('/api/stickers', {
+        method: 'POST',
+        body: formData,
+      });
+      setSelectedItem(null);
+      setSavedOrder(data.sticker);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setOrdering(false);
+    }
+  }
+
+  const quickPricing = computePrice(catalog, { sizeTier, finish, quantity });
+
+  return (
+    <div className="shop-page">
+      <div className="card shop-hero">
+        <div>
+          <h1>Ktec Stickers Shop</h1>
+          <p className="section-hint">
+            Browse ready-made stickers uploaded by Ktec Stickers. Order directly or customize any design in the studio.
+          </p>
+        </div>
