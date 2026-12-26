@@ -110,3 +110,31 @@ export function renderStickerToCanvas(
 
     const startY = -((lines.length - 1) * lineHeight) / 2;
     lines.forEach((line, idx) => {
+      const y = startY + idx * lineHeight;
+      if (design.textOutlineWidth > 0) {
+        ctx.lineWidth = design.textOutlineWidth * exportScale;
+        ctx.strokeStyle = design.textOutlineColor || '#0f172a';
+        ctx.lineJoin = 'round';
+        ctx.strokeText(line, 0, y);
+      }
+      ctx.fillStyle = design.textColor || '#ffffff';
+      ctx.fillText(line, 0, y);
+    });
+    ctx.restore();
+  }
+
+  ctx.restore();
+}
+
+export function getCanvasDimensions(tier, loadedImage, matchImageAspect, baseHeight = 340) {
+  const aspect =
+    matchImageAspect && loadedImage && loadedImage.height > 0
+      ? loadedImage.width / loadedImage.height
+      : tier.widthMm / tier.heightMm;
+
+  if (aspect >= 1) {
+    const width = Math.round(baseHeight * Math.min(aspect, 1.8));
+    const height = Math.round(width / aspect);
+    return { width, height, aspect };
+  }
+  const height = baseHeight;
