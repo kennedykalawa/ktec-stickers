@@ -42,3 +42,25 @@ export function LoginPage({ onSuccess }) {
           <label className="control-label" htmlFor="admin-user">
             Username
           </label>
+          <input
+            id="admin-user"
+            type="text"
+            className="input-field"
+            autoComplete="username"
+            placeholder="Enter admin username"
+            required
+            value={username}
+            onChange={(e) => setUsername(e.target.value)}
+          />
+        </div>
+
+        <div className="control-group">
+          <label className="control-label" htmlFor="admin-pass">
+            Password
+          </label>
+          <div className="password-row">
+            <input
+              id="admin-pass"
+              type={showPassword ? 'text' : 'password'}
+              className="input-field"
+              autoComplete="current-password"
