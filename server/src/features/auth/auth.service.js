@@ -124,3 +124,45 @@ export async function createSubAdmin(payload, actor, req) {
   if (!username || username.length < 3) {
     const err = new Error('Username must be at least 3 characters');
     err.status = 400;
+    throw err;
+  }
+  if (password.length < 6) {
+    const err = new Error('Password must be at least 6 characters');
+    err.status = 400;
+    throw err;
+  }
+
+  const existing = await findAdminByUsername(username);
+  if (existing) {
+    const err = new Error(`Username "${username}" already exists`);
+    err.status = 409;
+    throw err;
+  }
+
+  const passwordHash = await bcrypt.hash(password, 10);
+  const created = await createAdmin({
+    username,
+    passwordHash,
+    role,
+    permissions,
+    createdBy: actor.id,
+  });
+
+  await recordAudit({
+    req,
+    actor,
+    action: 'ADMIN_CREATED',
+    target: username,
+    details: { role, permissions },
+  });
+
+  return serializeAdmin(created);
+}
+
+export async function updateSubAdmin(id, payload, actor, req) {
+  const target = await findAdminById(id);
+  if (!target) {
+    const err = new Error('Admin user not found');
+    err.status = 404;
+    throw err;
+  }
