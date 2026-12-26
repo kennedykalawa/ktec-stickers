@@ -37,3 +37,18 @@ export async function loginAdmin({ username, password }) {
 }
 
 export async function setupInitialAdmin({ username, password }) {
+  const total = await countAdmins();
+  if (total > 0) {
+    const err = new Error('Initial admin already exists');
+    err.status = 409;
+    throw err;
+  }
+  if (!username || !password || password.length < 6) {
+    const err = new Error('Username and password (min 6 chars) are required');
+    err.status = 400;
+    throw err;
+  }
+
+  const hash = await bcrypt.hash(password, 10);
+  return createAdmin(username.trim(), hash);
+}
