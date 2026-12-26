@@ -50,3 +50,29 @@ export async function listAllAdmins() {
 export async function createAdmin({
   username,
   passwordHash,
+  role = 'admin',
+  permissions = [],
+  createdBy = null,
+}) {
+  await ensureAdminRbacColumns();
+  const [result] = await pool.execute(
+    'INSERT INTO admins (username, password_hash, role, permissions, is_active, created_by) VALUES (?, ?, ?, ?, 1, ?)',
+    [username, passwordHash, role, JSON.stringify(permissions), createdBy],
+  );
+  return findAdminById(result.insertId);
+}
+
+export async function updateAdminRecord(id, { role, permissions, isActive, passwordHash }) {
+  await ensureAdminRbacColumns();
+  const fields = [];
+  const params = [];
+
+  if (role !== undefined) {
+    fields.push('role = ?');
+    params.push(role);
+  }
+  if (permissions !== undefined) {
+    fields.push('permissions = ?');
+    params.push(JSON.stringify(permissions));
+  }
+  if (isActive !== undefined) {
