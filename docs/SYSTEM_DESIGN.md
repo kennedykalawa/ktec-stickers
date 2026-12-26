@@ -114,3 +114,32 @@ flowchart LR
 
 ## 5. MySQL Database Schema (ER Diagram)
 
+```mermaid
+erDiagram
+    admins {
+        INT id PK
+        VARCHAR username UK
+        VARCHAR password_hash
+        TIMESTAMP created_at
+    }
+
+    stickers {
+        INT id PK
+        VARCHAR short_code UK
+        VARCHAR customer_name
+        VARCHAR customer_phone
+        ENUM size_tier "small | medium | half_a4 | a4"
+        INT width_mm
+        INT height_mm
+        INT quantity
+        DECIMAL unit_price
+        DECIMAL total_price
+        ENUM finish "glossy | matte | transparent"
+        TEXT notes
+        VARCHAR image_path
+        JSON canvas_json
+        ENUM status "saved | sent_whatsapp | paid | printed"
+        DATETIME whatsapp_sent_at
+    }
+
+    catalog_stickers {
