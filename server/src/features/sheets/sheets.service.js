@@ -88,3 +88,26 @@ export async function createPrintSheet({ title, layout }) {
     layoutJson: hydratedLayout,
   });
   return serializeSheet(created);
+}
+
+export async function getAllSheets() {
+  const rows = await listSheets();
+  return rows.map(serializeSheet);
+}
+
+export async function markSheetAsPrinted(sheetId) {
+  const existing = await findSheetById(sheetId);
+  if (!existing) {
+    const err = new Error(`Print sheet not found: ${sheetId}`);
+    err.status = 404;
+    throw err;
+  }
+
+  const updated = await updateSheetStatus(sheetId, 'printed');
+  const serialized = serializeSheet(updated);
+
+  const uniqueCodes = [...new Set(serialized.layout.map((item) => item.shortCode))];
+  await Promise.all(uniqueCodes.map((code) => changeStickerStatus(code, 'printed')));
+
+  return serialized;
+}
