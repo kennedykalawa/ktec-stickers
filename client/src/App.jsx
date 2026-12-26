@@ -34,3 +34,39 @@ export function App() {
   }
 
   function handleLogout() {
+    setAdminToken(null);
+    setAdmin(null);
+  }
+
+  function handleCustomizeFromShop(item) {
+    setSelectedShopSticker(item);
+    setPublicTab('studio');
+  }
+
+  return (
+    <div className="app-shell">
+      <header className="app-header">
+        <a
+          className="brand"
+          href="/"
+          onClick={() => {
+            setAdminToken(null);
+            setAdmin(null);
+          }}
+        >
+          <KtecLogo size={36} />
+          <div className="brand-text">
+            <span>Ktec Stickers</span>
+            <span className="brand-tag mono">BUILD · PRINT · STICK</span>
+          </div>
+        </a>
+        <div className="header-actions">
+          {!isAdminRoute ? (
+            <>
+              <button
+                type="button"
+                className={`btn ${publicTab === 'studio' ? 'btn-primary' : 'btn-secondary'}`}
+                onClick={() => setPublicTab('studio')}
+              >
+                <Icon name="Palette" size={16} />
+                <span>Sticker Studio</span>
