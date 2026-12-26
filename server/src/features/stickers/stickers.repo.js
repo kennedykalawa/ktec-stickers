@@ -70,3 +70,27 @@ export async function listStickers({ status, search, limit = 100 }) {
   if (search) {
     conditions.push('(short_code LIKE ? OR customer_name LIKE ? OR customer_phone LIKE ?)');
     const term = `%${search}%`;
+    params.push(term, term, term);
+  }
+
+  const whereClause = conditions.length ? `WHERE ${conditions.join(' AND ')}` : '';
+  const safeLimit = Math.min(Math.max(Number(limit) || 100, 1), 500);
+
+  const [rows] = await pool.execute(
+    `SELECT * FROM stickers ${whereClause} ORDER BY created_at DESC LIMIT ${safeLimit}`,
+    params,
+  );
+  return rows;
+}
+
+export async function markWhatsappSent(shortCode) {
+  await pool.execute(
+    `UPDATE stickers
+     SET status = IF(status = 'saved', 'sent_whatsapp', status),
+         whatsapp_sent_at = COALESCE(whatsapp_sent_at, NOW())
+     WHERE short_code = ?`,
+    [shortCode],
+  );
+  return findStickerByCode(shortCode);
+}
+
