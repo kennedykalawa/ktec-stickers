@@ -1,7 +1,7 @@
 export function KtecLogo({ size = 36 }) {
   return (
     <img
-      src="/ktec-logo.jpg"
+      src="/main-logo.jpg"
       alt="Ktec Stickers Logo"
       width={size}
       height={size}
