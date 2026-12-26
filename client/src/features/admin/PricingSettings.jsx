@@ -123,3 +123,29 @@ export function PricingSettings() {
                 <label className="control-label">
                   Label
                   <input
+                    type="text"
+                    className="input-field"
+                    value={f.label}
+                    onChange={(e) => updateFinish(f.id, 'label', e.target.value)}
+                  />
+                </label>
+                <label className="control-label">
+                  Extra per sticker (KES)
+                  <input
+                    type="number"
+                    min="0"
+                    className="input-field mono"
+                    value={f.extraPerUnitKes}
+                    onChange={(e) =>
+                      updateFinish(f.id, 'extraPerUnitKes', Number(e.target.value))
+                    }
+                  />
+                </label>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </form>
+  );
+}
