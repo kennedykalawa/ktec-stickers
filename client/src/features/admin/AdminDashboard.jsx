@@ -100,3 +100,54 @@ export function AdminDashboard({ admin, onLogout }) {
   return (
     <div className="admin-layout">
       <div className="card admin-toolbar">
+        <div className="admin-title-row">
+          <div>
+            <h2>Ktec Stickers — Admin</h2>
+            <span className="mono section-hint">
+              Signed in as {admin?.username} ({admin?.role})
+            </span>
+          </div>
+          <div className="header-actions">
+            {hasPerm('orders:view') && (
+              <button
+                type="button"
+                className={`btn ${section === 'orders' ? 'btn-primary' : 'btn-secondary'}`}
+                onClick={() => setSection('orders')}
+              >
+                <Icon name="Layers" size={16} />
+                <span>Orders &amp; A4</span>
+              </button>
+            )}
+            {hasPerm('catalog:manage') && (
+              <button
+                type="button"
+                className={`btn ${section === 'catalog' ? 'btn-primary' : 'btn-secondary'}`}
+                onClick={() => setSection('catalog')}
+              >
+                <Icon name="ImagePlus" size={16} />
+                <span>Catalog</span>
+              </button>
+            )}
+            {hasPerm('pricing:edit') && (
+              <button
+                type="button"
+                className={`btn ${section === 'pricing' ? 'btn-primary' : 'btn-secondary'}`}
+                onClick={() => setSection('pricing')}
+              >
+                <Icon name="Sliders" size={16} />
+                <span>Pricing</span>
+              </button>
+            )}
+            {hasPerm('users:manage') && (
+              <button
+                type="button"
+                className={`btn ${section === 'team' ? 'btn-primary' : 'btn-secondary'}`}
+                onClick={() => setSection('team')}
+              >
+                <Icon name="Users" size={16} />
+                <span>Team &amp; Access</span>
+              </button>
+            )}
+            {hasPerm('audit:view') && (
+              <>
+                <button
