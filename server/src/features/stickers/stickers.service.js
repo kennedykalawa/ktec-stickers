@@ -208,3 +208,38 @@ export async function adminEditSticker(shortCode, payload, file) {
         : payload.canvasJson;
   }
 
+  const imagePath = file ? await persistUploadedImage(file) : null;
+  const updated = await updateStickerDesign(shortCode, { imagePath, canvasJson });
+  return serializeSticker(updated);
+}
+
+export async function getStickerByCode(shortCode) {
+  const row = await findStickerByCode(shortCode);
+  if (!row) {
+    const err = new Error(`Sticker not found: ${shortCode}`);
+    err.status = 404;
+    throw err;
+  }
+  return serializeSticker(row);
+}
+
+export async function getStickersByCodes(codes) {
+  const rows = await findStickersByCodes(codes);
+  return rows.map(serializeSticker);
+}
+
+export async function recordWhatsappShare(shortCode) {
+  const existing = await findStickerByCode(shortCode);
+  if (!existing) {
+    const err = new Error(`Sticker not found: ${shortCode}`);
+    err.status = 404;
+    throw err;
+  }
+  const updated = await markWhatsappSent(shortCode);
+  return serializeSticker(updated);
+}
+
+export async function getAdminStickers({ status, search, limit }) {
+  if (status && !VALID_STATUSES.includes(status)) {
+    const err = new Error(`Invalid status filter: ${status}`);
+    err.status = 400;
