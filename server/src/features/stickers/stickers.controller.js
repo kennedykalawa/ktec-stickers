@@ -55,3 +55,22 @@ export async function handleUpdatePricing(req, res, next) {
   } catch (err) {
     next(err);
   }
+}
+
+export async function handleAdminEditSticker(req, res, next) {
+  try {
+    const sticker = await adminEditSticker(req.params.code, req.body || {}, req.file);
+    res.json({ sticker });
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function handleCreateSticker(req, res, next) {
+  try {
+    const sticker = await createStickerOrder(req.body || {}, req.file);
+    res.status(201).json({ sticker });
+  } catch (err) {
+    next(err);
+  }
+}
