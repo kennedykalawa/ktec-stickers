@@ -3,6 +3,43 @@ import { apiRequest } from '../../shared/api-client.js';
 import { Icon } from '../../shared/icons.jsx';
 
 const CATEGORIES = ['Trending', 'Graffiti', 'Techie', 'Aesthetic', 'Normal'];
+const MAX_UPLOAD_BYTES = 4 * 1024 * 1024;
+
+async function prepareImageForUpload(file) {
+  if (file.size <= MAX_UPLOAD_BYTES) return file;
+
+  return new Promise((resolve) => {
+    const img = new Image();
+    const url = URL.createObjectURL(file);
+    img.onload = () => {
+      URL.revokeObjectURL(url);
+      const maxDim = 2000;
+      const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.max(1, Math.round(img.width * scale));
+      canvas.height = Math.max(1, Math.round(img.height * scale));
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+
+      canvas.toBlob(
+        (blob) => {
+          if (blob && blob.size < file.size) {
+            resolve(new File([blob], file.name.replace(/\.[^.]+$/, '.webp'), { type: 'image/webp' }));
+          } else {
+            resolve(file);
+          }
+        },
+        'image/webp',
+        0.9,
+      );
+    };
+    img.onerror = () => {
+      URL.revokeObjectURL(url);
+      resolve(file);
+    };
+    img.src = url;
+  });
+}
 
 export function CatalogManager() {
   const [items, setItems] = useState([]);
@@ -50,17 +87,19 @@ export function CatalogManager() {
     setError('');
     setMessage('');
     let uploadedCount = 0;
+    const failed = [];
 
-    try {
-      for (let i = 0; i < files.length; i += 1) {
-        const file = files[i];
-        setProgress(`Uploading ${i + 1} / ${files.length}...`);
+    for (let i = 0; i < files.length; i += 1) {
+      const rawFile = files[i];
+      setProgress(`Uploading ${i + 1} / ${files.length}...`);
+      try {
+        const prepared = await prepareImageForUpload(rawFile);
         const formData = new FormData();
-        formData.append('image', file);
+        formData.append('image', prepared);
         const derivedTitle =
           files.length === 1 && title.trim()
             ? title.trim()
-            : file.name.replace(/\.[^.]+$/, '').replace(/[-_]+/g, ' ');
+            : rawFile.name.replace(/\.[^.]+$/, '').replace(/[-_]+/g, ' ');
         formData.append('title', derivedTitle);
         formData.append('category', category);
         formData.append('defaultSizeTier', defaultSizeTier);
@@ -70,18 +109,21 @@ export function CatalogManager() {
           body: formData,
         });
         uploadedCount += 1;
+      } catch (err) {
+        failed.push(`${rawFile.name}: ${err.message}`);
       }
+    }
 
-      setTitle('');
-      setFiles([]);
-      setProgress('');
-      setMessage(`Published ${uploadedCount} sticker(s) to Ktec Stickers shop!`);
+    setTitle('');
+    setFiles([]);
+    setUploading(false);
+    setProgress('');
+    if (uploadedCount > 0) {
+      setMessage(`Published ${uploadedCount} of ${files.length} sticker(s) to Ktec Stickers shop!`);
       loadCatalog();
-    } catch (err) {
-      setError(`${err.message} (${uploadedCount} uploaded before error)`);
-    } finally {
-      setUploading(false);
-      setProgress('');
+    }
+    if (failed.length > 0) {
+      setError(`Skipped ${failed.length} file(s): ${failed.slice(0, 3).join(' | ')}`);
     }
   }
 
@@ -103,7 +145,9 @@ export function CatalogManager() {
 
         <div className="control-row">
           <div className="control-group">
-            <label className="control-label">Title (used for single upload; filename used for batch)</label>
+            <label className="control-label">
+              Title (used for single upload; filename used for batch)
+            </label>
             <input
               type="text"
               className="input-field"
