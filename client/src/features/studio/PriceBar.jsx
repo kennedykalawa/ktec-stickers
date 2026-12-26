@@ -106,3 +106,30 @@ export function PriceBar({
             className="input-field"
             placeholder="e.g. Amina"
             value={customerName}
+            onChange={(e) => onChangeCustomerName(e.target.value)}
+          />
+        </div>
+        <div className="control-group">
+          <label className="control-label" htmlFor="cust-phone">
+            Phone (optional)
+          </label>
+          <input
+            id="cust-phone"
+            type="tel"
+            className="input-field"
+            placeholder="07XX XXX XXX"
+            value={customerPhone}
+            onChange={(e) => onChangeCustomerPhone(e.target.value)}
+          />
+        </div>
+      </div>
+
+      <div className="control-group">
+        <label className="control-label" htmlFor="order-notes">
+          Specific Order Instructions (optional)
+        </label>
+        <textarea
+          id="order-notes"
+          rows={2}
+          className="input-field"
+          placeholder="e.g. Cut tight around logo, transparent background, deliver to CBD..."
