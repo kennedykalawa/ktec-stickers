@@ -362,3 +362,32 @@
 
   .a4-scroll {
     justify-content: flex-start;
+  }
+}
+
+[data-theme="dark"] .sticker-row {
+  background-color: #0f172a;
+  border-color: #1e293b;
+}
+
+[data-theme="dark"] .sticker-thumb {
+  background-color: #1e293b;
+  border-color: #334155;
+}
+
+[data-theme="dark"] .sticker-meta {
+  color: #94a3b8;
+}
+
+[data-theme="dark"] .sticker-customer {
+  color: #e2e8f0;
+}
+
+[data-theme="dark"] .a4-scroll {
+  background-color: #0f172a;
+}
+
+[data-theme="dark"] .sheet-notice {
+  background-color: #1e3a8a;
+  color: #bfdbfe;
+}
