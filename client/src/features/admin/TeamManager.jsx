@@ -112,3 +112,60 @@ export function TeamManager({ currentAdmin }) {
   }
 
   async function handleResetPassword(e) {
+    e.preventDefault();
+    if (!resetTarget || newPassword.length < 6) return;
+    setError('');
+    setMessage('');
+    try {
+      await apiRequest(`/api/auth/admins/${resetTarget.id}`, {
+        method: 'PATCH',
+        body: JSON.stringify({ password: newPassword }),
+      });
+      setMessage(`Password reset for "${resetTarget.username}".`);
+      setResetTarget(null);
+      setNewPassword('');
+    } catch (err) {
+      setError(err.message);
+    }
+  }
+
+  async function handleDelete(target) {
+    setError('');
+    setMessage('');
+    try {
+      await apiRequest(`/api/auth/admins/${target.id}`, { method: 'DELETE' });
+      setMessage(`Deleted admin "${target.username}".`);
+      loadAdmins();
+    } catch (err) {
+      setError(err.message);
+    }
+  }
+
+  return (
+    <div className="team-layout">
+      <form className="card team-create-card" onSubmit={handleCreateAdmin}>
+        <h3>Add Admin User &amp; Assign Capabilities</h3>
+        {error && <div className="alert-error">{error}</div>}
+        {message && <div className="sheet-notice mono">{message}</div>}
+
+        <div className="control-row">
+          <div className="control-group">
+            <label className="control-label">Username</label>
+            <input
+              type="text"
+              className="input-field"
+              required
+              minLength={3}
+              placeholder="e.g. designer1"
+              value={username}
+              onChange={(e) => setUsername(e.target.value)}
+            />
+          </div>
+          <div className="control-group">
+            <label className="control-label">Password (min 6 chars)</label>
+            <input
+              type="password"
+              className="input-field"
+              required
+              minLength={6}
+              value={password}
