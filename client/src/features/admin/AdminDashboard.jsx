@@ -173,3 +173,28 @@ export function AdminDashboard({ onLogout }) {
                           {s.customerName || 'Customer'} {s.customerPhone ? `· ${s.customerPhone}` : ''}
                         </div>
                       )}
+                      {s.notes && <div className="sticker-customer mono">Note: {s.notes}</div>}
+                      <div className="sticker-actions">
+                        <button
+                          type="button"
+                          className="btn btn-primary"
+                          onClick={() => handleAddToSheet(s)}
+                        >
+                          <Icon name="Plus" size={14} />
+                          <span>Add {s.quantity} to A4</span>
+                        </button>
+                        <button
+                          type="button"
+                          className="btn btn-secondary"
+                          onClick={() => setEditingSticker(s)}
+                        >
+                          <Icon name="Edit3" size={14} />
+                          <span>Edit</span>
+                        </button>
+                        <select
+                          className="input-field status-select"
+                          value={s.status}
+                          aria-label={`Status for ${s.shortCode}`}
+                          onChange={(e) => handleStatusChange(s.shortCode, e.target.value)}
+                        >
+                          <option value="saved">saved</option>
