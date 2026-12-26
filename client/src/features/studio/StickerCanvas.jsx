@@ -194,3 +194,31 @@ export function StickerCanvas({
     } else {
       onMoveImage?.(dragRef.current.origX + dx, dragRef.current.origY + dy);
     }
+  }
+
+  function handlePointerUp() {
+    dragRef.current.active = false;
+  }
+
+  function handleWheel(e) {
+    if (!loadedImage || !onZoomImage) return;
+    e.preventDefault();
+    const delta = e.deltaY < 0 ? 0.08 : -0.08;
+    const next = Math.max(0.4, Math.min(2.5, Number(((design.imageScale || 1) + delta).toFixed(2))));
+    onZoomImage(next);
+  }
+
+  return (
+    <div className="canvas-stage" onContextMenu={(e) => e.preventDefault()}>
+      <div className="chip-row canvas-mode-bar">
+        <span className="mono canvas-mode-label">Direct Drag:</span>
+        <button
+          type="button"
+          className={`chip ${dragTarget === 'image' ? 'chip-active' : ''}`}
+          disabled={!loadedImage}
+          onClick={() => onChangeDragTarget?.('image')}
+        >
+          Image
+        </button>
+        <button
+          type="button"
