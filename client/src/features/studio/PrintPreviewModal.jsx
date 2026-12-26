@@ -1,0 +1,24 @@
+import { Icon } from '../../shared/icons.jsx';
+
+const A4_W = 210;
+const A4_H = 297;
+const PREVIEW_SCALE = 1.85;
+
+function packForPreview(items) {
+  const margin = 2;
+  const gap = 1.5;
+  let x = margin;
+  let y = margin;
+  let rowH = 0;
+  const placed = [];
+  let overflowCount = 0;
+
+  items.forEach((item) => {
+    const count = Math.min(item.quantity || 1, 40);
+    for (let i = 0; i < count; i += 1) {
+      if (x + item.widthMm + margin > A4_W) {
+        x = margin;
+        y += rowH + gap;
+        rowH = 0;
+      }
+      if (y + item.heightMm + margin > A4_H) {
