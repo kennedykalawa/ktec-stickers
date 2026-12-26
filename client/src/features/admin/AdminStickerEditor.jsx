@@ -146,3 +146,40 @@ export function AdminStickerEditor({ sticker, onClose, onSaved }) {
             onClick={() => updateDesign({ flipX: !design.flipX })}
           >
             Flip H
+          </button>
+          <button
+            type="button"
+            className={`chip ${design.flipY ? 'chip-active' : ''}`}
+            onClick={() => updateDesign({ flipY: !design.flipY })}
+          >
+            Flip V
+          </button>
+          <button
+            type="button"
+            className={`chip ${design.grayscale ? 'chip-active' : ''}`}
+            onClick={() => updateDesign({ grayscale: !design.grayscale })}
+          >
+            B&amp;W
+          </button>
+          <button
+            type="button"
+            className={`chip ${matchImageAspect ? 'chip-active' : ''}`}
+            onClick={() => setMatchImageAspect((prev) => !prev)}
+          >
+            Match Image Size
+          </button>
+        </div>
+
+        <div className="control-row">
+          <div className="control-group">
+            <label className="control-label">Shape</label>
+            <div className="chip-row">
+              {['rounded', 'circle', 'square'].map((s) => (
+                <button
+                  key={s}
+                  type="button"
+                  className={`chip ${design.shape === s ? 'chip-active' : ''}`}
+                  onClick={() => updateDesign({ shape: s })}
+                >
+                  {s}
+                </button>
