@@ -342,3 +342,46 @@ input[type="range"] {
   text-transform: uppercase;
   color: #0891b2;
 }
+
+.sample-label {
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.control-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.sample-cats {
+  margin-bottom: 10px;
+}
+
+.price-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.bag-panel {
+  margin-top: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.bag-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.bag-header h3 {
+  margin: 0;
+  font-size: 16px;
+}
+
+.bag-list {
+  display: flex;
