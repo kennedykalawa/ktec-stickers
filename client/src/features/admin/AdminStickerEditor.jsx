@@ -72,3 +72,40 @@ export function AdminStickerEditor({ sticker, onClose, onSaved }) {
           setBgImg(img);
           updateDesign({ bgType: 'image' });
         } else {
+          setBaseImg(img);
+          updateDesign({ imageScale: 1, imageOffsetX: 0, imageOffsetY: 0, imageRotation: 0 });
+        }
+      };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  async function handleSave() {
+    setSaving(true);
+    setError('');
+    try {
+      const target = document.createElement('canvas');
+      const pxPerMm = 300 / 25.4;
+      const tier = { widthMm: sticker.widthMm, heightMm: sticker.heightMm };
+      const previewDims = getCanvasDimensions(tier, baseImg, matchImageAspect, 260);
+      const maxExportPx = Math.round(Math.max(sticker.widthMm, sticker.heightMm) * pxPerMm);
+      const exportDims = getCanvasDimensions(tier, baseImg, matchImageAspect, maxExportPx);
+      target.width = exportDims.width;
+      target.height = exportDims.height;
+      const scale = exportDims.height / previewDims.height;
+      renderStickerToCanvas(target, design, baseImg, scale, bgImg);
+
+      const blob = await new Promise((resolve) => target.toBlob(resolve, 'image/png'));
+      const formData = new FormData();
+      formData.append('image', blob, `${sticker.shortCode}-edited.png`);
+      formData.append('canvasJson', JSON.stringify(design));
+
+      const data = await apiRequest(`/api/stickers/${encodeURIComponent(sticker.shortCode)}`, {
+        method: 'PUT',
+        body: formData,
+      });
+      onSaved(data.sticker);
+    } catch (err) {
+      setError(err.message);
+    } finally {
