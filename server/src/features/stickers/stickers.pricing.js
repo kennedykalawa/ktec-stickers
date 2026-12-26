@@ -17,11 +17,11 @@ export const DEFAULT_SIZE_TIERS = {
   },
   half_a4: {
     id: 'half_a4',
-    label: 'Half A4',
-    widthMm: 148,
-    heightMm: 210,
+    label: 'Half A4 (Horizontal)',
+    widthMm: 210,
+    heightMm: 148,
     unitPriceKes: 150,
-    px300Dpi: { width: 1748, height: 2480 },
+    px300Dpi: { width: 2480, height: 1748 },
   },
   a4: {
     id: 'a4',
@@ -51,44 +51,3 @@ export function mmTo300DpiPx(mm) {
 
 /**
  * Validates size tier, material finish, and quantity server-side so clients
- * cannot tamper with calculated KES prices.
- */
-export function calculateStickerPrice(
-  { sizeTier, quantity = 1, finish = 'glossy' },
-  catalog = {
-    sizeTiers: Object.values(DEFAULT_SIZE_TIERS),
-    finishes: Object.values(DEFAULT_FINISH_OPTIONS),
-  },
-) {
-  const tier = catalog.sizeTiers.find((t) => t.id === sizeTier);
-  if (!tier) {
-    const err = new Error(`Invalid sizeTier: ${sizeTier}`);
-    err.status = 400;
-    throw err;
-  }
-
-  const finishOption = catalog.finishes.find((f) => f.id === finish);
-  if (!finishOption) {
-    const err = new Error(`Invalid finish: ${finish}`);
-    err.status = 400;
-    throw err;
-  }
-
-  const qty = Number(quantity);
-  if (!Number.isInteger(qty) || qty < 1 || qty > 1000) {
-    const err = new Error('Quantity must be an integer between 1 and 1000');
-    err.status = 400;
-    throw err;
-  }
-
-  const unitPrice = Number(tier.unitPriceKes) + Number(finishOption.extraPerUnitKes);
-  const totalPrice = unitPrice * qty;
-
-  return {
-    tier,
-    finish: finishOption,
-    quantity: qty,
-    unitPrice,
-    totalPrice,
-  };
-}
