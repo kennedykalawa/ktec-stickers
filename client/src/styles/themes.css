@@ -42,3 +42,25 @@
   color: #ffffff;
 }
 
+[data-theme="dark"] .badge {
+  background-color: #083344;
+  color: #67e8f9;
+}
+
+[data-theme="dark"] .control-label {
+  color: #bae6fd;
+}
+
+[data-theme="dark"] .input-field {
+  background-color: #061026;
+  border-color: #155e75;
+  color: #f8fafc;
+}
+
+[data-theme="dark"] .alert-error {
+  background-color: #450a0a;
+  border-color: #991b1b;
+  color: #fecaca;
+}
+
+[data-theme="dark"] .sticker-hero-strip {
