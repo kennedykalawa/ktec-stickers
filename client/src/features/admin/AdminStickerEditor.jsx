@@ -35,3 +35,40 @@ export function AdminStickerEditor({ sticker, onClose, onSaved }) {
       },
   );
   const [baseImg, setBaseImg] = useState(null);
+  const [bgImg, setBgImg] = useState(null);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState('');
+  const canvasRef = useRef(null);
+
+  useEffect(() => {
+    const img = new Image();
+    img.crossOrigin = 'anonymous';
+    img.onload = () => setBaseImg(img);
+    img.src = sticker.imageUrl;
+  }, [sticker.imageUrl]);
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const tier = { widthMm: sticker.widthMm, heightMm: sticker.heightMm };
+    const { width, height } = getCanvasDimensions(tier, baseImg, matchImageAspect, 260);
+    canvas.width = width;
+    canvas.height = height;
+    renderStickerToCanvas(canvas, design, baseImg, 1, bgImg);
+  }, [design, baseImg, bgImg, sticker, matchImageAspect]);
+
+  function updateDesign(patch) {
+    setDesign((prev) => ({ ...prev, ...patch }));
+  }
+
+  function handleUploadReplace(e, isBackground = false) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        if (isBackground) {
+          setBgImg(img);
+          updateDesign({ bgType: 'image' });
+        } else {
