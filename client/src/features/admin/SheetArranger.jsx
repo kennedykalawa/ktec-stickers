@@ -173,3 +173,38 @@ export function SheetArranger({ items, onUpdateItems, onPrinted }) {
     if (!pageItems.length) return;
     setSaving(true);
     setMessage('');
+    try {
+      const data = await apiRequest('/api/sheets', {
+        method: 'POST',
+        body: JSON.stringify({
+          title: totalPages > 1 ? `${title} (Page ${safePage + 1})` : title,
+          layout: pageItems.map(
+            ({ shortCode, imagePath, xMm, yMm, widthMm, heightMm, rotationDeg }) => ({
+              shortCode,
+              imagePath,
+              xMm,
+              yMm,
+              widthMm,
+              heightMm,
+              rotationDeg,
+            }),
+          ),
+        }),
+      });
+      setSavedSheet(data.sheet);
+      setMessage(`Saved A4 Sheet #${data.sheet.id} (Page ${safePage + 1}).`);
+    } catch (err) {
+      setMessage(err.message);
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function handleExport300Dpi() {
+    if (!pageItems.length) return;
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.round(A4_WIDTH_MM * PRINT_300DPI_PX_PER_MM);
+    canvas.height = Math.round(A4_HEIGHT_MM * PRINT_300DPI_PX_PER_MM);
+    const ctx = canvas.getContext('2d');
+
+    ctx.fillStyle = '#ffffff';
