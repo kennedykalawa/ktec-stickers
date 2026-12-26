@@ -208,3 +208,45 @@ export async function updateSubAdmin(id, payload, actor, req) {
     actor,
     action: 'ADMIN_UPDATED',
     target: target.username,
+    details: {
+      role: patch.role,
+      permissions: patch.permissions,
+      isActive: patch.isActive,
+      passwordReset: Boolean(patch.passwordHash),
+    },
+  });
+
+  return serializeAdmin(updated);
+}
+
+export async function removeSubAdmin(id, actor, req) {
+  const target = await findAdminById(id);
+  if (!target) {
+    const err = new Error('Admin user not found');
+    err.status = 404;
+    throw err;
+  }
+  if (Number(id) === Number(actor.id)) {
+    const err = new Error('You cannot delete your own account');
+    err.status = 400;
+    throw err;
+  }
+  if (target.role === 'super_admin') {
+    const supers = await countSuperAdmins();
+    if (supers <= 1) {
+      const err = new Error('Cannot delete the last super_admin');
+      err.status = 400;
+      throw err;
+    }
+  }
+
+  await deleteAdminById(id);
+  await recordAudit({
+    req,
+    actor,
+    action: 'ADMIN_DELETED',
+    target: target.username,
+  });
+
+  return { deleted: true };
+}
