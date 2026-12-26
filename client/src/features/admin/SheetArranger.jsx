@@ -33,3 +33,38 @@ export function autoPackItems(items, marginMm = 2, gapMm = 1.5, maxPerPage = 0) 
     }
 
     if (cursorY + h + marginMm > A4_HEIGHT_MM) {
+      pageIndex += 1;
+      countOnPage = 0;
+      cursorX = marginMm;
+      cursorY = marginMm;
+      rowHeight = 0;
+    }
+
+    const placed = { ...item, xMm: cursorX, yMm: cursorY, pageIndex };
+    cursorX += w + gapMm;
+    rowHeight = Math.max(rowHeight, h);
+    countOnPage += 1;
+    return placed;
+  });
+}
+
+export function SheetArranger({ items, onUpdateItems, onPrinted }) {
+  const [title, setTitle] = useState(() => `Batch ${new Date().toLocaleDateString('en-KE')}`);
+  const [selectedUid, setSelectedUid] = useState(null);
+  const [maxPerPage, setMaxPerPage] = useState(0);
+  const [activePage, setActivePage] = useState(0);
+  const [showRealPreview, setShowRealPreview] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [savedSheet, setSavedSheet] = useState(null);
+  const [message, setMessage] = useState('');
+  const dragRef = useRef(null);
+
+  const stageW = Math.round(A4_WIDTH_MM * SCREEN_PX_PER_MM);
+  const stageH = Math.round(A4_HEIGHT_MM * SCREEN_PX_PER_MM);
+
+  const totalPages = Math.max(
+    1,
+    items.reduce((max, it) => Math.max(max, (it.pageIndex || 0) + 1), 1),
+  );
+  const safePage = Math.min(activePage, totalPages - 1);
+  const pageItems = items.filter((it) => (it.pageIndex || 0) === safePage);
