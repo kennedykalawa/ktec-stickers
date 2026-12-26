@@ -36,3 +36,22 @@ export async function handleDeleteCatalog(req, res, next) {
     res.json(result);
   } catch (err) {
     next(err);
+  }
+}
+
+export async function handleGetPricing(_req, res, next) {
+  try {
+    const catalog = await getDynamicPricingCatalog();
+    res.json(catalog);
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function handleUpdatePricing(req, res, next) {
+  try {
+    const catalog = await updatePricingCatalog(req.body || {});
+    res.json(catalog);
+  } catch (err) {
+    next(err);
+  }
