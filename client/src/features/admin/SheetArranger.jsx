@@ -138,3 +138,38 @@ export function SheetArranger({ items, onUpdateItems, onPrinted }) {
     if (selectedUid === uid) setSelectedUid(null);
   }
 
+  function handleAutoPack(customLimit = maxPerPage) {
+    onUpdateItems(autoPackItems(items, 2, 1.5, Number(customLimit) || 0));
+    setActivePage(0);
+    setMessage(
+      customLimit > 0
+        ? `Packed tightly with max ${customLimit} sticker(s) per A4 page.`
+        : 'Auto-packed tightly on A4 with minimal white space.',
+    );
+  }
+
+  function handleFillPageWithSelected() {
+    const template = selectedItem || items[0];
+    if (!template) return;
+    const cols = Math.max(1, Math.floor((A4_WIDTH_MM - 4 + 1.5) / (template.widthMm + 1.5)));
+    const rows = Math.max(1, Math.floor((A4_HEIGHT_MM - 4 + 1.5) / (template.heightMm + 1.5)));
+    const maxFit = cols * rows;
+    const targetCount = maxPerPage > 0 ? Math.min(maxPerPage, maxFit) : maxFit;
+
+    const filled = [];
+    for (let i = 0; i < targetCount; i += 1) {
+      filled.push({
+        ...template,
+        uid: `${template.shortCode}-fill-${Date.now()}-${i}`,
+        rotationDeg: template.rotationDeg || 0,
+      });
+    }
+    onUpdateItems(autoPackItems(filled, 2, 1.5, targetCount));
+    setActivePage(0);
+    setMessage(`Filled A4 page with ${filled.length} copies of ${template.shortCode}.`);
+  }
+
+  async function handleSaveSheet() {
+    if (!pageItems.length) return;
+    setSaving(true);
+    setMessage('');
