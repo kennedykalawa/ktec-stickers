@@ -1,4 +1,4 @@
-export function KtecLogo({ size = 36 }) {
+export function KtecLogo({ size = 30 }) {
   return (
     <img
       src="/main-logo.jpg"
