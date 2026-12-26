@@ -103,3 +103,38 @@ export function AuditLogs() {
         <p className="mono">Loading audit logs...</p>
       ) : logs.length === 0 ? (
         <p className="mono">No audit events recorded yet.</p>
+      ) : (
+        <div className="audit-table-wrap">
+          <table className="audit-table mono">
+            <thead>
+              <tr>
+                <th>Time</th>
+                <th>Actor</th>
+                <th>Action</th>
+                <th>Target</th>
+                <th>IP</th>
+                <th>Details</th>
+              </tr>
+            </thead>
+            <tbody>
+              {logs.map((log) => (
+                <tr key={log.id}>
+                  <td>{new Date(log.createdAt).toLocaleString('en-KE')}</td>
+                  <td>{log.actorUsername}</td>
+                  <td>
+                    <span className={`status-pill ${log.action === 'LOGIN_FAILED' ? 'status-disabled' : 'status-paid'}`}>
+                      {log.action}
+                    </span>
+                  </td>
+                  <td>{log.target || '—'}</td>
+                  <td>{log.ipAddress || '—'}</td>
+                  <td>{log.details ? JSON.stringify(log.details) : '—'}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </div>
+  );
+}
