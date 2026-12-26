@@ -47,6 +47,7 @@ export function CatalogManager() {
   const [category, setCategory] = useState('Trending');
   const [defaultSizeTier, setDefaultSizeTier] = useState('small');
   const [files, setFiles] = useState([]);
+  const [visibleCount, setVisibleCount] = useState(24);
   const [selectedIds, setSelectedIds] = useState([]);
   const [deletingBatch, setDeletingBatch] = useState(false);
   const [uploading, setUploading] = useState(false);
@@ -303,41 +304,60 @@ export function CatalogManager() {
         {items.length === 0 ? (
           <p className="mono section-hint">No admin stickers uploaded yet.</p>
         ) : (
-          <div className="catalog-grid">
-            {items.map((item) => {
-              const isSelected = selectedIds.includes(item.id);
-              return (
-                <div
-                  key={item.id}
-                  className={`catalog-item-card ${isSelected ? 'catalog-item-selected' : ''}`}
-                >
-                  <label className="catalog-select-row">
-                    <input
-                      type="checkbox"
-                      checked={isSelected}
-                      onChange={() => toggleSelect(item.id)}
-                    />
-                    <span className="mono">Select</span>
-                  </label>
-                  <img src={item.imageUrl} alt={item.title} className="catalog-item-img" />
-                  <div className="catalog-item-meta">
-                    <strong>{item.title}</strong>
-                    <span className="mono section-hint">
-                      {item.category} · {item.defaultSizeTier}
-                    </span>
-                  </div>
-                  <button
-                    type="button"
-                    className="btn btn-secondary"
-                    onClick={() => handleDelete(item.id)}
+          <>
+            <div className="catalog-grid">
+              {items.slice(0, visibleCount).map((item) => {
+                const isSelected = selectedIds.includes(item.id);
+                return (
+                  <div
+                    key={item.id}
+                    className={`catalog-item-card ${isSelected ? 'catalog-item-selected' : ''}`}
                   >
-                    <Icon name="Trash2" size={14} />
-                    <span>Remove</span>
-                  </button>
-                </div>
-              );
-            })}
-          </div>
+                    <label className="catalog-select-row">
+                      <input
+                        type="checkbox"
+                        checked={isSelected}
+                        onChange={() => toggleSelect(item.id)}
+                      />
+                      <span className="mono">Select</span>
+                    </label>
+                    <img
+                      src={item.imageUrl}
+                      alt={item.title}
+                      loading="lazy"
+                      decoding="async"
+                      className="catalog-item-img"
+                    />
+                    <div className="catalog-item-meta">
+                      <strong>{item.title}</strong>
+                      <span className="mono section-hint">
+                        {item.category} · {item.defaultSizeTier}
+                      </span>
+                    </div>
+                    <button
+                      type="button"
+                      className="btn btn-secondary"
+                      onClick={() => handleDelete(item.id)}
+                    >
+                      <Icon name="Trash2" size={14} />
+                      <span>Remove</span>
+                    </button>
+                  </div>
+                );
+              })}
+            </div>
+            {items.length > visibleCount && (
+              <div className="shop-load-more">
+                <button
+                  type="button"
+                  className="btn btn-secondary"
+                  onClick={() => setVisibleCount((prev) => prev + 24)}
+                >
+                  Load More ({items.length - visibleCount} remaining)
+                </button>
+              </div>
+            )}
+          </>
         )}
       </div>
     </div>

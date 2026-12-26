@@ -51,7 +51,12 @@ export const stickerUpload = multer({
   limits: { fileSize: 50 * 1024 * 1024 },
 });
 
+let storedImagesReady = false;
+const imageCache = new Map();
+const MAX_CACHED_IMAGES = 120;
+
 async function ensureStoredImagesTable() {
+  if (storedImagesReady) return;
   await pool.execute(`
     CREATE TABLE IF NOT EXISTS stored_images (
       id VARCHAR(40) PRIMARY KEY,
@@ -60,15 +65,27 @@ async function ensureStoredImagesTable() {
       created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
     )
   `);
+  storedImagesReady = true;
 }
 
 export async function getStoredImageById(id) {
+  if (imageCache.has(id)) {
+    return imageCache.get(id);
+  }
   await ensureStoredImagesTable();
   const [rows] = await pool.execute(
     'SELECT mime_type, data FROM stored_images WHERE id = ? LIMIT 1',
     [id],
   );
-  return rows[0] || null;
+  const row = rows[0] || null;
+  if (row) {
+    if (imageCache.size >= MAX_CACHED_IMAGES) {
+      const oldestKey = imageCache.keys().next().value;
+      imageCache.delete(oldestKey);
+    }
+    imageCache.set(id, row);
+  }
+  return row;
 }
 
 /**

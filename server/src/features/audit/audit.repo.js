@@ -1,9 +1,12 @@
 import { pool } from '../../shared/config/db.js';
 
+let auditTableReady = false;
+
 /**
  * Ensures the audit_logs table exists on older databases without manual migration.
  */
 export async function ensureAuditTable() {
+  if (auditTableReady) return;
   await pool.execute(`
     CREATE TABLE IF NOT EXISTS audit_logs (
       id INT AUTO_INCREMENT PRIMARY KEY,
@@ -18,6 +21,7 @@ export async function ensureAuditTable() {
       INDEX idx_audit_created (created_at)
     )
   `);
+  auditTableReady = true;
 }
 
 export async function insertAuditLog({

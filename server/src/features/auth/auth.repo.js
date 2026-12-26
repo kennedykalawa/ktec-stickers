@@ -1,10 +1,13 @@
 import { pool } from '../../shared/config/db.js';
 
+let rbacEnsured = false;
+
 /**
  * Ensures RBAC columns exist on the admins table for existing databases,
  * promoting the earliest admin to `super_admin` if none exists yet.
  */
 export async function ensureAdminRbacColumns() {
+  if (rbacEnsured) return;
   const [cols] = await pool.execute("SHOW COLUMNS FROM admins LIKE 'role'");
   if (cols.length === 0) {
     await pool.execute(
@@ -19,6 +22,7 @@ export async function ensureAdminRbacColumns() {
       "UPDATE admins SET role = 'super_admin' WHERE id = (SELECT min_id FROM (SELECT MIN(id) AS min_id FROM admins) t)",
     );
   }
+  rbacEnsured = true;
 }
 
 export async function findAdminByUsername(username) {

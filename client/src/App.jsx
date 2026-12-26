@@ -1,13 +1,20 @@
-import { useEffect, useState } from 'react';
-import { AdminDashboard } from './features/admin/AdminDashboard.jsx';
-import { LoginPage } from './features/auth/LoginPage.jsx';
-import { ShopPage } from './features/shop/ShopPage.jsx';
+import { Suspense, lazy, useEffect, useState } from 'react';
 import { StudioPage } from './features/studio/StudioPage.jsx';
 import { setAdminToken } from './shared/api-client.js';
 import { Icon } from './shared/icons.jsx';
 import { KtecLogo } from './shared/KtecLogo.jsx';
 import { storage } from './shared/storage.js';
 import { toggleTheme } from './shared/theme.js';
+
+const AdminDashboard = lazy(() =>
+  import('./features/admin/AdminDashboard.jsx').then((m) => ({ default: m.AdminDashboard })),
+);
+const LoginPage = lazy(() =>
+  import('./features/auth/LoginPage.jsx').then((m) => ({ default: m.LoginPage })),
+);
+const ShopPage = lazy(() =>
+  import('./features/shop/ShopPage.jsx').then((m) => ({ default: m.ShopPage })),
+);
 
 const PORTFOLIO_URL = 'https://myportfolio-omega-mocha-61.vercel.app/';
 
@@ -106,24 +113,26 @@ export function App() {
       </header>
 
       <main id="main-content" className="main-container">
-        {isAdminRoute ? (
-          admin ? (
-            <AdminDashboard admin={admin} onLogout={handleLogout} />
+        <Suspense fallback={<div className="card mono">Loading...</div>}>
+          {isAdminRoute ? (
+            admin ? (
+              <AdminDashboard admin={admin} onLogout={handleLogout} />
+            ) : (
+              <LoginPage onSuccess={(loggedAdmin) => setAdmin(loggedAdmin)} />
+            )
+          ) : publicTab === 'shop' ? (
+            <ShopPage
+              onCustomizeSticker={handleCustomizeFromShop}
+              onGoToStudio={() => setPublicTab('studio')}
+            />
           ) : (
-            <LoginPage onSuccess={(loggedAdmin) => setAdmin(loggedAdmin)} />
-          )
-        ) : publicTab === 'shop' ? (
-          <ShopPage
-            onCustomizeSticker={handleCustomizeFromShop}
-            onGoToStudio={() => setPublicTab('studio')}
-          />
-        ) : (
-          <StudioPage
-            initialShopSticker={selectedShopSticker}
-            onClearInitialShopSticker={() => setSelectedShopSticker(null)}
-            onGoToShop={() => setPublicTab('shop')}
-          />
-        )}
+            <StudioPage
+              initialShopSticker={selectedShopSticker}
+              onClearInitialShopSticker={() => setSelectedShopSticker(null)}
+              onGoToShop={() => setPublicTab('shop')}
+            />
+          )}
+        </Suspense>
       </main>
 
       <footer className="app-footer">

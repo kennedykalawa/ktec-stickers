@@ -11,6 +11,7 @@ export function ShopPage({ onCustomizeSticker, onGoToStudio }) {
   const [catalog, setCatalog] = useState(DEFAULT_PRICING);
   const [category, setCategory] = useState('All');
   const [search, setSearch] = useState('');
+  const [visibleCount, setVisibleCount] = useState(24);
   const [loading, setLoading] = useState(true);
   const [selectedItem, setSelectedItem] = useState(null);
   const [sizeTier, setSizeTier] = useState('small');
@@ -136,55 +137,70 @@ export function ShopPage({ onCustomizeSticker, onGoToStudio }) {
           </p>
         </div>
       ) : (
-        <div className="shop-grid">
-          {filtered.map((item) => {
-            const baseTier =
-              catalog.sizeTiers.find((t) => t.id === item.defaultSizeTier) ||
-              catalog.sizeTiers[0];
-            return (
-              <div
-                key={item.id}
-                className="card shop-card"
-                onContextMenu={(e) => e.preventDefault()}
+        <>
+          <div className="shop-grid">
+            {filtered.slice(0, visibleCount).map((item) => {
+              const baseTier =
+                catalog.sizeTiers.find((t) => t.id === item.defaultSizeTier) ||
+                catalog.sizeTiers[0];
+              return (
+                <div
+                  key={item.id}
+                  className="card shop-card"
+                  onContextMenu={(e) => e.preventDefault()}
+                >
+                  <div className="shop-img-wrap">
+                    <img
+                      src={item.imageUrl}
+                      alt={item.title}
+                      loading="lazy"
+                      decoding="async"
+                      draggable={false}
+                      className="shop-img protected-media"
+                    />
+                    <div className="preview-shield" aria-hidden="true" />
+                  </div>
+                  <div className="shop-card-body">
+                    <span className="sample-cat mono">{item.category}</span>
+                    <h3 className="shop-card-title">{item.title}</h3>
+                    <span className="mono shop-card-price">
+                      From KES {baseTier?.unitPriceKes || 20}
+                    </span>
+                  </div>
+                  <div className="shop-card-actions">
+                    <button
+                      type="button"
+                      className="btn btn-primary"
+                      onClick={() => openQuickOrder(item)}
+                    >
+                      <Icon name="ShoppingBag" size={15} />
+                      <span>Order</span>
+                    </button>
+                    <button
+                      type="button"
+                      className="btn btn-secondary"
+                      onClick={() => onCustomizeSticker(item)}
+                    >
+                      <Icon name="Edit3" size={15} />
+                      <span>Customize</span>
+                    </button>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+          {filtered.length > visibleCount && (
+            <div className="shop-load-more">
+              <button
+                type="button"
+                className="btn btn-secondary"
+                onClick={() => setVisibleCount((prev) => prev + 24)}
               >
-                <div className="shop-img-wrap">
-                  <img
-                    src={item.imageUrl}
-                    alt={item.title}
-                    draggable={false}
-                    className="shop-img protected-media"
-                  />
-                  <div className="preview-shield" aria-hidden="true" />
-                </div>
-                <div className="shop-card-body">
-                  <span className="sample-cat mono">{item.category}</span>
-                  <h3 className="shop-card-title">{item.title}</h3>
-                  <span className="mono shop-card-price">
-                    From KES {baseTier?.unitPriceKes || 20}
-                  </span>
-                </div>
-                <div className="shop-card-actions">
-                  <button
-                    type="button"
-                    className="btn btn-primary"
-                    onClick={() => openQuickOrder(item)}
-                  >
-                    <Icon name="ShoppingBag" size={15} />
-                    <span>Order</span>
-                  </button>
-                  <button
-                    type="button"
-                    className="btn btn-secondary"
-                    onClick={() => onCustomizeSticker(item)}
-                  >
-                    <Icon name="Edit3" size={15} />
-                    <span>Customize</span>
-                  </button>
-                </div>
-              </div>
-            );
-          })}
-        </div>
+                Load More Stickers ({filtered.length - visibleCount} remaining)
+              </button>
+            </div>
+          )}
+        </>
       )}
 
       {selectedItem && (

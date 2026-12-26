@@ -1,10 +1,16 @@
 import { pool } from '../../shared/config/db.js';
 
+let notesColumnReady = false;
+let pricingTablesReady = false;
+let catalogTableReady = false;
+
 export async function ensureStickersNotesColumn() {
+  if (notesColumnReady) return;
   const [cols] = await pool.execute("SHOW COLUMNS FROM stickers LIKE 'notes'");
   if (cols.length === 0) {
     await pool.execute('ALTER TABLE stickers ADD COLUMN notes TEXT NULL AFTER finish');
   }
+  notesColumnReady = true;
 }
 
 export async function insertSticker(sticker) {
@@ -114,6 +120,7 @@ export async function updateStickerDesign(shortCode, { imagePath, canvasJson }) 
 }
 
 export async function ensurePricingTables(defaultTiers, defaultFinishes) {
+  if (pricingTablesReady) return;
   await pool.execute(`
     CREATE TABLE IF NOT EXISTS pricing_tiers (
       id VARCHAR(32) PRIMARY KEY,
@@ -152,6 +159,7 @@ export async function ensurePricingTables(defaultTiers, defaultFinishes) {
       );
     }
   }
+  pricingTablesReady = true;
 }
 
 export async function fetchPricingFromDb() {
@@ -187,6 +195,7 @@ export async function savePricingToDb({ sizeTiers, finishes }) {
 }
 
 export async function ensureCatalogTable() {
+  if (catalogTableReady) return;
   await pool.execute(`
     CREATE TABLE IF NOT EXISTS catalog_stickers (
       id INT AUTO_INCREMENT PRIMARY KEY,
@@ -197,6 +206,7 @@ export async function ensureCatalogTable() {
       created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
     )
   `);
+  catalogTableReady = true;
 }
 
 export async function listCatalogStickers() {

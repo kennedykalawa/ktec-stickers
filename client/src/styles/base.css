@@ -311,6 +311,12 @@
   text-decoration: underline;
 }
 
+.shop-load-more {
+  display: flex;
+  justify-content: center;
+  margin-top: 14px;
+}
+
 @media (max-width: 640px) {
   .app-header {
     padding: 10px 14px;
