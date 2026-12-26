@@ -74,3 +74,22 @@ export async function handleCreateSticker(req, res, next) {
     next(err);
   }
 }
+
+export async function handleGetSticker(req, res, next) {
+  try {
+    const sticker = await getStickerByCode(req.params.code);
+    res.json({ sticker });
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function handleWhatsappShare(req, res, next) {
+  try {
+    const sticker = await recordWhatsappShare(req.params.code);
+    res.json({ sticker });
+  } catch (err) {
+    next(err);
+  }
+}
+
