@@ -166,3 +166,31 @@ export function StickerCanvas({
   );
 
   useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    canvas.width = previewWidth;
+    canvas.height = previewHeight;
+    renderStickerToCanvas(canvas, design, loadedImage, 1, loadedBgImage);
+  }, [canvasRef, design, loadedImage, loadedBgImage, previewWidth, previewHeight]);
+
+  function handlePointerDown(e) {
+    const mode = dragTarget === 'text' || !loadedImage ? 'text' : 'image';
+    dragRef.current = {
+      active: true,
+      mode,
+      startX: e.clientX,
+      startY: e.clientY,
+      origX: mode === 'text' ? design.textOffsetX || 0 : design.imageOffsetX || 0,
+      origY: mode === 'text' ? design.textOffsetY || 0 : design.imageOffsetY || 0,
+    };
+  }
+
+  function handlePointerMove(e) {
+    if (!dragRef.current.active) return;
+    const dx = e.clientX - dragRef.current.startX;
+    const dy = e.clientY - dragRef.current.startY;
+    if (dragRef.current.mode === 'text') {
+      onMoveText?.(dragRef.current.origX + dx, dragRef.current.origY + dy);
+    } else {
+      onMoveImage?.(dragRef.current.origX + dx, dragRef.current.origY + dy);
+    }
