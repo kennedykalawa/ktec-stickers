@@ -262,3 +262,42 @@ export function ShopPage({ onCustomizeSticker, onGoToStudio }) {
                   onChange={(e) => setQuantity(Math.max(1, Number(e.target.value) || 1))}
                 />
               </div>
+            </div>
+
+            <div className="control-group">
+              <label className="control-label">Specific Instructions (optional)</label>
+              <input
+                type="text"
+                className="input-field"
+                placeholder="e.g. Die-cut border, delivery note..."
+                value={notes}
+                onChange={(e) => setNotes(e.target.value)}
+              />
+            </div>
+
+            <div className="total-footer">
+              <div>
+                <span className="total-label">Total</span>
+                <div className="total-amount mono">
+                  KES {quickPricing.totalPrice.toLocaleString('en-KE')}
+                </div>
+              </div>
+              <button type="submit" className="btn btn-primary" disabled={ordering}>
+                <Icon name="Send" size={16} />
+                <span>{ordering ? 'Saving...' : 'Save & Share'}</span>
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
+
+      {savedOrder && (
+        <ShareModal
+          sticker={savedOrder}
+          onClose={() => setSavedOrder(null)}
+          onShared={(updated) => setSavedOrder(updated)}
+        />
+      )}
+    </div>
+  );
+}
