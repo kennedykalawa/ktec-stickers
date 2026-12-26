@@ -383,3 +383,38 @@ export function SheetArranger({ items, onUpdateItems, onPrinted }) {
           </label>
           <div className="header-actions">
             <button
+              type="button"
+              className="btn btn-secondary"
+              onClick={() => handleDuplicate(selectedItem)}
+            >
+              <Icon name="Copy" size={14} />
+              <span>Duplicate</span>
+            </button>
+          </div>
+        </div>
+      )}
+
+      <div className="a4-scroll">
+        <div
+          className="a4-page"
+          style={{ width: `${stageW}px`, height: `${stageH}px` }}
+          onPointerMove={handlePointerMove}
+          onPointerUp={handlePointerUp}
+          onPointerLeave={handlePointerUp}
+          onClick={() => setSelectedUid(null)}
+        >
+          {pageItems.map((item) => {
+            const isSelected = item.uid === selectedUid;
+            return (
+              <div
+                key={item.uid}
+                className={`a4-item ${isSelected ? 'a4-item-selected' : ''}`}
+                style={{
+                  left: `${item.xMm * SCREEN_PX_PER_MM}px`,
+                  top: `${item.yMm * SCREEN_PX_PER_MM}px`,
+                  width: `${item.widthMm * SCREEN_PX_PER_MM}px`,
+                  height: `${item.heightMm * SCREEN_PX_PER_MM}px`,
+                  transform: `rotate(${item.rotationDeg}deg)`,
+                }}
+                onPointerDown={(e) => handlePointerDown(e, item)}
+              >
