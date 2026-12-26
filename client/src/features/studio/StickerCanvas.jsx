@@ -222,3 +222,34 @@ export function StickerCanvas({
         </button>
         <button
           type="button"
+          className={`chip ${dragTarget === 'text' || !loadedImage ? 'chip-active' : ''}`}
+          onClick={() => onChangeDragTarget?.('text')}
+        >
+          Text
+        </button>
+        {loadedImage && (
+          <button
+            type="button"
+            className={`chip ${matchImageAspect ? 'chip-active' : ''}`}
+            onClick={() => onToggleMatchAspect?.(!matchImageAspect)}
+          >
+            Match Image Size
+          </button>
+        )}
+      </div>
+      <canvas
+        ref={canvasRef}
+        className="sticker-canvas protected-media"
+        onContextMenu={(e) => e.preventDefault()}
+        onPointerDown={handlePointerDown}
+        onPointerMove={handlePointerMove}
+        onPointerUp={handlePointerUp}
+        onPointerLeave={handlePointerUp}
+        onWheel={handleWheel}
+      />
+      <p className="canvas-hint mono">
+        {tier.label} · {tier.widthMm}×{tier.heightMm} mm · Drag directly on canvas · Scroll to zoom
+      </p>
+    </div>
+  );
+}
