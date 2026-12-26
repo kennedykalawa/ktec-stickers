@@ -27,3 +27,32 @@ flowchart LR
 
     subgraph Storage["Storage"]
         DB[("MySQL (sticker_shop)")]
+        Files[("Disk (/uploads/stickers)")]
+    end
+
+    subgraph Admin["Admin (Hidden /admin Route)"]
+        Login["Credential-Only Login (In-Memory JWT)"]
+        Orders["Orders + Sticker Editor"]
+        Catalog["Sticker Catalog (Bulk/Folder Upload)"]
+        Pricing["Dynamic Pricing Settings"]
+        A4["A4 Sheet Arranger (300 DPI Export)"]
+    end
+
+    Shop -->|"Customize or Order"| Studio
+    Studio -->|"Add multiple"| Bag
+    Studio -->|"Save 300 DPI PNG"| API
+    Bag -->|"Save all items"| API
+    Share -->|"Opens wa.me order"| Customer
+
+    API --> Auth
+    API --> Stickers
+    API --> Sheets
+    Auth --> Shared
+    Stickers --> Shared
+    Sheets -->|"Reads stickers via service"| Stickers
+    Shared --> DB
+    Shared --> Files
+
+    Login -->|"POST /api/auth/login"| Auth
+    Orders -->|"GET/PUT /api/stickers"| Stickers
+    Catalog -->|"POST /api/stickers/catalog"| Stickers
