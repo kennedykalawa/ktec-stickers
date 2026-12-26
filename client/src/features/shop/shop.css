@@ -32,3 +32,20 @@
 }
 
 .shop-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 14px;
+}
+
+.shop-img-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 150px;
+  padding: 10px;
+  border-radius: 8px;
+  background-color: #f1f5f9;
+  overflow: hidden;
