@@ -26,3 +26,17 @@ export const DEFAULT_PRICING = {
       px300Dpi: { width: 1748, height: 2480 },
     },
     {
+      id: 'a4',
+      label: 'Full A4',
+      widthMm: 210,
+      heightMm: 297,
+      unitPriceKes: 280,
+      px300Dpi: { width: 2480, height: 3508 },
+    },
+  ],
+  finishes: [
+    { id: 'glossy', label: 'Glossy Vinyl', extraPerUnitKes: 0 },
+    { id: 'matte', label: 'Matte Vinyl', extraPerUnitKes: 0 },
+    { id: 'transparent', label: 'Transparent Clear', extraPerUnitKes: 5 },
+  ],
+};
