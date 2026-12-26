@@ -34,3 +34,21 @@ export function validateSheetLayout(items) {
       xMm: Math.max(0, Math.min(A4_MM.width, xMm)),
       yMm: Math.max(0, Math.min(A4_MM.height, yMm)),
       widthMm,
+      heightMm,
+      rotationDeg,
+    };
+  });
+}
+
+function serializeSheet(row) {
+  if (!row) return null;
+  let layout = row.layout_json;
+  if (typeof layout === 'string') {
+    try {
+      layout = JSON.parse(layout);
+    } catch {
+      layout = [];
+    }
+  }
+  return {
+    id: row.id,
