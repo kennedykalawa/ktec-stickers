@@ -61,3 +61,27 @@ export function calculateStickerPrice(
   }
 
   const finishOption = catalog.finishes.find((f) => f.id === finish);
+  if (!finishOption) {
+    const err = new Error(`Invalid finish: ${finish}`);
+    err.status = 400;
+    throw err;
+  }
+
+  const qty = Number(quantity);
+  if (!Number.isInteger(qty) || qty < 1 || qty > 1000) {
+    const err = new Error('Quantity must be an integer between 1 and 1000');
+    err.status = 400;
+    throw err;
+  }
+
+  const unitPrice = Number(tier.unitPriceKes) + Number(finishOption.extraPerUnitKes);
+  const totalPrice = unitPrice * qty;
+
+  return {
+    tier,
+    finish: finishOption,
+    quantity: qty,
+    unitPrice,
+    totalPrice,
+  };
+}
