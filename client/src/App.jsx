@@ -22,3 +22,27 @@ export function App() {
 
   useEffect(() => {
     storage.remove('sticker_shop_admin_token');
+    storage.removeSession('sticker_shop_admin_token');
+    if (!isAdminRoute) {
+      setAdminToken(null);
+      setAdmin(null);
+    }
+  }, [isAdminRoute]);
+
+  function handleThemeToggle() {
+    setTheme(toggleTheme());
+  }
+
+  function handleLogout() {
+    setAdminToken(null);
+    setAdmin(null);
+  }
+
+  function handleCustomizeFromShop(item) {
+    setSelectedShopSticker(item);
+    setPublicTab('studio');
+  }
+
+  return (
+    <div className="app-shell">
+      <header className="app-header">
