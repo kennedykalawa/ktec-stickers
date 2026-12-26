@@ -837,3 +837,152 @@ export function StudioPage({ initialShopSticker = null, onClearInitialShopSticke
                   />
                 </div>
               </div>
+            </div>
+          )}
+        </div>
+      </div>
+
+      <div className="studio-right">
+        {error && <div className="alert-error">{error}</div>}
+        <PriceBar
+          catalog={catalog}
+          sizeTier={sizeTier}
+          customWidthMm={customWidthMm}
+          customHeightMm={customHeightMm}
+          finish={finish}
+          quantity={quantity}
+          customerName={customerName}
+          customerPhone={customerPhone}
+          notes={notes}
+          pricing={pricing}
+          saving={saving}
+          onChangeSize={handleSelectSizeTier}
+          onChangeCustomSize={handleChangeCustomSize}
+          onChangeFinish={setFinish}
+          onChangeQuantity={setQuantity}
+          onChangeCustomerName={setCustomerName}
+          onChangeCustomerPhone={setCustomerPhone}
+          onChangeNotes={setNotes}
+          onPreviewPrint={handleOpenCurrentPrintPreview}
+          onAddToBag={handleAddToBag}
+          onSave={handleSaveSingle}
+        />
+
+        {orderBag.length > 0 && (
+          <div className="card bag-panel">
+            <div className="bag-header">
+              <h3>
+                Order Bag ({orderBag.length} {orderBag.length === 1 ? 'design' : 'designs'})
+              </h3>
+              <button
+                type="button"
+                className="btn btn-secondary"
+                onClick={() => setPreviewItems(orderBag)}
+              >
+                <Icon name="Eye" size={15} />
+                <span>Preview All on A4</span>
+              </button>
+            </div>
+
+            <div className="bag-list">
+              {orderBag.map((item) => (
+                <div key={item.id} className="bag-item">
+                  <img
+                    src={item.previewUrl}
+                    alt={item.name}
+                    draggable={false}
+                    className="bag-thumb protected-media"
+                    onContextMenu={(e) => e.preventDefault()}
+                  />
+                  <div className="bag-info">
+                    <div className="bag-top">
+                      <strong>{item.name}</strong>
+                      <span className="mono">KES {item.totalPrice}</span>
+                    </div>
+                    <div className="bag-controls">
+                      <select
+                        className="input-field"
+                        value={item.sizeTier}
+                        onChange={(e) => updateBagItem(item.id, { sizeTier: e.target.value })}
+                      >
+                        {catalog.sizeTiers.map((t) => (
+                          <option key={t.id} value={t.id}>
+                            {t.label} (KES {t.unitPriceKes})
+                          </option>
+                        ))}
+                      </select>
+                      <input
+                        type="number"
+                        min="1"
+                        max="1000"
+                        className="input-field qty-input mono"
+                        value={item.quantity}
+                        onChange={(e) =>
+                          updateBagItem(item.id, {
+                            quantity: Math.max(1, Number(e.target.value) || 1),
+                          })
+                        }
+                      />
+                      <button
+                        type="button"
+                        className="btn btn-secondary"
+                        onClick={() => handleEditBagItem(item)}
+                        title="Edit in Studio"
+                      >
+                        <Icon name="Edit3" size={14} />
+                      </button>
+                      <button
+                        type="button"
+                        className="btn btn-secondary"
+                        onClick={() => removeBagItem(item.id)}
+                        aria-label="Remove item"
+                      >
+                        <Icon name="Trash2" size={14} />
+                      </button>
+                    </div>
+                    <input
+                      type="text"
+                      className="input-field"
+                      placeholder="Specific note for this sticker..."
+                      value={item.notes}
+                      onChange={(e) => updateBagItem(item.id, { notes: e.target.value })}
+                    />
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            <div className="total-footer">
+              <div>
+                <span className="total-label">Bag Grand Total</span>
+                <div className="total-amount mono">KES {bagTotal.toLocaleString('en-KE')}</div>
+              </div>
+              <button
+                type="button"
+                className="btn btn-whatsapp"
+                disabled={saving}
+                onClick={handleSendBagOrder}
+              >
+                <Icon name="MessageCircle" size={18} />
+                <span>{saving ? 'Sending...' : 'Order All on WhatsApp'}</span>
+              </button>
+            </div>
+          </div>
+        )}
+      </div>
+
+      {savedSticker && (
+        <ShareModal
+          sticker={savedSticker}
+          onClose={() => setSavedSticker(null)}
+          onShared={(updated) => setSavedSticker(updated)}
+        />
+      )}
+
+      {previewItems && (
+        <PrintPreviewModal items={previewItems} onClose={() => setPreviewItems(null)} />
+      )}
+      </div>
+    </div>
+  );
+}
