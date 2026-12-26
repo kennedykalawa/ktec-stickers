@@ -869,3 +869,80 @@ export function StudioPage({ initialShopSticker = null, onClearInitialShopSticke
                           <option key={t.id} value={t.id}>
                             {t.label} (KES {t.unitPriceKes})
                           </option>
+                        ))}
+                      </select>
+                      <input
+                        type="number"
+                        min="1"
+                        max="1000"
+                        className="input-field qty-input mono"
+                        value={item.quantity}
+                        onChange={(e) =>
+                          updateBagItem(item.id, {
+                            quantity: Math.max(1, Number(e.target.value) || 1),
+                          })
+                        }
+                      />
+                      <button
+                        type="button"
+                        className="btn btn-secondary"
+                        onClick={() => handleEditBagItem(item)}
+                        title="Edit in Studio"
+                      >
+                        <Icon name="Edit3" size={14} />
+                      </button>
+                      <button
+                        type="button"
+                        className="btn btn-secondary"
+                        onClick={() => removeBagItem(item.id)}
+                        aria-label="Remove item"
+                      >
+                        <Icon name="Trash2" size={14} />
+                      </button>
+                    </div>
+                    <input
+                      type="text"
+                      className="input-field"
+                      placeholder="Specific note for this sticker..."
+                      value={item.notes}
+                      onChange={(e) => updateBagItem(item.id, { notes: e.target.value })}
+                    />
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            <div className="total-footer">
+              <div>
+                <span className="total-label">Bag Grand Total</span>
+                <div className="total-amount mono">KES {bagTotal.toLocaleString('en-KE')}</div>
+              </div>
+              <button
+                type="button"
+                className="btn btn-whatsapp"
+                disabled={saving}
+                onClick={handleSendBagOrder}
+              >
+                <Icon name="MessageCircle" size={18} />
+                <span>{saving ? 'Sending...' : 'Order All on WhatsApp'}</span>
+              </button>
+            </div>
+          </div>
+        )}
+      </div>
+
+      {savedSticker && (
+        <ShareModal
+          sticker={savedSticker}
+          onClose={() => setSavedSticker(null)}
+          onShared={(updated) => setSavedSticker(updated)}
+        />
+      )}
+
+      {previewItems && (
+        <PrintPreviewModal items={previewItems} onClose={() => setPreviewItems(null)} />
+      )}
+      </div>
+    </div>
+  );
+}
