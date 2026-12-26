@@ -190,3 +190,35 @@ export async function ensureCatalogTable() {
   await pool.execute(`
     CREATE TABLE IF NOT EXISTS catalog_stickers (
       id INT AUTO_INCREMENT PRIMARY KEY,
+      title VARCHAR(100) NOT NULL,
+      category VARCHAR(48) NOT NULL DEFAULT 'Trending',
+      image_path VARCHAR(255) NOT NULL,
+      default_size_tier ENUM('small', 'medium', 'half_a4', 'a4') NOT NULL DEFAULT 'small',
+      created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    )
+  `);
+}
+
+export async function listCatalogStickers() {
+  await ensureCatalogTable();
+  const [rows] = await pool.execute('SELECT * FROM catalog_stickers ORDER BY created_at DESC');
+  return rows;
+}
+
+export async function insertCatalogSticker({ title, category, imagePath, defaultSizeTier }) {
+  await ensureCatalogTable();
+  const [result] = await pool.execute(
+    'INSERT INTO catalog_stickers (title, category, image_path, default_size_tier) VALUES (?, ?, ?, ?)',
+    [title, category, imagePath, defaultSizeTier],
+  );
+  const [rows] = await pool.execute('SELECT * FROM catalog_stickers WHERE id = ? LIMIT 1', [
+    result.insertId,
+  ]);
+  return rows[0];
+}
+
+export async function deleteCatalogStickerById(id) {
+  await ensureCatalogTable();
+  const [result] = await pool.execute('DELETE FROM catalog_stickers WHERE id = ?', [id]);
+  return result.affectedRows > 0;
+}
