@@ -26,3 +26,31 @@ export function renderStickerToCanvas(
   const pad =
     design.borderWidth > 0
       ? Math.round((design.borderWidth + 2) * exportScale)
+      : Math.round(2 * exportScale);
+  const innerW = w - pad * 2;
+  const innerH = h - pad * 2;
+
+  ctx.save();
+  ctx.beginPath();
+  if (design.shape === 'circle') {
+    const r = Math.min(innerW, innerH) / 2;
+    ctx.arc(w / 2, h / 2, r, 0, Math.PI * 2);
+  } else if (design.shape === 'rounded') {
+    drawRoundedRect(ctx, pad, pad, innerW, innerH, Math.round(28 * exportScale));
+  } else {
+    ctx.rect(pad, pad, innerW, innerH);
+  }
+
+  if (design.borderWidth > 0) {
+    ctx.lineWidth = design.borderWidth * 2 * exportScale;
+    ctx.strokeStyle = design.borderColor || '#ffffff';
+    ctx.stroke();
+  }
+
+  ctx.clip();
+
+  // 1. Background layer (solid, gradient, or uploaded background image)
+  if (design.bgType === 'solid') {
+    ctx.fillStyle = design.bgColor || '#2563eb';
+    ctx.fillRect(0, 0, w, h);
+  } else if (design.bgType === 'gradient') {
