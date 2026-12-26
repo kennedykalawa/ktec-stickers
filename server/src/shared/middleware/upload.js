@@ -55,3 +55,22 @@ export async function persistUploadedImage(file) {
   const signatureBase = `folder=${folder}&timestamp=${timestamp}${creds.apiSecret}`;
   const signature = crypto.createHash('sha1').update(signatureBase).digest('hex');
 
+  const formData = new FormData();
+  formData.append('file', new Blob([file.buffer], { type: file.mimetype }), file.originalname || 'sticker.png');
+  formData.append('api_key', creds.apiKey);
+  formData.append('timestamp', String(timestamp));
+  formData.append('folder', folder);
+  formData.append('signature', signature);
+
+  const res = await fetch(`https://api.cloudinary.com/v1_1/${creds.cloudName}/image/upload`, {
+    method: 'POST',
+    body: formData,
+  });
+  const data = await res.json();
+  if (!res.ok || !data.secure_url) {
+    const err = new Error(data.error?.message || 'Cloudinary upload failed');
+    err.status = 502;
+    throw err;
+  }
+  return data.secure_url;
+}
