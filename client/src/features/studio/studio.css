@@ -471,3 +471,46 @@ input[type="range"] {
 }
 
 [data-theme="dark"] .a4-customer-scroll {
+  background-color: #0f172a;
+}
+
+@media (max-width: 640px) {
+  .studio-toolbar {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .studio-toolbar .btn {
+    width: 100%;
+    text-align: center;
+  }
+
+  .canvas-stage {
+    padding: 12px;
+  }
+
+  .control-row {
+    grid-template-columns: 1fr;
+  }
+
+  .samples-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .price-actions {
+    grid-template-columns: 1fr;
+  }
+
+  .total-footer {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .bag-item {
+    flex-direction: column;
+  }
+
+  .bag-controls {
+    grid-template-columns: 1fr 72px;
+  }
+}
