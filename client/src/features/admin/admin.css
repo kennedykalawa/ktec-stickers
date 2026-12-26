@@ -334,3 +334,31 @@
   border-color: #1e293b;
 }
 
+[data-theme="dark"] .catalog-item-img {
+  background-color: #1e293b;
+}
+
+[data-theme="dark"] .pricing-row-card,
+[data-theme="dark"] .admin-editor-preview {
+  background-color: #0f172a;
+  border-color: #1e293b;
+}
+
+@media (max-width: 640px) {
+  .search-input,
+  .sheet-title-input {
+    max-width: 100%;
+    width: 100%;
+  }
+
+  .sticker-row {
+    flex-direction: column;
+  }
+
+  .sticker-thumb {
+    width: 88px;
+    height: 88px;
+  }
+
+  .a4-scroll {
+    justify-content: flex-start;
