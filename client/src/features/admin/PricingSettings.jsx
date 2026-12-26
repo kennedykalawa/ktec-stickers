@@ -73,3 +73,28 @@ export function PricingSettings() {
                 <label className="control-label">
                   Label
                   <input
+                    type="text"
+                    className="input-field"
+                    value={tier.label}
+                    onChange={(e) => updateTier(tier.id, 'label', e.target.value)}
+                  />
+                </label>
+                <label className="control-label">
+                  Width (mm)
+                  <input
+                    type="number"
+                    min="10"
+                    className="input-field mono"
+                    value={tier.widthMm}
+                    onChange={(e) => updateTier(tier.id, 'widthMm', Number(e.target.value))}
+                  />
+                </label>
+                <label className="control-label">
+                  Height (mm)
+                  <input
+                    type="number"
+                    min="10"
+                    className="input-field mono"
+                    value={tier.heightMm}
+                    onChange={(e) => updateTier(tier.id, 'heightMm', Number(e.target.value))}
+                  />
