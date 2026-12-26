@@ -243,3 +243,38 @@ export async function getAdminStickers({ status, search, limit }) {
   if (status && !VALID_STATUSES.includes(status)) {
     const err = new Error(`Invalid status filter: ${status}`);
     err.status = 400;
+    throw err;
+  }
+  const rows = await listStickers({ status, search, limit });
+  return rows.map(serializeSticker);
+}
+
+export async function changeStickerStatus(shortCode, status) {
+  if (!VALID_STATUSES.includes(status)) {
+    const err = new Error(`Invalid status: ${status}`);
+    err.status = 400;
+    throw err;
+  }
+  const existing = await findStickerByCode(shortCode);
+  if (!existing) {
+    const err = new Error(`Sticker not found: ${shortCode}`);
+    err.status = 404;
+    throw err;
+  }
+  const updated = await updateStickerStatus(shortCode, status);
+  return serializeSticker(updated);
+}
+
+function serializeCatalogItem(row) {
+  return {
+    id: row.id,
+    title: row.title,
+    category: row.category,
+    imagePath: row.image_path,
+    imageUrl: resolveImageUrl(row.image_path),
+    defaultSizeTier: row.default_size_tier,
+    createdAt: row.created_at,
+  };
+}
+
+export async function getCatalogStickers() {
