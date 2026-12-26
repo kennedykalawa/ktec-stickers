@@ -142,3 +142,27 @@ export async function ensurePricingTables(defaultTiers, defaultFinishes) {
       );
     }
   }
+
+  const [finishCount] = await pool.execute('SELECT COUNT(*) AS total FROM pricing_finishes');
+  if (Number(finishCount[0]?.total || 0) === 0) {
+    for (const f of defaultFinishes) {
+      await pool.execute(
+        'INSERT INTO pricing_finishes (id, label, extra_per_unit_kes) VALUES (?, ?, ?)',
+        [f.id, f.label, f.extraPerUnitKes],
+      );
+    }
+  }
+}
+
+export async function fetchPricingFromDb() {
+  const [tiers] = await pool.execute(
+    'SELECT id, label, width_mm, height_mm, unit_price_kes FROM pricing_tiers ORDER BY sort_order ASC',
+  );
+  const [finishes] = await pool.execute(
+    'SELECT id, label, extra_per_unit_kes FROM pricing_finishes',
+  );
+  return { tiers, finishes };
+}
+
+export async function savePricingToDb({ sizeTiers, finishes }) {
+  for (let i = 0; i < sizeTiers.length; i += 1) {
