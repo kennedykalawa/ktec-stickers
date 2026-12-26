@@ -70,3 +70,27 @@ export function App() {
               >
                 <Icon name="Palette" size={16} />
                 <span>Sticker Studio</span>
+              </button>
+              <button
+                type="button"
+                className={`btn ${publicTab === 'shop' ? 'btn-primary' : 'btn-secondary'}`}
+                onClick={() => setPublicTab('shop')}
+              >
+                <Icon name="Store" size={16} />
+                <span>Shop Stickers</span>
+              </button>
+            </>
+          ) : (
+            <a
+              className="btn btn-secondary"
+              href="/"
+              onClick={() => {
+                setAdminToken(null);
+                setAdmin(null);
+              }}
+            >
+              <Icon name="Palette" size={16} />
+              <span>Customer Studio</span>
+            </a>
+          )}
+          <button
