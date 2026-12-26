@@ -66,3 +66,20 @@
 .shop-card-title {
   margin: 0;
   font-size: 15px;
+}
+
+.shop-card-price {
+  font-size: 13px;
+  font-weight: 700;
+  color: #1d4ed8;
+}
+
+.shop-card-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+[data-theme="dark"] .shop-img-wrap {
+  background-color: #0f172a;
+}
