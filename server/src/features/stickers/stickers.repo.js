@@ -166,3 +166,27 @@ export async function fetchPricingFromDb() {
 
 export async function savePricingToDb({ sizeTiers, finishes }) {
   for (let i = 0; i < sizeTiers.length; i += 1) {
+    const t = sizeTiers[i];
+    await pool.execute(
+      `UPDATE pricing_tiers
+       SET label = ?, width_mm = ?, height_mm = ?, unit_price_kes = ?, sort_order = ?
+       WHERE id = ?`,
+      [t.label, Number(t.widthMm), Number(t.heightMm), Number(t.unitPriceKes), i, t.id],
+    );
+  }
+  for (const f of finishes) {
+    await pool.execute(
+      `UPDATE pricing_finishes
+       SET label = ?, extra_per_unit_kes = ?
+       WHERE id = ?`,
+      [f.label, Number(f.extraPerUnitKes), f.id],
+    );
+  }
+  await savePricingToDb({ sizeTiers, finishes });
+  return fetchPricingFromDb();
+}
+
+export async function ensureCatalogTable() {
+  await pool.execute(`
+    CREATE TABLE IF NOT EXISTS catalog_stickers (
+      id INT AUTO_INCREMENT PRIMARY KEY,
