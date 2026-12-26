@@ -18,3 +18,23 @@ export function SystemHealth() {
     } finally {
       setLoading(false);
     }
+  }, []);
+
+  useEffect(() => {
+    loadHealth();
+  }, [loadHealth]);
+
+  return (
+    <div className="card health-panel">
+      <div className="admin-title-row">
+        <h3>System Health &amp; Diagnostics</h3>
+        <button type="button" className="btn btn-secondary" onClick={loadHealth}>
+          <Icon name="Activity" size={16} />
+          <span>Run Health Check</span>
+        </button>
+      </div>
+
+      {error && <div className="alert-error">{error}</div>}
+
+      {loading || !health ? (
+        <p className="mono">Checking system health...</p>
