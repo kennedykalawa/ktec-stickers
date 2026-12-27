@@ -103,3 +103,40 @@ export function calculateStickerPrice(
     throw err;
   }
 
+  let widthMm = Number(tier.widthMm);
+  let heightMm = Number(tier.heightMm);
+  let baseUnitPrice = Number(tier.unitPriceKes);
+
+  if (customWidthMm && customHeightMm) {
+    widthMm = Math.max(20, Math.min(210, Math.round(Number(customWidthMm))));
+    heightMm = Math.max(20, Math.min(297, Math.round(Number(customHeightMm))));
+    const baseArea = Math.max(1, Number(tier.widthMm) * Number(tier.heightMm));
+    const customArea = widthMm * heightMm;
+    baseUnitPrice = Math.max(20, Math.round((Number(tier.unitPriceKes) * customArea) / baseArea));
+  }
+
+  const unitPrice = baseUnitPrice + Number(finishOption.extraPerUnitKes);
+  const subtotal = unitPrice * qty;
+
+  let discountPercent = 0;
+  if (cleanType === 'bulk' || qty >= Number(settings.bulkMoq)) {
+    if (qty >= 250) discountPercent = Number(settings.bulkDiscount250);
+    else if (qty >= 100) discountPercent = Number(settings.bulkDiscount100);
+    else if (qty >= Number(settings.bulkMoq)) discountPercent = Number(settings.bulkDiscount50);
+  }
+
+  const discountAmount = Math.round((subtotal * discountPercent) / 100);
+  const totalPrice = Math.max(0, subtotal - discountAmount);
+
+  return {
+    tier: { ...tier, widthMm, heightMm },
+    finish: finishOption,
+    orderType: cleanType,
+    quantity: qty,
+    unitPrice,
+    subtotal,
+    discountPercent,
+    discountAmount,
+    totalPrice,
+  };
+}
