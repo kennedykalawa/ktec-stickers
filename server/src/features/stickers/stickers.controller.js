@@ -9,9 +9,13 @@ import {
   getCatalogStickers,
   getDynamicPricingCatalog,
   getStickerByCode,
+  permanentlyDeleteSticker,
   recordWhatsappShare,
   removeCatalogSticker,
   removeCatalogStickersBatch,
+  restoreDeletedSticker,
+  softRemoveSticker,
+  trackStickerOrder,
   updatePricingCatalog,
 } from './stickers.service.js';
 
@@ -111,49 +115,17 @@ export async function handleCreateBatchOrder(req, res, next) {
   }
 }
 
+export async function handleTrackOrder(req, res, next) {
+  try {
+    const order = await trackStickerOrder(req.params.code);
+    res.json({ order });
+  } catch (err) {
+    next(err);
+  }
+}
+
 export async function handleGetSticker(req, res, next) {
   try {
     const sticker = await getStickerByCode(req.params.code);
     res.json({ sticker });
   } catch (err) {
-    next(err);
-  }
-}
-
-export async function handleWhatsappShare(req, res, next) {
-  try {
-    const sticker = await recordWhatsappShare(req.params.code);
-    res.json({ sticker });
-  } catch (err) {
-    next(err);
-  }
-}
-
-export async function handleListAdminStickers(req, res, next) {
-  try {
-    const stickers = await getAdminStickers({
-      status: req.query.status,
-      orderType: req.query.orderType,
-      search: req.query.search,
-      limit: req.query.limit,
-    });
-    res.json({ stickers });
-  } catch (err) {
-    next(err);
-  }
-}
-
-export async function handleUpdateStatus(req, res, next) {
-  try {
-    const sticker = await changeStickerStatus(req.params.code, req.body?.status);
-    await recordAudit({
-      req,
-      action: 'STICKER_STATUS_CHANGED',
-      target: req.params.code,
-      details: { status: req.body?.status },
-    });
-    res.json({ sticker });
-  } catch (err) {
-    next(err);
-  }
-}
