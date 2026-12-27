@@ -73,3 +73,78 @@ export async function findStickerByCode(shortCode) {
 export async function findStickersByCodes(codes) {
   if (!codes.length) return [];
   const placeholders = codes.map(() => '?').join(', ');
+  const [rows] = await pool.execute(
+    `SELECT * FROM stickers WHERE short_code IN (${placeholders})`,
+    codes,
+  );
+  return rows;
+}
+
+export async function listStickers({ status, orderType, search, limit = 100 }) {
+  await ensureStickersNotesColumn();
+  const conditions = [];
+  const params = [];
+
+  if (status) {
+    conditions.push('status = ?');
+    params.push(status);
+  }
+  if (orderType) {
+    conditions.push('order_type = ?');
+    params.push(orderType);
+  }
+  if (search) {
+    conditions.push(
+      '(short_code LIKE ? OR customer_name LIKE ? OR customer_phone LIKE ? OR organization_name LIKE ?)',
+    );
+    const term = `%${search}%`;
+    params.push(term, term, term, term);
+  }
+
+  const whereClause = conditions.length ? `WHERE ${conditions.join(' AND ')}` : '';
+  const safeLimit = Math.min(Math.max(Number(limit) || 100, 1), 500);
+
+  const [rows] = await pool.execute(
+    `SELECT * FROM stickers ${whereClause} ORDER BY created_at DESC LIMIT ${safeLimit}`,
+    params,
+  );
+  return rows;
+}
+
+export async function markWhatsappSent(shortCode) {
+  await pool.execute(
+    `UPDATE stickers
+     SET status = IF(status = 'saved', 'sent_whatsapp', status),
+         whatsapp_sent_at = COALESCE(whatsapp_sent_at, NOW())
+     WHERE short_code = ?`,
+    [shortCode],
+  );
+  return findStickerByCode(shortCode);
+}
+
+export async function updateStickerStatus(shortCode, status) {
+  await pool.execute('UPDATE stickers SET status = ? WHERE short_code = ?', [
+    status,
+    shortCode,
+  ]);
+  return findStickerByCode(shortCode);
+}
+
+export async function updateStickerDesign(shortCode, { imagePath, canvasJson }) {
+  await pool.execute(
+    `UPDATE stickers
+     SET image_path = COALESCE(?, image_path),
+         canvas_json = ?
+     WHERE short_code = ?`,
+    [imagePath || null, canvasJson ? JSON.stringify(canvasJson) : null, shortCode],
+  );
+  return findStickerByCode(shortCode);
+}
+
+export async function ensurePricingTables(defaultTiers, defaultFinishes) {
+  if (pricingTablesReady) return;
+  await pool.execute(`
+    CREATE TABLE IF NOT EXISTS pricing_tiers (
+      id VARCHAR(32) PRIMARY KEY,
+      label VARCHAR(64) NOT NULL,
+      width_mm INT NOT NULL,
