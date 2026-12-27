@@ -35,3 +35,40 @@ export async function handleAddCatalog(req, res, next) {
     res.status(201).json({ item });
   } catch (err) {
     next(err);
+  }
+}
+
+export async function handleDeleteCatalog(req, res, next) {
+  try {
+    const result = await removeCatalogSticker(req.params.id);
+    await recordAudit({ req, action: 'CATALOG_DELETED', target: `id:${req.params.id}` });
+    res.json(result);
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function handleBatchDeleteCatalog(req, res, next) {
+  try {
+    const result = await removeCatalogStickersBatch(req.body?.ids);
+    await recordAudit({
+      req,
+      action: 'CATALOG_BATCH_DELETED',
+      target: `${result.deletedCount} items`,
+      details: { count: result.deletedCount },
+    });
+    res.json(result);
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function handleGetPricing(_req, res, next) {
+  try {
+    const catalog = await getDynamicPricingCatalog();
+    res.json(catalog);
+  } catch (err) {
+    next(err);
+  }
+}
+
