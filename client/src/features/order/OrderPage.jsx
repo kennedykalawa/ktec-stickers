@@ -112,3 +112,101 @@ export function OrderPage({ initialStickers = [], onClearInitialStickers }) {
     if (orderType === 'bulk' && !organizationName.trim()) {
       setError('Please enter your Organization, Brand, or Event name.');
       return;
+    }
+
+    setSaving(true);
+    setError('');
+    try {
+      const formData = new FormData();
+      const meta = [];
+
+      for (const it of orderItems) {
+        let blob = it.file;
+        if (!blob) {
+          const resp = await fetch(it.imageUrl);
+          blob = await resp.blob();
+        }
+        formData.append('images', blob, `${it.title || 'sticker'}.png`);
+        meta.push({
+          sizeTier: it.sizeTier,
+          finish: it.finish,
+          quantity: Math.max(1, Number(it.quantity) || 1),
+        });
+      }
+
+      const combinedNotes = [neededBy ? `Needed by: ${neededBy}` : '', notes.trim()]
+        .filter(Boolean)
+        .join(' · ');
+
+      formData.append('items', JSON.stringify(meta));
+      formData.append('orderType', orderType);
+      formData.append('organizationName', organizationName.trim());
+      formData.append('customerName', customerName.trim());
+      formData.append('customerPhone', customerPhone.trim());
+      formData.append('notes', combinedNotes);
+
+      const res = await apiRequest('/api/stickers/batch', {
+        method: 'POST',
+        body: formData,
+      });
+
+      await Promise.all(
+        (res.stickers || []).map((s) => markStickerWhatsappShared(s.shortCode).catch(() => {})),
+      );
+
+      trackEvent('order', 'SAVE_STICKER', {
+        orderType,
+        designCount: orderItems.length,
+        totalQty,
+      });
+      setBatchResult(res);
+      setOrderItems([]);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  return (
+    <div className="order-page">
+      <div className="sticker-hero-strip">
+        <div>
+          <h1 className="sticker-hero-title">Multi-Sticker &amp; Bulk Order Page</h1>
+          <p className="sticker-hero-sub">
+            Select stickers from Shop or upload your own, set how many of each to print, and order together.
+          </p>
+        </div>
+        <div className="sticker-pills">
+          <span className="sticker-float-pill mono">Normal MOQ: {settings.normalMoq}</span>
+          <span className="sticker-float-pill mono">Bulk MOQ: {settings.bulkMoq}+</span>
+          <span className="sticker-float-pill mono">Up to {settings.bulkDiscount250}% Off</span>
+        </div>
+      </div>
+
+      <div className="order-mode-tabs">
+        <button
+          type="button"
+          className={`btn ${orderType === 'normal' ? 'btn-primary' : 'btn-secondary'}`}
+          onClick={() => {
+            setOrderType('normal');
+            setError('');
+          }}
+        >
+          <Icon name="User" size={16} />
+          <span>Normal Order (Combined Min {settings.normalMoq})</span>
+        </button>
+        <button
+          type="button"
+          className={`btn ${orderType === 'bulk' ? 'btn-primary' : 'btn-secondary'}`}
+          onClick={() => {
+            setOrderType('bulk');
+            setError('');
+          }}
+        >
+          <Icon name="Building2" size={16} />
+          <span>Organization / Events Bulk (Combined Min {settings.bulkMoq})</span>
+        </button>
+      </div>
+
+      <form className="order-grid" onSubmit={handleSubmit}>
