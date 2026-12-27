@@ -180,3 +180,94 @@ export async function createStickerOrder(payload, file) {
   const catalog = await getDynamicPricingCatalog();
   const pricing = calculateStickerPrice(
     {
+      sizeTier: payload.sizeTier || 'small',
+      quantity: payload.quantity ?? 3,
+      finish: payload.finish || 'glossy',
+      orderType: payload.orderType || 'normal',
+      customWidthMm: payload.customWidthMm,
+      customHeightMm: payload.customHeightMm,
+    },
+    catalog,
+  );
+
+  let canvasJson = null;
+  if (payload.canvasJson) {
+    canvasJson =
+      typeof payload.canvasJson === 'string'
+        ? JSON.parse(payload.canvasJson)
+        : payload.canvasJson;
+  }
+
+  const shortCode = generateShortCode('STK', 5);
+  const imagePath = await persistUploadedImage(file);
+
+  const created = await insertSticker({
+    shortCode,
+    customerName: payload.customerName?.trim() || null,
+    customerPhone: payload.customerPhone?.trim() || null,
+    sizeTier: pricing.tier.id,
+    widthMm: pricing.tier.widthMm,
+    heightMm: pricing.tier.heightMm,
+    quantity: pricing.quantity,
+    unitPrice: pricing.unitPrice,
+    totalPrice: pricing.totalPrice,
+    finish: pricing.finish.id,
+    orderType: pricing.orderType,
+    organizationName: payload.organizationName?.trim() || null,
+    discountPercent: pricing.discountPercent,
+    notes: payload.notes?.trim() || null,
+    imagePath,
+    canvasJson,
+    status: 'saved',
+  });
+
+  return serializeSticker(created);
+}
+
+export async function adminEditSticker(shortCode, payload, file) {
+  const existing = await findStickerByCode(shortCode);
+  if (!existing) {
+    const err = new Error(`Sticker not found: ${shortCode}`);
+    err.status = 404;
+    throw err;
+  }
+
+  let canvasJson = null;
+  if (payload.canvasJson) {
+    canvasJson =
+      typeof payload.canvasJson === 'string'
+        ? JSON.parse(payload.canvasJson)
+        : payload.canvasJson;
+  }
+
+  const imagePath = file ? await persistUploadedImage(file) : null;
+  const updated = await updateStickerDesign(shortCode, { imagePath, canvasJson });
+  return serializeSticker(updated);
+}
+
+export async function getStickerByCode(shortCode) {
+  const row = await findStickerByCode(shortCode);
+  if (!row) {
+    const err = new Error(`Sticker not found: ${shortCode}`);
+    err.status = 404;
+    throw err;
+  }
+  return serializeSticker(row);
+}
+
+export async function getStickersByCodes(codes) {
+  const rows = await findStickersByCodes(codes);
+  return rows.map(serializeSticker);
+}
+
+export async function recordWhatsappShare(shortCode) {
+  const existing = await findStickerByCode(shortCode);
+  if (!existing) {
+    const err = new Error(`Sticker not found: ${shortCode}`);
+    err.status = 404;
+    throw err;
+  }
+  const updated = await markWhatsappSent(shortCode);
+  return serializeSticker(updated);
+}
+
