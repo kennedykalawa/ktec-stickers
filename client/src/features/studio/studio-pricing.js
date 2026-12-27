@@ -25,3 +25,30 @@ export const DEFAULT_PRICING = {
       unitPriceKes: 150,
       px300Dpi: { width: 2480, height: 1748 },
     },
+    {
+      id: 'a4',
+      label: 'Full A4',
+      widthMm: 210,
+      heightMm: 297,
+      unitPriceKes: 280,
+      px300Dpi: { width: 2480, height: 3508 },
+    },
+  ],
+  finishes: [
+    { id: 'glossy', label: 'Glossy Vinyl', extraPerUnitKes: 0 },
+    { id: 'matte', label: 'Matte Vinyl', extraPerUnitKes: 0 },
+    { id: 'transparent', label: 'Transparent Clear', extraPerUnitKes: 5 },
+  ],
+  settings: {
+    normalMoq: 3,
+    bulkMoq: 50,
+    bulkDiscount50: 10,
+    bulkDiscount100: 15,
+    bulkDiscount250: 25,
+  },
+};
+
+function mmTo300DpiPx(mm) {
+  return Math.round((Number(mm) * 300) / 25.4);
+}
+
