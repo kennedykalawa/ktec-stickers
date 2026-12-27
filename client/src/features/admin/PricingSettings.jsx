@@ -55,3 +55,60 @@ export function PricingSettings() {
       setSizeTiers(data.sizeTiers);
       setFinishes(data.finishes);
       if (data.settings) setSettings(data.settings);
+      setMessage('Pricing & MOQ rules updated! Customers will see the new rules immediately.');
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  return (
+    <form className="card pricing-settings-card" onSubmit={handleSave}>
+      <div className="admin-title-row">
+        <h3>Dynamic Pricing, MOQ &amp; Bulk Discounts (KES)</h3>
+        <button type="submit" className="btn btn-primary" disabled={saving}>
+          <Icon name="Save" size={16} />
+          <span>{saving ? 'Saving...' : 'Save Pricing & MOQ'}</span>
+        </button>
+      </div>
+
+      {error && <div className="alert-error">{error}</div>}
+      {message && <div className="sheet-notice mono">{message}</div>}
+
+      <div className="pricing-tables">
+        <div>
+          <h4>Minimum Order Quantities (MOQ) &amp; Bulk Discounts</h4>
+          <div className="pricing-grid">
+            <div className="pricing-row-card">
+              <strong className="mono">Order Limits (MOQ)</strong>
+              <label className="control-label">
+                Normal User MOQ
+                <input
+                  type="number"
+                  min="1"
+                  max="100"
+                  className="input-field mono"
+                  value={settings.normalMoq}
+                  onChange={(e) => updateSetting('normalMoq', e.target.value)}
+                />
+              </label>
+              <label className="control-label">
+                Organization / Bulk MOQ
+                <input
+                  type="number"
+                  min="5"
+                  max="1000"
+                  className="input-field mono"
+                  value={settings.bulkMoq}
+                  onChange={(e) => updateSetting('bulkMoq', e.target.value)}
+                />
+              </label>
+            </div>
+            <div className="pricing-row-card">
+              <strong className="mono">Bulk Discounts (%)</strong>
+              <label className="control-label">
+                At Bulk MOQ+ (%)
+                <input
+                  type="number"
+                  min="0"
