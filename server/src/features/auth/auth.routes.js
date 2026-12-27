@@ -18,3 +18,11 @@ const loginLimiter = createRateLimiter({
   skipSuccessful: true,
   message: 'Too many failed login attempts. Please wait 15 minutes.',
 });
+
+authRouter.post('/login', loginLimiter, handleLogin);
+authRouter.get('/me', authGuard, handleMe);
+
+authRouter.get('/admins', authGuard, requirePermission('users:manage'), handleListAdmins);
+authRouter.post('/admins', authGuard, requirePermission('users:manage'), handleCreateAdmin);
+authRouter.patch('/admins/:id', authGuard, requirePermission('users:manage'), handleUpdateAdmin);
+authRouter.delete('/admins/:id', authGuard, requirePermission('users:manage'), handleDeleteAdmin);
