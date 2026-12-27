@@ -72,3 +72,40 @@ export async function handleGetPricing(_req, res, next) {
   }
 }
 
+export async function handleUpdatePricing(req, res, next) {
+  try {
+    const catalog = await updatePricingCatalog(req.body || {});
+    await recordAudit({ req, action: 'PRICING_UPDATED', target: 'pricing_tiers' });
+    res.json(catalog);
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function handleAdminEditSticker(req, res, next) {
+  try {
+    const sticker = await adminEditSticker(req.params.code, req.body || {}, req.file);
+    await recordAudit({ req, action: 'STICKER_EDITED', target: req.params.code });
+    res.json({ sticker });
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function handleCreateSticker(req, res, next) {
+  try {
+    const sticker = await createStickerOrder(req.body || {}, req.file);
+    res.status(201).json({ sticker });
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function handleGetSticker(req, res, next) {
+  try {
+    const sticker = await getStickerByCode(req.params.code);
+    res.json({ sticker });
+  } catch (err) {
+    next(err);
+  }
+}
