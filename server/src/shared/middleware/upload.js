@@ -115,3 +115,45 @@ export async function persistUploadedImage(file) {
   }
   const creds = parseCloudinaryUrl(env.cloudinaryUrl);
   if (creds) {
+    const timestamp = Math.floor(Date.now() / 1000);
+    const folder = 'ktec-stickers';
+    const signatureBase = `folder=${folder}&timestamp=${timestamp}${creds.apiSecret}`;
+    const signature = crypto.createHash('sha1').update(signatureBase).digest('hex');
+
+    const formData = new FormData();
+    formData.append(
+      'file',
+      new Blob([file.buffer], { type: file.mimetype }),
+      file.originalname || 'sticker.png',
+    );
+    formData.append('api_key', creds.apiKey);
+    formData.append('timestamp', String(timestamp));
+    formData.append('folder', folder);
+    formData.append('signature', signature);
+
+    const res = await fetch(`https://api.cloudinary.com/v1_1/${creds.cloudName}/image/upload`, {
+      method: 'POST',
+      body: formData,
+    });
+    const data = await res.json();
+    if (!res.ok || !data.secure_url) {
+      const err = new Error(data.error?.message || 'Cloudinary upload failed');
+      err.status = 502;
+      throw err;
+    }
+    return data.secure_url;
+  }
+
+  if (env.storageMode === 'db') {
+    await ensureStoredImagesTable();
+    const id = `img_${Date.now()}_${crypto.randomBytes(4).toString('hex')}`;
+    await pool.execute('INSERT INTO stored_images (id, mime_type, data) VALUES (?, ?, ?)', [
+      id,
+      file.mimetype,
+      file.buffer,
+    ]);
+    return `/api/stickers/files/${id}`;
+  }
+
+  return `/uploads/stickers/${file.filename}`;
+}
