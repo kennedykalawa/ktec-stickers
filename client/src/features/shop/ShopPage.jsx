@@ -241,3 +241,85 @@ export function ShopPage({ onCustomizeSticker, onGoToStudio }) {
             <div className="control-group">
               <label className="control-label">Size</label>
               <select
+                className="input-field"
+                value={sizeTier}
+                onChange={(e) => setSizeTier(e.target.value)}
+              >
+                {catalog.sizeTiers.map((t) => (
+                  <option key={t.id} value={t.id}>
+                    {t.label} ({t.widthMm}×{t.heightMm}mm) — KES {t.unitPriceKes}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div className="control-row">
+              <div className="control-group">
+                <label className="control-label">Finish</label>
+                <select
+                  className="input-field"
+                  value={finish}
+                  onChange={(e) => setFinish(e.target.value)}
+                >
+                  {catalog.finishes.map((f) => (
+                    <option key={f.id} value={f.id}>
+                      {f.label}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div className="control-group">
+                <label className="control-label">
+                  Quantity (Min {catalog.settings?.normalMoq || 3})
+                </label>
+                <input
+                  type="number"
+                  min={catalog.settings?.normalMoq || 3}
+                  max="10000"
+                  className="input-field mono"
+                  value={quantity}
+                  onChange={(e) => {
+                    const moq = catalog.settings?.normalMoq || 3;
+                    setQuantity(Math.max(moq, Number(e.target.value) || moq));
+                  }}
+                />
+              </div>
+            </div>
+
+            <div className="control-group">
+              <label className="control-label">Specific Instructions (optional)</label>
+              <input
+                type="text"
+                className="input-field"
+                placeholder="e.g. Die-cut border, delivery note..."
+                value={notes}
+                onChange={(e) => setNotes(e.target.value)}
+              />
+            </div>
+
+            <div className="total-footer">
+              <div>
+                <span className="total-label">Total</span>
+                <div className="total-amount mono">
+                  KES {quickPricing.totalPrice.toLocaleString('en-KE')}
+                </div>
+              </div>
+              <button type="submit" className="btn btn-primary" disabled={ordering}>
+                <Icon name="Send" size={16} />
+                <span>{ordering ? 'Saving...' : 'Save & Share'}</span>
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
+
+      {savedOrder && (
+        <ShareModal
+          sticker={savedOrder}
+          onClose={() => setSavedOrder(null)}
+          onShared={(updated) => setSavedOrder(updated)}
+        />
+      )}
+    </div>
+  );
+}
