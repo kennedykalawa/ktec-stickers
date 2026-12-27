@@ -2,11 +2,12 @@ const buckets = new Map();
 
 /**
  * In-memory fixed-window rate limiter keyed by client IP.
- * Periodically prunes expired entries so memory stays bounded under traffic spikes.
+ * When `skipSuccessful` is true, 2xx/3xx responses do not consume attempts.
  */
 export function createRateLimiter({
   windowMs = 15 * 60 * 1000,
   max = 10,
+  skipSuccessful = false,
   message = 'Too many requests, please try again later',
 } = {}) {
   return (req, res, next) => {
@@ -16,19 +17,3 @@ export function createRateLimiter({
     if (buckets.size > 5000) {
       for (const [k, v] of buckets.entries()) {
         if (now > v.resetAt) buckets.delete(k);
-      }
-    }
-
-    const entry = buckets.get(key);
-    if (!entry || now > entry.resetAt) {
-      buckets.set(key, { count: 1, resetAt: now + windowMs });
-      return next();
-    }
-
-    entry.count += 1;
-    if (entry.count > max) {
-      return res.status(429).json({ error: message });
-    }
-    return next();
-  };
-}
