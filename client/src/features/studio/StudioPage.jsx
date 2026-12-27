@@ -247,3 +247,252 @@ export function StudioPage({ initialShopSticker = null, onClearInitialShopSticke
       matchImageAspect,
       maxExportPx,
     );
+    const scale = exportDims.height / previewDims.height;
+    target.width = exportDims.width;
+    target.height = exportDims.height;
+    renderStickerToCanvas(target, design, loadedImage, scale, loadedBgImage);
+    return new Promise((resolve) => target.toBlob(resolve, 'image/png'));
+  }
+
+  async function handleSaveSingle() {
+    setError('');
+    setSaving(true);
+    try {
+      const blob = await exportHighResBlob();
+      const formData = new FormData();
+      formData.append('image', blob, 'sticker.png');
+      formData.append('sizeTier', sizeTier);
+      formData.append('customWidthMm', String(customWidthMm));
+      formData.append('customHeightMm', String(customHeightMm));
+      formData.append('finish', finish);
+      formData.append('quantity', String(quantity));
+      formData.append('customerName', customerName);
+      formData.append('customerPhone', customerPhone);
+      formData.append('notes', notes);
+      formData.append('canvasJson', JSON.stringify(design));
+
+      const data = await apiRequest('/api/stickers', {
+        method: 'POST',
+        body: formData,
+      });
+      trackEvent('studio', 'SAVE_STICKER', {
+        shortCode: data.sticker.shortCode,
+        sizeTier,
+        quantity,
+      });
+      setSavedSticker(data.sticker);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function handleAddToBag() {
+    setError('');
+    const blob = await exportHighResBlob();
+    const previewUrl = canvasRef.current?.toDataURL('image/png') || URL.createObjectURL(blob);
+    setOrderBag((prev) => [
+      ...prev,
+      {
+        id: `bag-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+        name: design.text?.split('\n')[0] || 'Custom Sticker',
+        blob,
+        previewUrl,
+        sizeTier,
+        finish,
+        quantity,
+        notes,
+        widthMm: pricing.tier.widthMm,
+        heightMm: pricing.tier.heightMm,
+        unitPrice: pricing.unitPrice,
+        totalPrice: pricing.totalPrice,
+        canvasJson: design,
+      },
+    ]);
+  }
+
+  function updateBagItem(id, patch) {
+    setOrderBag((prev) =>
+      prev.map((item) => {
+        if (item.id !== id) return item;
+        const next = { ...item, ...patch };
+        const calc = computePrice(catalog, {
+          sizeTier: next.sizeTier,
+          finish: next.finish,
+          quantity: next.quantity,
+        });
+        return {
+          ...next,
+          widthMm: calc.tier.widthMm,
+          heightMm: calc.tier.heightMm,
+          unitPrice: calc.unitPrice,
+          totalPrice: calc.totalPrice,
+        };
+      }),
+    );
+  }
+
+  function removeBagItem(id) {
+    setOrderBag((prev) => prev.filter((item) => item.id !== id));
+  }
+
+  function handleEditBagItem(item) {
+    const img = new Image();
+    img.onload = () => {
+      setLoadedImage(img);
+      setSizeTier(item.sizeTier);
+      setFinish(item.finish);
+      setQuantity(item.quantity);
+      setNotes(item.notes || '');
+      if (item.canvasJson) {
+        setDesign((prev) => ({ ...prev, ...item.canvasJson }));
+      } else {
+        setDesign((prev) => ({
+          ...prev,
+          bgType: 'transparent',
+          text: '',
+          imageScale: 1,
+          imageRotation: 0,
+          imageOffsetX: 0,
+          imageOffsetY: 0,
+        }));
+      }
+      setActiveTab('image');
+      removeBagItem(item.id);
+    };
+    img.src = item.previewUrl;
+  }
+
+  async function handleSendBagOrder() {
+    if (!orderBag.length) return;
+    setError('');
+    setSaving(true);
+    try {
+      const created = [];
+      for (const item of orderBag) {
+        const formData = new FormData();
+        formData.append('image', item.blob, `${item.name || 'sticker'}.png`);
+        formData.append('sizeTier', item.sizeTier);
+        formData.append('finish', item.finish);
+        formData.append('quantity', String(item.quantity));
+        formData.append('customerName', customerName);
+        formData.append('customerPhone', customerPhone);
+        formData.append('notes', item.notes || notes);
+        if (item.canvasJson) {
+          formData.append('canvasJson', JSON.stringify(item.canvasJson));
+        }
+        const res = await apiRequest('/api/stickers', { method: 'POST', body: formData });
+        const marked = await markStickerWhatsappShared(res.sticker.shortCode).catch(
+          () => res.sticker,
+        );
+        created.push(marked);
+      }
+
+      const grandTotal = created.reduce((sum, s) => sum + Number(s.totalPrice), 0);
+      const summaryLines = [
+        `Hi Ktec Stickers! I have a multi-sticker order (${created.length} designs):`,
+        ...created.map(
+          (s, idx) =>
+            `${idx + 1}. ${s.shortCode} — ${s.widthMm}x${s.heightMm}mm (${s.finish}) × ${s.quantity} = KES ${s.totalPrice}${s.notes ? ` [${s.notes}]` : ''}`,
+        ),
+        `Grand Total: KES ${grandTotal.toLocaleString('en-KE')}`,
+      ];
+      const baseWa = created[0].whatsappUrl.split('?text=')[0];
+      const combinedUrl = `${baseWa}?text=${encodeURIComponent(summaryLines.join('\n'))}`;
+      setOrderBag([]);
+      window.open(combinedUrl, '_blank', 'noopener,noreferrer');
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  function handleOpenCurrentPrintPreview() {
+    const url = canvasRef.current?.toDataURL('image/png');
+    if (!url) return;
+    trackEvent('studio', 'PRINT_PREVIEW', { sizeTier, quantity });
+    setPreviewItems([
+      {
+        id: 'current',
+        previewUrl: url,
+        widthMm: pricing.tier.widthMm,
+        heightMm: pricing.tier.heightMm,
+        quantity,
+      },
+    ]);
+  }
+
+  const filteredSamples =
+    sampleCat === 'All'
+      ? SAMPLE_STICKERS
+      : SAMPLE_STICKERS.filter((s) => s.category === sampleCat);
+
+  const bagTotal = orderBag.reduce((sum, item) => sum + item.totalPrice, 0);
+
+  return (
+    <div className="studio-wrapper">
+      <div className="sticker-hero-strip">
+        <div>
+          <h1 className="sticker-hero-title">Custom Die-Cut Stickers, Made Your Way</h1>
+          <p className="sticker-hero-sub">
+            Upload your art, pick a Graffiti/Techie/Aesthetic sample, preview on A4, and order via WhatsApp.
+          </p>
+        </div>
+        <div className="sticker-pills">
+          <span className="sticker-float-pill mono">From KES 20</span>
+          <span className="sticker-float-pill mono">300 DPI Print</span>
+          <span className="sticker-float-pill mono">Waterproof Vinyl</span>
+        </div>
+      </div>
+
+      <div className="studio-layout">
+      <div className="studio-left">
+        <div className="card studio-preview-card">
+          <div className="studio-toolbar">
+            <label className="btn btn-primary upload-btn">
+              <Icon name="Upload" size={16} />
+              <span>Upload Sticker Image</span>
+              <input type="file" accept="image/*" hidden onChange={handleForegroundUpload} />
+            </label>
+            <label className="btn btn-secondary upload-btn">
+              <Icon name="ImagePlus" size={16} />
+              <span>Add Background</span>
+              <input type="file" accept="image/*" hidden onChange={handleBackgroundUpload} />
+            </label>
+            <label className="btn btn-secondary upload-btn">
+              <Icon name="FolderUp" size={16} />
+              <span>Upload Own Stickers (Bulk)</span>
+              <input
+                type="file"
+                accept="image/*"
+                multiple
+                hidden
+                onChange={handleBulkUpload}
+              />
+            </label>
+            <label className="btn btn-secondary upload-btn">
+              <Icon name="Folder" size={16} />
+              <span>Upload Folder</span>
+              <input
+                type="file"
+                accept="image/*"
+                multiple
+                webkitdirectory=""
+                directory=""
+                hidden
+                onChange={handleBulkUpload}
+              />
+            </label>
+            {loadedImage && (
+              <>
+                <button
+                  type="button"
+                  className="btn btn-secondary"
+                  onClick={() =>
+                    updateDesign({ imageRotation: ((design.imageRotation || 0) + 90) % 360 })
+                  }
+                >
+                  <Icon name="RotateCw" size={16} />
+                  <span>Rotate 90°</span>
