@@ -224,6 +224,112 @@ export async function createStickerOrder(payload, file) {
   return serializeSticker(created);
 }
 
+export async function createBatchStickerOrder(payload, files) {
+  if (!Array.isArray(files) || files.length === 0) {
+    const err = new Error('At least one sticker image is required');
+    err.status = 400;
+    throw err;
+  }
+
+  let itemsMeta = [];
+  try {
+    itemsMeta =
+      typeof payload.items === 'string' ? JSON.parse(payload.items) : payload.items || [];
+  } catch {
+    itemsMeta = [];
+  }
+
+  if (!Array.isArray(itemsMeta) || itemsMeta.length !== files.length) {
+    const err = new Error('Order items metadata must match uploaded files');
+    err.status = 400;
+    throw err;
+  }
+
+  const catalog = await getDynamicPricingCatalog();
+  const settings = { ...DEFAULT_ORDER_SETTINGS, ...(catalog.settings || {}) };
+  const cleanType = payload.orderType === 'bulk' ? 'bulk' : 'normal';
+  const minMoq = cleanType === 'bulk' ? Number(settings.bulkMoq) : Number(settings.normalMoq);
+
+  const totalQty = itemsMeta.reduce((sum, item) => sum + Math.max(0, Number(item.quantity) || 0), 0);
+  if (totalQty < minMoq) {
+    const err = new Error(
+      `Combined quantity (${totalQty}) is below the ${cleanType} minimum of ${minMoq} stickers`,
+    );
+    err.status = 400;
+    throw err;
+  }
+
+  let batchDiscountPercent = 0;
+  if (cleanType === 'bulk' || totalQty >= Number(settings.bulkMoq)) {
+    if (totalQty >= 250) batchDiscountPercent = Number(settings.bulkDiscount250);
+    else if (totalQty >= 100) batchDiscountPercent = Number(settings.bulkDiscount100);
+    else if (totalQty >= Number(settings.bulkMoq)) batchDiscountPercent = Number(settings.bulkDiscount50);
+  }
+
+  const createdStickers = [];
+  for (let i = 0; i < files.length; i += 1) {
+    const file = files[i];
+    const meta = itemsMeta[i] || {};
+    const pricing = calculateStickerPrice(
+      {
+        sizeTier: meta.sizeTier || 'small',
+        quantity: meta.quantity ?? 1,
+        finish: meta.finish || 'glossy',
+        orderType: cleanType,
+        customWidthMm: meta.customWidthMm,
+        customHeightMm: meta.customHeightMm,
+        skipMoq: true,
+        discountOverridePercent: batchDiscountPercent,
+      },
+      catalog,
+    );
+
+    const shortCode = generateShortCode('STK', 5);
+    const imagePath = await persistUploadedImage(file);
+
+    const row = await insertSticker({
+      shortCode,
+      customerName: payload.customerName?.trim() || null,
+      customerPhone: payload.customerPhone?.trim() || null,
+      sizeTier: pricing.tier.id,
+      widthMm: pricing.tier.widthMm,
+      heightMm: pricing.tier.heightMm,
+      quantity: pricing.quantity,
+      unitPrice: pricing.unitPrice,
+      totalPrice: pricing.totalPrice,
+      finish: pricing.finish.id,
+      orderType: cleanType,
+      organizationName: payload.organizationName?.trim() || null,
+      discountPercent: batchDiscountPercent,
+      notes: payload.notes?.trim() || null,
+      imagePath,
+      canvasJson: null,
+      status: 'saved',
+    });
+    createdStickers.push(serializeSticker(row));
+  }
+
+  const grandTotal = createdStickers.reduce((sum, s) => sum + s.totalPrice, 0);
+  const header =
+    cleanType === 'bulk'
+      ? `Hi Ktec Stickers! I placed a BULK/ORG multi-sticker order${payload.organizationName ? ` for ${payload.organizationName.trim()}` : ''} (${totalQty} total stickers):`
+      : `Hi Ktec Stickers! I placed a multi-sticker order (${totalQty} total stickers):`;
+
+  const lines = [
+    header,
+    ...createdStickers.map(
+      (s, idx) =>
+        `${idx + 1}. ${s.shortCode} — ${s.widthMm}x${s.heightMm}mm (${s.finish}) × ${s.quantity} = ${formatKes(s.totalPrice)}`,
+    ),
+    ...(batchDiscountPercent > 0 ? [`Bulk Discount: ${batchDiscountPercent}% applied`] : []),
+    `Grand Total: ${formatKes(grandTotal)}`,
+    ...(payload.notes?.trim() ? [`Notes: ${payload.notes.trim()}`] : []),
+  ];
+
+  const whatsappUrl = `https://wa.me/${env.whatsappNumber}?text=${encodeURIComponent(lines.join('\n'))}`;
+  return { stickers: createdStickers, totalQty, grandTotal, discountPercent: batchDiscountPercent, whatsappUrl };
+}
+
 export async function adminEditSticker(shortCode, payload, file) {
   const existing = await findStickerByCode(shortCode);
   if (!existing) {
@@ -294,74 +400,3 @@ export async function changeStickerStatus(shortCode, status) {
     throw err;
   }
   const updated = await updateStickerStatus(shortCode, status);
-  return serializeSticker(updated);
-}
-
-function serializeCatalogItem(row) {
-  return {
-    id: row.id,
-    title: row.title,
-    category: row.category,
-    imagePath: row.image_path,
-    imageUrl: resolveImageUrl(row.image_path),
-    defaultSizeTier: row.default_size_tier,
-    createdAt: row.created_at,
-  };
-}
-
-export async function getCatalogStickers() {
-  try {
-    const rows = await listCatalogStickers();
-    return rows.map(serializeCatalogItem);
-  } catch {
-    return [];
-  }
-}
-
-export async function addCatalogSticker(payload, file) {
-  if (!file) {
-    const err = new Error('Sticker image file is required');
-    err.status = 400;
-    throw err;
-  }
-  const title = (payload.title || '').trim() || 'Ktec Sticker';
-  const category = (payload.category || '').trim() || 'Trending';
-  const defaultSizeTier = DEFAULT_SIZE_TIERS[payload.defaultSizeTier]
-    ? payload.defaultSizeTier
-    : 'small';
-
-  const imagePath = await persistUploadedImage(file);
-  const created = await insertCatalogSticker({
-    title,
-    category,
-    imagePath,
-    defaultSizeTier,
-  });
-  return serializeCatalogItem(created);
-}
-
-export async function removeCatalogSticker(id) {
-  const deleted = await deleteCatalogStickerById(Number(id));
-  if (!deleted) {
-    const err = new Error(`Catalog sticker not found: ${id}`);
-    err.status = 404;
-    throw err;
-  }
-  return { deleted: true };
-}
-
-export async function removeCatalogStickersBatch(ids) {
-  if (!Array.isArray(ids) || ids.length === 0) {
-    const err = new Error('Select at least one sticker to remove');
-    err.status = 400;
-    throw err;
-  }
-  const cleanIds = ids.map((id) => Number(id)).filter((id) => Number.isInteger(id) && id > 0);
-  if (!cleanIds.length) {
-    const err = new Error('No valid sticker IDs provided');
-    err.status = 400;
-    throw err;
-  }
-  const deletedCount = await deleteCatalogStickersByIds(cleanIds);
-  return { deletedCount };
-}
