@@ -89,3 +89,94 @@ function serializeSticker(row) {
     whatsappSentAt: row.whatsapp_sent_at,
     whatsappUrl: buildWhatsappShareUrl(row),
     createdAt: row.created_at,
+    updatedAt: row.updated_at,
+  };
+}
+
+export function getPricingCatalog() {
+  return {
+    currency: 'KES',
+    sizeTiers: Object.values(DEFAULT_SIZE_TIERS),
+    finishes: Object.values(DEFAULT_FINISH_OPTIONS),
+    settings: DEFAULT_ORDER_SETTINGS,
+  };
+}
+
+export async function getDynamicPricingCatalog() {
+  try {
+    await ensurePricingTables(
+      Object.values(DEFAULT_SIZE_TIERS),
+      Object.values(DEFAULT_FINISH_OPTIONS),
+    );
+    const { tiers, finishes, settings } = await fetchPricingFromDb();
+    return {
+      currency: 'KES',
+      sizeTiers: tiers.map((t) => ({
+        id: t.id,
+        label: t.label,
+        widthMm: Number(t.width_mm),
+        heightMm: Number(t.height_mm),
+        unitPriceKes: Number(t.unit_price_kes),
+        px300Dpi: {
+          width: mmTo300DpiPx(t.width_mm),
+          height: mmTo300DpiPx(t.height_mm),
+        },
+      })),
+      finishes: finishes.map((f) => ({
+        id: f.id,
+        label: f.label,
+        extraPerUnitKes: Number(f.extra_per_unit_kes),
+      })),
+      settings: settings
+        ? {
+            normalMoq: Number(settings.normal_moq),
+            bulkMoq: Number(settings.bulk_moq),
+            bulkDiscount50: Number(settings.bulk_discount_50),
+            bulkDiscount100: Number(settings.bulk_discount_100),
+            bulkDiscount250: Number(settings.bulk_discount_250),
+          }
+        : DEFAULT_ORDER_SETTINGS,
+    };
+  } catch {
+    return getPricingCatalog();
+  }
+}
+
+export async function updatePricingCatalog({ sizeTiers, finishes, settings }) {
+  if (!Array.isArray(sizeTiers) || !Array.isArray(finishes)) {
+    const err = new Error('sizeTiers and finishes arrays are required');
+    err.status = 400;
+    throw err;
+  }
+  for (const t of sizeTiers) {
+    if (Number(t.unitPriceKes) < 1 || Number(t.widthMm) < 10 || Number(t.heightMm) < 10) {
+      const err = new Error(`Invalid pricing or dimensions for tier ${t.id}`);
+      err.status = 400;
+      throw err;
+    }
+  }
+  if (settings) {
+    if (Number(settings.normalMoq) < 1 || Number(settings.bulkMoq) < Number(settings.normalMoq)) {
+      const err = new Error('Bulk MOQ must be greater than or equal to Normal MOQ (>= 1)');
+      err.status = 400;
+      throw err;
+    }
+  }
+  await ensurePricingTables(
+    Object.values(DEFAULT_SIZE_TIERS),
+    Object.values(DEFAULT_FINISH_OPTIONS),
+  );
+  await savePricingToDb({ sizeTiers, finishes, settings });
+  return getDynamicPricingCatalog();
+}
+
+export async function createStickerOrder(payload, file) {
+  if (!file) {
+    const err = new Error('Sticker PNG image file is required');
+    err.status = 400;
+    throw err;
+  }
+
+  const catalog = await getDynamicPricingCatalog();
+  const pricing = calculateStickerPrice(
+    {
