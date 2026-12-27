@@ -6,6 +6,7 @@ import {
   handleAddCatalog,
   handleAdminEditSticker,
   handleBatchDeleteCatalog,
+  handleCreateBatchOrder,
   handleCreateSticker,
   handleDeleteCatalog,
   handleGetPricing,
@@ -62,6 +63,12 @@ const publicUploadLimiter = createRateLimiter({
 });
 
 stickersRouter.post('/', publicUploadLimiter, stickerUpload.single('image'), handleCreateSticker);
+stickersRouter.post(
+  '/batch',
+  publicUploadLimiter,
+  stickerUpload.array('images', 40),
+  handleCreateBatchOrder,
+);
 stickersRouter.get('/', authGuard, requirePermission('orders:view'), handleListAdminStickers);
 stickersRouter.get('/:code', handleGetSticker);
 stickersRouter.put(
