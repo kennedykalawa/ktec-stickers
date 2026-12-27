@@ -223,3 +223,79 @@ export async function savePricingToDb({ sizeTiers, finishes, settings }) {
        SET label = ?, width_mm = ?, height_mm = ?, unit_price_kes = ?, sort_order = ?
        WHERE id = ?`,
       [t.label, Number(t.widthMm), Number(t.heightMm), Number(t.unitPriceKes), i, t.id],
+    );
+  }
+  for (const f of finishes) {
+    await pool.execute(
+      `UPDATE pricing_finishes
+       SET label = ?, extra_per_unit_kes = ?
+       WHERE id = ?`,
+      [f.label, Number(f.extraPerUnitKes), f.id],
+    );
+  }
+  if (settings) {
+    await pool.execute(
+      `UPDATE pricing_settings
+       SET normal_moq = ?, bulk_moq = ?, bulk_discount_50 = ?, bulk_discount_100 = ?, bulk_discount_250 = ?
+       WHERE id = 1`,
+      [
+        Number(settings.normalMoq),
+        Number(settings.bulkMoq),
+        Number(settings.bulkDiscount50),
+        Number(settings.bulkDiscount100),
+        Number(settings.bulkDiscount250),
+      ],
+    );
+  }
+  return fetchPricingFromDb();
+}
+
+export async function ensureCatalogTable() {
+  if (catalogTableReady) return;
+  await pool.execute(`
+    CREATE TABLE IF NOT EXISTS catalog_stickers (
+      id INT AUTO_INCREMENT PRIMARY KEY,
+      title VARCHAR(100) NOT NULL,
+      category VARCHAR(48) NOT NULL DEFAULT 'Trending',
+      image_path VARCHAR(255) NOT NULL,
+      default_size_tier ENUM('small', 'medium', 'half_a4', 'a4') NOT NULL DEFAULT 'small',
+      created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    )
+  `);
+  catalogTableReady = true;
+}
+
+export async function listCatalogStickers() {
+  await ensureCatalogTable();
+  const [rows] = await pool.execute('SELECT * FROM catalog_stickers ORDER BY created_at DESC');
+  return rows;
+}
+
+export async function insertCatalogSticker({ title, category, imagePath, defaultSizeTier }) {
+  await ensureCatalogTable();
+  const [result] = await pool.execute(
+    'INSERT INTO catalog_stickers (title, category, image_path, default_size_tier) VALUES (?, ?, ?, ?)',
+    [title, category, imagePath, defaultSizeTier],
+  );
+  const [rows] = await pool.execute('SELECT * FROM catalog_stickers WHERE id = ? LIMIT 1', [
+    result.insertId,
+  ]);
+  return rows[0];
+}
+
+export async function deleteCatalogStickerById(id) {
+  await ensureCatalogTable();
+  const [result] = await pool.execute('DELETE FROM catalog_stickers WHERE id = ?', [id]);
+  return result.affectedRows > 0;
+}
+
+export async function deleteCatalogStickersByIds(ids) {
+  if (!ids.length) return 0;
+  await ensureCatalogTable();
+  const placeholders = ids.map(() => '?').join(', ');
+  const [result] = await pool.execute(
+    `DELETE FROM catalog_stickers WHERE id IN (${placeholders})`,
+    ids,
+  );
+  return result.affectedRows;
+}
