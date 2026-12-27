@@ -62,3 +62,35 @@ export async function authGuard(req, res, next) {
     return res.status(401).json({ error: 'Invalid or expired token' });
   }
 }
+
+/**
+ * Enforces a specific capability on an admin route.
+ * `super_admin` automatically has all capabilities.
+ */
+export function requirePermission(permission) {
+  return (req, res, next) => {
+    if (!req.admin) {
+      return res.status(401).json({ error: 'Authentication required' });
+    }
+    if (
+      req.admin.role === 'super_admin' ||
+      req.admin.permissions?.includes(permission)
+    ) {
+      return next();
+    }
+    return res.status(403).json({ error: `Missing permission: ${permission}` });
+  };
+}
+
+/**
+ * Restricts a route strictly to `super_admin` accounts.
+ */
+export function requireSuperAdmin(req, res, next) {
+  if (!req.admin) {
+    return res.status(401).json({ error: 'Authentication required' });
+  }
+  if (req.admin.role === 'super_admin') {
+    return next();
+  }
+  return res.status(403).json({ error: 'Super Admin access required' });
+}
