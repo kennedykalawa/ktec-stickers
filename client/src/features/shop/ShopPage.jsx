@@ -6,12 +6,13 @@ import { SAMPLE_STICKERS } from '../studio/sample-stickers.js';
 import { DEFAULT_PRICING, computePrice } from '../studio/studio-pricing.js';
 import './shop.css';
 
-export function ShopPage({ onCustomizeSticker, onGoToStudio }) {
+export function ShopPage({ onCustomizeSticker, onGoToStudio, onSendToOrder }) {
   const [items, setItems] = useState([]);
   const [catalog, setCatalog] = useState(DEFAULT_PRICING);
   const [category, setCategory] = useState('All');
   const [search, setSearch] = useState('');
   const [visibleCount, setVisibleCount] = useState(24);
+  const [selectedIds, setSelectedIds] = useState([]);
   const [loading, setLoading] = useState(true);
   const [selectedItem, setSelectedItem] = useState(null);
   const [sizeTier, setSizeTier] = useState('small');
@@ -49,6 +50,19 @@ export function ShopPage({ onCustomizeSticker, onGoToStudio }) {
       !search.trim() || item.title.toLowerCase().includes(search.trim().toLowerCase());
     return matchCat && matchSearch;
   });
+
+  function toggleSelectSticker(id) {
+    setSelectedIds((prev) =>
+      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id],
+    );
+  }
+
+  function handleSendSelectedToOrder() {
+    const chosen = allItems.filter((item) => selectedIds.includes(item.id));
+    if (!chosen.length) return;
+    onSendToOrder?.(chosen);
+    setSelectedIds([]);
+  }
 
   function openQuickOrder(item) {
     const moq = catalog.settings?.normalMoq || 3;
@@ -114,212 +128,3 @@ export function ShopPage({ onCustomizeSticker, onGoToStudio }) {
               className={`chip ${category === cat ? 'chip-active' : ''}`}
               onClick={() => setCategory(cat)}
             >
-              {cat}
-            </button>
-          ))}
-        </div>
-        <input
-          type="search"
-          className="input-field search-input"
-          placeholder="Search shop stickers..."
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-        />
-      </div>
-
-      {loading ? (
-        <div className="card">
-          <p className="mono">Loading Ktec Stickers shop...</p>
-        </div>
-      ) : filtered.length === 0 ? (
-        <div className="card">
-          <p className="mono">
-            No shop stickers available yet. Create your own custom sticker in the Studio!
-          </p>
-        </div>
-      ) : (
-        <>
-          <div className="shop-grid">
-            {filtered.slice(0, visibleCount).map((item) => {
-              const baseTier =
-                catalog.sizeTiers.find((t) => t.id === item.defaultSizeTier) ||
-                catalog.sizeTiers[0];
-              return (
-                <div
-                  key={item.id}
-                  className="card shop-card"
-                  onContextMenu={(e) => e.preventDefault()}
-                >
-                  <div className="shop-img-wrap">
-                    <img
-                      src={item.imageUrl}
-                      alt={item.title}
-                      loading="lazy"
-                      decoding="async"
-                      draggable={false}
-                      className="shop-img protected-media"
-                    />
-                    <div className="preview-shield" aria-hidden="true" />
-                  </div>
-                  <div className="shop-card-body">
-                    <span className="sample-cat mono">{item.category}</span>
-                    <h3 className="shop-card-title">{item.title}</h3>
-                    <span className="mono shop-card-price">
-                      From KES {baseTier?.unitPriceKes || 20}
-                    </span>
-                  </div>
-                  <div className="shop-card-actions">
-                    <button
-                      type="button"
-                      className="btn btn-primary"
-                      onClick={() => openQuickOrder(item)}
-                    >
-                      <Icon name="ShoppingBag" size={15} />
-                      <span>Order</span>
-                    </button>
-                    <button
-                      type="button"
-                      className="btn btn-secondary"
-                      onClick={() => onCustomizeSticker(item)}
-                    >
-                      <Icon name="Edit3" size={15} />
-                      <span>Customize</span>
-                    </button>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-          {filtered.length > visibleCount && (
-            <div className="shop-load-more">
-              <button
-                type="button"
-                className="btn btn-secondary"
-                onClick={() => setVisibleCount((prev) => prev + 24)}
-              >
-                Load More Stickers ({filtered.length - visibleCount} remaining)
-              </button>
-            </div>
-          )}
-        </>
-      )}
-
-      {selectedItem && (
-        <div
-          className="modal-backdrop"
-          role="dialog"
-          aria-modal="true"
-          onContextMenu={(e) => e.preventDefault()}
-        >
-          <form className="card modal-card" onSubmit={handleQuickOrderSubmit}>
-            <div className="modal-header">
-              <h3>Order · {selectedItem.title}</h3>
-              <button
-                type="button"
-                className="btn btn-secondary"
-                onClick={() => setSelectedItem(null)}
-              >
-                <Icon name="X" size={16} />
-              </button>
-            </div>
-
-            {error && <div className="alert-error">{error}</div>}
-
-            <div className="share-preview">
-              <img
-                src={selectedItem.imageUrl}
-                alt={selectedItem.title}
-                draggable={false}
-                className="protected-preview-img"
-              />
-              <div className="preview-watermark mono" aria-hidden="true">
-                KTEC STICKERS
-              </div>
-              <div className="preview-shield" aria-hidden="true" />
-            </div>
-
-            <div className="control-group">
-              <label className="control-label">Size</label>
-              <select
-                className="input-field"
-                value={sizeTier}
-                onChange={(e) => setSizeTier(e.target.value)}
-              >
-                {catalog.sizeTiers.map((t) => (
-                  <option key={t.id} value={t.id}>
-                    {t.label} ({t.widthMm}×{t.heightMm}mm) — KES {t.unitPriceKes}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <div className="control-row">
-              <div className="control-group">
-                <label className="control-label">Finish</label>
-                <select
-                  className="input-field"
-                  value={finish}
-                  onChange={(e) => setFinish(e.target.value)}
-                >
-                  {catalog.finishes.map((f) => (
-                    <option key={f.id} value={f.id}>
-                      {f.label}
-                    </option>
-                  ))}
-                </select>
-              </div>
-              <div className="control-group">
-                <label className="control-label">
-                  Quantity (Min {catalog.settings?.normalMoq || 3})
-                </label>
-                <input
-                  type="number"
-                  min={catalog.settings?.normalMoq || 3}
-                  max="10000"
-                  className="input-field mono"
-                  value={quantity}
-                  onChange={(e) => {
-                    const moq = catalog.settings?.normalMoq || 3;
-                    setQuantity(Math.max(moq, Number(e.target.value) || moq));
-                  }}
-                />
-              </div>
-            </div>
-
-            <div className="control-group">
-              <label className="control-label">Specific Instructions (optional)</label>
-              <input
-                type="text"
-                className="input-field"
-                placeholder="e.g. Die-cut border, delivery note..."
-                value={notes}
-                onChange={(e) => setNotes(e.target.value)}
-              />
-            </div>
-
-            <div className="total-footer">
-              <div>
-                <span className="total-label">Total</span>
-                <div className="total-amount mono">
-                  KES {quickPricing.totalPrice.toLocaleString('en-KE')}
-                </div>
-              </div>
-              <button type="submit" className="btn btn-primary" disabled={ordering}>
-                <Icon name="Send" size={16} />
-                <span>{ordering ? 'Saving...' : 'Save & Share'}</span>
-              </button>
-            </div>
-          </form>
-        </div>
-      )}
-
-      {savedOrder && (
-        <ShareModal
-          sticker={savedOrder}
-          onClose={() => setSavedOrder(null)}
-          onShared={(updated) => setSavedOrder(updated)}
-        />
-      )}
-    </div>
-  );
-}
