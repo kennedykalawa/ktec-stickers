@@ -35,3 +35,10 @@ export function createRateLimiter({
         if (res.statusCode < 400) {
           const current = buckets.get(key);
           if (current && current.count > 0) current.count -= 1;
+        }
+      });
+    }
+
+    return next();
+  };
+}
