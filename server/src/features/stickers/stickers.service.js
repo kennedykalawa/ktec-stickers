@@ -271,3 +271,97 @@ export async function recordWhatsappShare(shortCode) {
   return serializeSticker(updated);
 }
 
+export async function getAdminStickers({ status, orderType, search, limit }) {
+  if (status && !VALID_STATUSES.includes(status)) {
+    const err = new Error(`Invalid status filter: ${status}`);
+    err.status = 400;
+    throw err;
+  }
+  const rows = await listStickers({ status, orderType, search, limit });
+  return rows.map(serializeSticker);
+}
+
+export async function changeStickerStatus(shortCode, status) {
+  if (!VALID_STATUSES.includes(status)) {
+    const err = new Error(`Invalid status: ${status}`);
+    err.status = 400;
+    throw err;
+  }
+  const existing = await findStickerByCode(shortCode);
+  if (!existing) {
+    const err = new Error(`Sticker not found: ${shortCode}`);
+    err.status = 404;
+    throw err;
+  }
+  const updated = await updateStickerStatus(shortCode, status);
+  return serializeSticker(updated);
+}
+
+function serializeCatalogItem(row) {
+  return {
+    id: row.id,
+    title: row.title,
+    category: row.category,
+    imagePath: row.image_path,
+    imageUrl: resolveImageUrl(row.image_path),
+    defaultSizeTier: row.default_size_tier,
+    createdAt: row.created_at,
+  };
+}
+
+export async function getCatalogStickers() {
+  try {
+    const rows = await listCatalogStickers();
+    return rows.map(serializeCatalogItem);
+  } catch {
+    return [];
+  }
+}
+
+export async function addCatalogSticker(payload, file) {
+  if (!file) {
+    const err = new Error('Sticker image file is required');
+    err.status = 400;
+    throw err;
+  }
+  const title = (payload.title || '').trim() || 'Ktec Sticker';
+  const category = (payload.category || '').trim() || 'Trending';
+  const defaultSizeTier = DEFAULT_SIZE_TIERS[payload.defaultSizeTier]
+    ? payload.defaultSizeTier
+    : 'small';
+
+  const imagePath = await persistUploadedImage(file);
+  const created = await insertCatalogSticker({
+    title,
+    category,
+    imagePath,
+    defaultSizeTier,
+  });
+  return serializeCatalogItem(created);
+}
+
+export async function removeCatalogSticker(id) {
+  const deleted = await deleteCatalogStickerById(Number(id));
+  if (!deleted) {
+    const err = new Error(`Catalog sticker not found: ${id}`);
+    err.status = 404;
+    throw err;
+  }
+  return { deleted: true };
+}
+
+export async function removeCatalogStickersBatch(ids) {
+  if (!Array.isArray(ids) || ids.length === 0) {
+    const err = new Error('Select at least one sticker to remove');
+    err.status = 400;
+    throw err;
+  }
+  const cleanIds = ids.map((id) => Number(id)).filter((id) => Number.isInteger(id) && id > 0);
+  if (!cleanIds.length) {
+    const err = new Error('No valid sticker IDs provided');
+    err.status = 400;
+    throw err;
+  }
+  const deletedCount = await deleteCatalogStickersByIds(cleanIds);
+  return { deletedCount };
+}
