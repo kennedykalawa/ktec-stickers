@@ -78,3 +78,43 @@ export function VisitorMonitor() {
           <h3>Live Visitor &amp; Security Monitor (Super Admin Only)</h3>
           <div className="header-actions">
             <button type="button" className="btn btn-secondary" onClick={handleExportCsv}>
+              <Icon name="Download" size={16} />
+              <span>Export CSV</span>
+            </button>
+            <button type="button" className="btn btn-secondary" onClick={loadEvents}>
+              <Icon name="RefreshCw" size={16} />
+              <span>Refresh</span>
+            </button>
+          </div>
+        </div>
+
+        <div className="filter-row">
+          <select
+            className="input-field status-select"
+            value={actionFilter}
+            onChange={(e) => setActionFilter(e.target.value)}
+          >
+            <option value="">All Actions</option>
+            <option value="PAGE_VIEW">PAGE_VIEW</option>
+            <option value="TAB_SWITCH">TAB_SWITCH</option>
+            <option value="UPLOAD_IMAGE">UPLOAD_IMAGE</option>
+            <option value="PRINT_PREVIEW">PRINT_PREVIEW</option>
+            <option value="SAVE_STICKER">SAVE_STICKER</option>
+            <option value="WHATSAPP_SHARE">WHATSAPP_SHARE</option>
+            <option value="CUSTOMIZE_SHOP_STICKER">CUSTOMIZE_SHOP_STICKER</option>
+            <option value="ADMIN_ROUTE_VISIT">ADMIN_ROUTE_VISIT</option>
+            <option value="SECURITY_BLOCKED">SECURITY_BLOCKED</option>
+          </select>
+          <input
+            type="search"
+            className="input-field search-input"
+            placeholder="Search IP, page, action, browser..."
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+          />
+        </div>
+
+        {error && <div className="alert-error">{error}</div>}
+
+        {loading ? (
+          <p className="mono">Loading visitor activity...</p>
