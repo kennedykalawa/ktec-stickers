@@ -129,3 +129,74 @@ export async function handleGetSticker(req, res, next) {
     const sticker = await getStickerByCode(req.params.code);
     res.json({ sticker });
   } catch (err) {
+    next(err);
+  }
+}
+
+export async function handleWhatsappShare(req, res, next) {
+  try {
+    const sticker = await recordWhatsappShare(req.params.code);
+    res.json({ sticker });
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function handleListAdminStickers(req, res, next) {
+  try {
+    const stickers = await getAdminStickers({
+      status: req.query.status,
+      orderType: req.query.orderType,
+      search: req.query.search,
+      limit: req.query.limit,
+    });
+    res.json({ stickers });
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function handleUpdateStatus(req, res, next) {
+  try {
+    const sticker = await changeStickerStatus(req.params.code, req.body?.status);
+    await recordAudit({
+      req,
+      action: 'STICKER_STATUS_CHANGED',
+      target: req.params.code,
+      details: { status: req.body?.status },
+    });
+    res.json({ sticker });
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function handleSoftDeleteSticker(req, res, next) {
+  try {
+    const result = await softRemoveSticker(req.params.code);
+    await recordAudit({ req, action: 'STICKER_TRASHED', target: req.params.code });
+    res.json(result);
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function handleRestoreSticker(req, res, next) {
+  try {
+    const sticker = await restoreDeletedSticker(req.params.code);
+    await recordAudit({ req, action: 'STICKER_RESTORED', target: req.params.code });
+    res.json({ sticker });
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function handlePurgeSticker(req, res, next) {
+  try {
+    const result = await permanentlyDeleteSticker(req.params.code);
+    await recordAudit({ req, action: 'STICKER_PURGED', target: req.params.code });
+    res.json(result);
+  } catch (err) {
+    next(err);
+  }
+}
