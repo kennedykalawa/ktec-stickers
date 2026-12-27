@@ -9,3 +9,14 @@ function getSessionId() {
     }
     return sid;
   } catch {
+    return null;
+  }
+}
+
+/**
+ * Sends a non-blocking visitor activity event to the backend telemetry endpoint.
+ */
+export function trackEvent(page, action, details = null) {
+  try {
+    fetch(`${API_BASE}/api/visitors/track`, {
+      method: 'POST',
