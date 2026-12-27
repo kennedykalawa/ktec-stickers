@@ -498,3 +498,253 @@ export function StudioPage({ initialShopSticker = null, onClearInitialShopSticke
                     updateDesign({ imageRotation: ((design.imageRotation || 0) + 90) % 360 })
                   }
                 >
+                  <Icon name="RotateCw" size={16} />
+                  <span>Rotate 90°</span>
+                </button>
+                <button
+                  type="button"
+                  className="btn btn-secondary"
+                  onClick={() => setLoadedImage(null)}
+                >
+                  <Icon name="Trash2" size={16} />
+                  <span>Remove Image</span>
+                </button>
+              </>
+            )}
+          </div>
+
+          <StickerCanvas
+            canvasRef={canvasRef}
+            design={design}
+            loadedImage={loadedImage}
+            loadedBgImage={loadedBgImage}
+            tier={pricing.tier}
+            matchImageAspect={matchImageAspect}
+            onToggleMatchAspect={setMatchImageAspect}
+            dragTarget={dragTarget}
+            onChangeDragTarget={setDragTarget}
+            onMoveImage={(x, y) => updateDesign({ imageOffsetX: x, imageOffsetY: y })}
+            onMoveText={(x, y) => updateDesign({ textOffsetX: x, textOffsetY: y })}
+            onZoomImage={(scale) => updateDesign({ imageScale: scale })}
+          />
+        </div>
+
+        <div className="card editor-controls">
+          <div className="editor-tabs">
+            {EDITOR_TABS.map((tab) => (
+              <button
+                key={tab.id}
+                type="button"
+                className={`editor-tab ${activeTab === tab.id ? 'editor-tab-active' : ''}`}
+                onClick={() => {
+                  if (tab.id === 'samples' && onGoToShop) {
+                    onGoToShop();
+                  } else {
+                    setActiveTab(tab.id);
+                  }
+                }}
+              >
+                <Icon name={tab.icon} size={15} />
+                <span>{tab.label}</span>
+              </button>
+            ))}
+          </div>
+
+          {activeTab === 'samples' && (
+            <div className="samples-section">
+              {shopCatalog.length > 0 && (
+                <div className="shop-gallery-block">
+                  <p className="section-hint">
+                    <strong>Ktec Shop Stickers</strong> — click any sticker to customize or order:
+                  </p>
+                  <div className="samples-grid">
+                    {shopCatalog.map((item) => (
+                      <button
+                        key={item.id}
+                        type="button"
+                        className="sample-card shop-sample-card"
+                        onClick={() => handleSelectShopSticker(item)}
+                        onContextMenu={(e) => e.preventDefault()}
+                      >
+                        <img
+                          src={item.imageUrl}
+                          alt={item.title}
+                          draggable={false}
+                          className="shop-sample-thumb protected-media"
+                        />
+                        <span className="sample-cat mono">{item.category}</span>
+                        <span className="sample-label">{item.title}</span>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              <div className="chip-row sample-cats">
+                {SAMPLE_CATEGORIES.map((cat) => (
+                  <button
+                    key={cat}
+                    type="button"
+                    className={`chip ${sampleCat === cat ? 'chip-active' : ''}`}
+                    onClick={() => setSampleCat(cat)}
+                  >
+                    {cat}
+                  </button>
+                ))}
+                {onGoToShop && (
+                  <button type="button" className="btn btn-secondary" onClick={onGoToShop}>
+                    <Icon name="Store" size={14} />
+                    <span>Open Full Shop →</span>
+                  </button>
+                )}
+              </div>
+              <div className="samples-grid">
+                {filteredSamples.map((sample) => (
+                  <button
+                    key={sample.id}
+                    type="button"
+                    className="sample-card"
+                    onClick={() => applySample(sample)}
+                  >
+                    <span className="sample-cat mono">{sample.category}</span>
+                    <span className="sample-label">{sample.label}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {activeTab === 'background' && (
+            <div className="control-row">
+              <div className="control-group">
+                <label className="control-label">Background Style</label>
+                <div className="chip-row">
+                  {['transparent', 'solid', 'gradient', 'image'].map((type) => (
+                    <button
+                      key={type}
+                      type="button"
+                      className={`chip ${design.bgType === type ? 'chip-active' : ''}`}
+                      onClick={() => updateDesign({ bgType: type })}
+                    >
+                      {type}
+                    </button>
+                  ))}
+                </div>
+              </div>
+              {(design.bgType === 'solid' || design.bgType === 'gradient') && (
+                <div className="control-group">
+                  <label className="control-label">Background Colors</label>
+                  <div className="chip-row">
+                    <input
+                      type="color"
+                      aria-label="Primary background color"
+                      value={design.bgColor}
+                      onChange={(e) => updateDesign({ bgColor: e.target.value })}
+                    />
+                    {design.bgType === 'gradient' && (
+                      <input
+                        type="color"
+                        aria-label="Secondary gradient color"
+                        value={design.bgColor2}
+                        onChange={(e) => updateDesign({ bgColor2: e.target.value })}
+                      />
+                    )}
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
+
+          {activeTab === 'image' && (
+            <div className="control-stack">
+              {!loadedImage ? (
+                <p className="section-hint">
+                  Upload a photo above or pick an illustrated sample to zoom, rotate, flip, or apply filters.
+                </p>
+              ) : (
+                <>
+                  <div className="control-row">
+                    <div className="control-group">
+                      <label className="control-label">Zoom ({Math.round(design.imageScale * 100)}%)</label>
+                      <input
+                        type="range"
+                        min="0.4"
+                        max="2.5"
+                        step="0.05"
+                        value={design.imageScale}
+                        onChange={(e) => updateDesign({ imageScale: Number(e.target.value) })}
+                      />
+                    </div>
+                    <div className="control-group">
+                      <label className="control-label">Rotate ({design.imageRotation}°)</label>
+                      <input
+                        type="range"
+                        min="-180"
+                        max="180"
+                        value={design.imageRotation}
+                        onChange={(e) => updateDesign({ imageRotation: Number(e.target.value) })}
+                      />
+                    </div>
+                  </div>
+                  <div className="control-row">
+                    <div className="control-group">
+                      <label className="control-label">Brightness ({design.brightness}%)</label>
+                      <input
+                        type="range"
+                        min="50"
+                        max="150"
+                        value={design.brightness}
+                        onChange={(e) => updateDesign({ brightness: Number(e.target.value) })}
+                      />
+                    </div>
+                    <div className="control-group">
+                      <label className="control-label">Contrast ({design.contrast}%)</label>
+                      <input
+                        type="range"
+                        min="50"
+                        max="150"
+                        value={design.contrast}
+                        onChange={(e) => updateDesign({ contrast: Number(e.target.value) })}
+                      />
+                    </div>
+                  </div>
+                  <div className="chip-row">
+                    <button
+                      type="button"
+                      className={`chip ${design.flipX ? 'chip-active' : ''}`}
+                      onClick={() => updateDesign({ flipX: !design.flipX })}
+                    >
+                      Flip Horizontal
+                    </button>
+                    <button
+                      type="button"
+                      className={`chip ${design.flipY ? 'chip-active' : ''}`}
+                      onClick={() => updateDesign({ flipY: !design.flipY })}
+                    >
+                      Flip Vertical
+                    </button>
+                    <button
+                      type="button"
+                      className={`chip ${design.grayscale ? 'chip-active' : ''}`}
+                      onClick={() => updateDesign({ grayscale: !design.grayscale })}
+                    >
+                      B&amp;W Filter
+                    </button>
+                  </div>
+                </>
+              )}
+            </div>
+          )}
+
+          {activeTab === 'text' && (
+            <div className="control-stack">
+              <div className="control-row">
+                <div className="control-group">
+                  <label className="control-label" htmlFor="sticker-text">
+                    Sticker Text / Words
+                  </label>
+                  <textarea
+                    id="sticker-text"
+                    rows={2}
+                    className="input-field"
+                    placeholder="Type words for your sticker..."
