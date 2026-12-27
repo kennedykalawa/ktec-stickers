@@ -148,3 +148,78 @@ export async function ensurePricingTables(defaultTiers, defaultFinishes) {
       id VARCHAR(32) PRIMARY KEY,
       label VARCHAR(64) NOT NULL,
       width_mm INT NOT NULL,
+      height_mm INT NOT NULL,
+      unit_price_kes DECIMAL(10, 2) NOT NULL,
+      sort_order INT NOT NULL DEFAULT 0
+    )
+  `);
+  await pool.execute(`
+    CREATE TABLE IF NOT EXISTS pricing_finishes (
+      id VARCHAR(32) PRIMARY KEY,
+      label VARCHAR(64) NOT NULL,
+      extra_per_unit_kes DECIMAL(10, 2) NOT NULL DEFAULT 0
+    )
+  `);
+
+  const [tierCount] = await pool.execute('SELECT COUNT(*) AS total FROM pricing_tiers');
+  if (Number(tierCount[0]?.total || 0) === 0) {
+    for (let i = 0; i < defaultTiers.length; i += 1) {
+      const t = defaultTiers[i];
+      await pool.execute(
+        'INSERT INTO pricing_tiers (id, label, width_mm, height_mm, unit_price_kes, sort_order) VALUES (?, ?, ?, ?, ?, ?)',
+        [t.id, t.label, t.widthMm, t.heightMm, t.unitPriceKes, i],
+      );
+    }
+  } else {
+    // Ensure half_a4 defaults to horizontal (210x148 mm) if it was seeded vertically
+    await pool.execute(
+      "UPDATE pricing_tiers SET width_mm = 210, height_mm = 148, label = 'Half A4 (Horizontal)' WHERE id = 'half_a4' AND width_mm = 148 AND height_mm = 210",
+    );
+  }
+
+  const [finishCount] = await pool.execute('SELECT COUNT(*) AS total FROM pricing_finishes');
+  if (Number(finishCount[0]?.total || 0) === 0) {
+    for (const f of defaultFinishes) {
+      await pool.execute(
+        'INSERT INTO pricing_finishes (id, label, extra_per_unit_kes) VALUES (?, ?, ?)',
+        [f.id, f.label, f.extraPerUnitKes],
+      );
+    }
+  }
+  await pool.execute(`
+    CREATE TABLE IF NOT EXISTS pricing_settings (
+      id INT PRIMARY KEY DEFAULT 1,
+      normal_moq INT NOT NULL DEFAULT 3,
+      bulk_moq INT NOT NULL DEFAULT 50,
+      bulk_discount_50 INT NOT NULL DEFAULT 10,
+      bulk_discount_100 INT NOT NULL DEFAULT 15,
+      bulk_discount_250 INT NOT NULL DEFAULT 25
+    )
+  `);
+  await pool.execute(
+    'INSERT IGNORE INTO pricing_settings (id, normal_moq, bulk_moq, bulk_discount_50, bulk_discount_100, bulk_discount_250) VALUES (1, 3, 50, 10, 15, 25)',
+  );
+  pricingTablesReady = true;
+}
+
+export async function fetchPricingFromDb() {
+  const [tiers] = await pool.execute(
+    'SELECT id, label, width_mm, height_mm, unit_price_kes FROM pricing_tiers ORDER BY sort_order ASC',
+  );
+  const [finishes] = await pool.execute(
+    'SELECT id, label, extra_per_unit_kes FROM pricing_finishes',
+  );
+  const [settingsRows] = await pool.execute(
+    'SELECT normal_moq, bulk_moq, bulk_discount_50, bulk_discount_100, bulk_discount_250 FROM pricing_settings WHERE id = 1 LIMIT 1',
+  );
+  return { tiers, finishes, settings: settingsRows[0] || null };
+}
+
+export async function savePricingToDb({ sizeTiers, finishes, settings }) {
+  for (let i = 0; i < sizeTiers.length; i += 1) {
+    const t = sizeTiers[i];
+    await pool.execute(
+      `UPDATE pricing_tiers
+       SET label = ?, width_mm = ?, height_mm = ?, unit_price_kes = ?, sort_order = ?
+       WHERE id = ?`,
+      [t.label, Number(t.widthMm), Number(t.heightMm), Number(t.unitPriceKes), i, t.id],
