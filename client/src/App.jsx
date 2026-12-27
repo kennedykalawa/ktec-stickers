@@ -30,8 +30,9 @@ export function App() {
     () => document.documentElement.getAttribute('data-theme') || 'light',
   );
   const isAdminRoute = window.location.pathname.startsWith('/admin');
+  const initialTrackCode = new URLSearchParams(window.location.search).get('track') || '';
   const [admin, setAdmin] = useState(null);
-  const [publicTab, setPublicTab] = useState('studio');
+  const [publicTab, setPublicTab] = useState(() => (initialTrackCode ? 'track' : 'studio'));
   const [selectedShopSticker, setSelectedShopSticker] = useState(null);
   const [orderQueueStickers, setOrderQueueStickers] = useState([]);
 
@@ -178,7 +179,7 @@ export function App() {
               onClearInitialStickers={() => setOrderQueueStickers([])}
             />
           ) : publicTab === 'track' ? (
-            <TrackOrderPage />
+            <TrackOrderPage initialCode={initialTrackCode} />
           ) : (
             <StudioPage
               initialShopSticker={selectedShopSticker}
