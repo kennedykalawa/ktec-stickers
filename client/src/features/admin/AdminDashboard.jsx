@@ -156,3 +156,82 @@ export function AdminDashboard({ admin, onLogout }) {
                   className={`btn ${section === 'audit' ? 'btn-primary' : 'btn-secondary'}`}
                   onClick={() => setSection('audit')}
                 >
+                  <Icon name="FileText" size={16} />
+                  <span>Audit Logs</span>
+                </button>
+                <button
+                  type="button"
+                  className={`btn ${section === 'health' ? 'btn-primary' : 'btn-secondary'}`}
+                  onClick={() => setSection('health')}
+                >
+                  <Icon name="Activity" size={16} />
+                  <span>System Health</span>
+                </button>
+              </>
+            )}
+            {admin?.role === 'super_admin' && (
+              <button
+                type="button"
+                className={`btn ${section === 'visitors' ? 'btn-primary' : 'btn-secondary'}`}
+                onClick={() => setSection('visitors')}
+              >
+                <Icon name="Eye" size={16} />
+                <span>Visitors</span>
+              </button>
+            )}
+            <button type="button" className="btn btn-secondary" onClick={onLogout}>
+              <Icon name="LogOut" size={16} />
+              <span>Sign Out</span>
+            </button>
+          </div>
+        </div>
+
+        {section === 'orders' && hasPerm('orders:view') && (
+          <div className="filter-row">
+            <div className="chip-row">
+              {STATUS_TABS.map((tab) => (
+                <button
+                  key={tab.id || 'all'}
+                  type="button"
+                  className={`chip ${statusFilter === tab.id ? 'chip-active' : ''}`}
+                  onClick={() => setStatusFilter(tab.id)}
+                >
+                  {tab.label}
+                </button>
+              ))}
+            </div>
+            <input
+              type="search"
+              className="input-field search-input"
+              placeholder="Search STK-code, name, phone..."
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+            />
+          </div>
+        )}
+      </div>
+
+      {error && <div className="alert-error">{error}</div>}
+
+      {section === 'pricing' && hasPerm('pricing:edit') ? (
+        <PricingSettings />
+      ) : section === 'catalog' && hasPerm('catalog:manage') ? (
+        <CatalogManager />
+      ) : section === 'team' && hasPerm('users:manage') ? (
+        <TeamManager currentAdmin={admin} />
+      ) : section === 'audit' && hasPerm('audit:view') ? (
+        <AuditLogs />
+      ) : section === 'health' && hasPerm('audit:view') ? (
+        <SystemHealth />
+      ) : section === 'visitors' && admin?.role === 'super_admin' ? (
+        <VisitorMonitor />
+      ) : (
+        <div className="admin-grid">
+          <div className="card orders-list">
+            {loading ? (
+              <p className="mono">Loading stickers...</p>
+            ) : stickers.length === 0 ? (
+              <p className="mono">No stickers found for this filter.</p>
+            ) : (
+              <div className="sticker-cards">
+                {stickers.map((s) => (
