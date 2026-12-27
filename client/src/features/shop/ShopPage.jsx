@@ -128,3 +128,115 @@ export function ShopPage({ onCustomizeSticker, onGoToStudio, onSendToOrder }) {
               className={`chip ${category === cat ? 'chip-active' : ''}`}
               onClick={() => setCategory(cat)}
             >
+              {cat}
+            </button>
+          ))}
+        </div>
+        <input
+          type="search"
+          className="input-field search-input"
+          placeholder="Search shop stickers..."
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+        />
+      </div>
+
+      {selectedIds.length > 0 && (
+        <div className="card shop-multi-bar">
+          <span className="mono">
+            <strong>{selectedIds.length}</strong> sticker(s) selected for multi-order
+          </span>
+          <div className="header-actions">
+            <button
+              type="button"
+              className="btn btn-secondary"
+              onClick={() => setSelectedIds([])}
+            >
+              Clear
+            </button>
+            <button
+              type="button"
+              className="btn btn-primary"
+              onClick={handleSendSelectedToOrder}
+            >
+              <Icon name="PackageCheck" size={16} />
+              <span>Send {selectedIds.length} to Order / Bulk →</span>
+            </button>
+          </div>
+        </div>
+      )}
+
+      {loading ? (
+        <div className="card">
+          <p className="mono">Loading Ktec Stickers shop...</p>
+        </div>
+      ) : filtered.length === 0 ? (
+        <div className="card">
+          <p className="mono">
+            No shop stickers available yet. Create your own custom sticker in the Studio!
+          </p>
+        </div>
+      ) : (
+        <>
+          <div className="shop-grid">
+            {filtered.slice(0, visibleCount).map((item) => {
+              const baseTier =
+                catalog.sizeTiers.find((t) => t.id === item.defaultSizeTier) ||
+                catalog.sizeTiers[0];
+              const isSelected = selectedIds.includes(item.id);
+              return (
+                <div
+                  key={item.id}
+                  className={`card shop-card ${isSelected ? 'shop-card-selected' : ''}`}
+                  onContextMenu={(e) => e.preventDefault()}
+                >
+                  <label className="catalog-select-row">
+                    <input
+                      type="checkbox"
+                      checked={isSelected}
+                      onChange={() => toggleSelectSticker(item.id)}
+                    />
+                    <span className="mono">Select for Multi-Order</span>
+                  </label>
+                  <div className="shop-img-wrap">
+                    <img
+                      src={item.imageUrl}
+                      alt={item.title}
+                      loading="lazy"
+                      decoding="async"
+                      draggable={false}
+                      className="shop-img protected-media"
+                    />
+                    <div className="preview-shield" aria-hidden="true" />
+                  </div>
+                  <div className="shop-card-body">
+                    <span className="sample-cat mono">{item.category}</span>
+                    <h3 className="shop-card-title">{item.title}</h3>
+                    <span className="mono shop-card-price">
+                      From KES {baseTier?.unitPriceKes || 20}
+                    </span>
+                  </div>
+                  <div className="shop-card-actions">
+                    <button
+                      type="button"
+                      className="btn btn-primary"
+                      onClick={() => openQuickOrder(item)}
+                    >
+                      <Icon name="ShoppingBag" size={15} />
+                      <span>Order</span>
+                    </button>
+                    <button
+                      type="button"
+                      className="btn btn-secondary"
+                      onClick={() => onCustomizeSticker(item)}
+                    >
+                      <Icon name="Edit3" size={15} />
+                      <span>Customize</span>
+                    </button>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+          {filtered.length > visibleCount && (
+            <div className="shop-load-more">
