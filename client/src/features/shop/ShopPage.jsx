@@ -79,3 +79,84 @@ export function ShopPage({ onCustomizeSticker, onGoToStudio }) {
         method: 'POST',
         body: formData,
       });
+      setSelectedItem(null);
+      setSavedOrder(data.sticker);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setOrdering(false);
+    }
+  }
+
+  const quickPricing = computePrice(catalog, { sizeTier, finish, quantity });
+
+  return (
+    <div className="shop-page">
+      <div className="card shop-hero">
+        <div>
+          <h1>Ktec Stickers Shop</h1>
+          <p className="section-hint">
+            Browse ready-made stickers uploaded by Ktec Stickers. Order directly or customize any design in the studio.
+          </p>
+        </div>
+        <button type="button" className="btn btn-primary" onClick={onGoToStudio}>
+          <Icon name="Palette" size={16} />
+          <span>Create Your Own Sticker</span>
+        </button>
+      </div>
+
+      <div className="card shop-filters">
+        <div className="chip-row">
+          {categories.map((cat) => (
+            <button
+              key={cat}
+              type="button"
+              className={`chip ${category === cat ? 'chip-active' : ''}`}
+              onClick={() => setCategory(cat)}
+            >
+              {cat}
+            </button>
+          ))}
+        </div>
+        <input
+          type="search"
+          className="input-field search-input"
+          placeholder="Search shop stickers..."
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+        />
+      </div>
+
+      {loading ? (
+        <div className="card">
+          <p className="mono">Loading Ktec Stickers shop...</p>
+        </div>
+      ) : filtered.length === 0 ? (
+        <div className="card">
+          <p className="mono">
+            No shop stickers available yet. Create your own custom sticker in the Studio!
+          </p>
+        </div>
+      ) : (
+        <>
+          <div className="shop-grid">
+            {filtered.slice(0, visibleCount).map((item) => {
+              const baseTier =
+                catalog.sizeTiers.find((t) => t.id === item.defaultSizeTier) ||
+                catalog.sizeTiers[0];
+              return (
+                <div
+                  key={item.id}
+                  className="card shop-card"
+                  onContextMenu={(e) => e.preventDefault()}
+                >
+                  <div className="shop-img-wrap">
+                    <img
+                      src={item.imageUrl}
+                      alt={item.title}
+                      loading="lazy"
+                      decoding="async"
+                      draggable={false}
+                      className="shop-img protected-media"
+                    />
+                    <div className="preview-shield" aria-hidden="true" />
