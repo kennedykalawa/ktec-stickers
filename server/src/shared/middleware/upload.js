@@ -76,3 +76,42 @@ export async function getStoredImageById(id) {
   const [rows] = await pool.execute(
     'SELECT mime_type, data FROM stored_images WHERE id = ? LIMIT 1',
     [id],
+  );
+  const row = rows[0] || null;
+  if (row) {
+    if (imageCache.size >= MAX_CACHED_IMAGES) {
+      const oldestKey = imageCache.keys().next().value;
+      imageCache.delete(oldestKey);
+    }
+    imageCache.set(id, row);
+  }
+  return row;
+}
+
+/**
+ * Verifies magic bytes so attackers cannot upload disguised scripts or executables
+ * by spoofing the HTTP Content-Type header.
+ */
+function hasValidImageMagicBytes(buffer) {
+  if (!buffer || buffer.length < 12) return false;
+  const isPng =
+    buffer[0] === 0x89 && buffer[1] === 0x50 && buffer[2] === 0x4e && buffer[3] === 0x47;
+  const isJpeg = buffer[0] === 0xff && buffer[1] === 0xd8 && buffer[2] === 0xff;
+  const isWebp =
+    buffer.subarray(0, 4).toString('ascii') === 'RIFF' &&
+    buffer.subarray(8, 12).toString('ascii') === 'WEBP';
+  return isPng || isJpeg || isWebp;
+}
+
+/**
+ * Persists an uploaded image to Cloudinary, MySQL MEDIUMBLOB (STORAGE_MODE=db),
+ * or local disk depending on environment configuration.
+ */
+export async function persistUploadedImage(file) {
+  if (file.buffer && !hasValidImageMagicBytes(file.buffer)) {
+    const err = new Error('Invalid image file signature');
+    err.status = 400;
+    throw err;
+  }
+  const creds = parseCloudinaryUrl(env.cloudinaryUrl);
+  if (creds) {
