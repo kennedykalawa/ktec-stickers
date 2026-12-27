@@ -69,6 +69,8 @@ export function calculateStickerPrice(
     orderType = 'normal',
     customWidthMm,
     customHeightMm,
+    skipMoq = false,
+    discountOverridePercent = null,
   },
   catalog = {
     sizeTiers: Object.values(DEFAULT_SIZE_TIERS),
@@ -92,7 +94,7 @@ export function calculateStickerPrice(
 
   const settings = { ...DEFAULT_ORDER_SETTINGS, ...(catalog.settings || {}) };
   const cleanType = orderType === 'bulk' ? 'bulk' : 'normal';
-  const minQty = cleanType === 'bulk' ? Number(settings.bulkMoq) : Number(settings.normalMoq);
+  const minQty = skipMoq ? 1 : cleanType === 'bulk' ? Number(settings.bulkMoq) : Number(settings.normalMoq);
 
   const qty = Number(quantity);
   if (!Number.isInteger(qty) || qty < minQty || qty > 10000) {
@@ -119,7 +121,9 @@ export function calculateStickerPrice(
   const subtotal = unitPrice * qty;
 
   let discountPercent = 0;
-  if (cleanType === 'bulk' || qty >= Number(settings.bulkMoq)) {
+  if (discountOverridePercent !== null) {
+    discountPercent = Number(discountOverridePercent);
+  } else if (cleanType === 'bulk' || qty >= Number(settings.bulkMoq)) {
     if (qty >= 250) discountPercent = Number(settings.bulkDiscount250);
     else if (qty >= 100) discountPercent = Number(settings.bulkDiscount100);
     else if (qty >= Number(settings.bulkMoq)) discountPercent = Number(settings.bulkDiscount50);
