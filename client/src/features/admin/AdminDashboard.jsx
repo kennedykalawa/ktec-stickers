@@ -178,3 +178,225 @@ export function AdminDashboard({ admin, onLogout }) {
                 type="button"
                 className={`btn ${section === 'team' ? 'btn-primary' : 'btn-secondary'}`}
                 onClick={() => setSection('team')}
+              >
+                <Icon name="Users" size={16} />
+                <span>Team &amp; Access</span>
+              </button>
+            )}
+            {hasPerm('audit:view') && (
+              <>
+                <button
+                  type="button"
+                  className={`btn ${section === 'audit' ? 'btn-primary' : 'btn-secondary'}`}
+                  onClick={() => setSection('audit')}
+                >
+                  <Icon name="FileText" size={16} />
+                  <span>Audit Logs</span>
+                </button>
+                <button
+                  type="button"
+                  className={`btn ${section === 'health' ? 'btn-primary' : 'btn-secondary'}`}
+                  onClick={() => setSection('health')}
+                >
+                  <Icon name="Activity" size={16} />
+                  <span>System Health</span>
+                </button>
+              </>
+            )}
+            {admin?.role === 'super_admin' && (
+              <button
+                type="button"
+                className={`btn ${section === 'visitors' ? 'btn-primary' : 'btn-secondary'}`}
+                onClick={() => setSection('visitors')}
+              >
+                <Icon name="Eye" size={16} />
+                <span>Visitors</span>
+              </button>
+            )}
+            <button type="button" className="btn btn-secondary" onClick={onLogout}>
+              <Icon name="LogOut" size={16} />
+              <span>Sign Out</span>
+            </button>
+          </div>
+        </div>
+
+        {section === 'orders' && hasPerm('orders:view') && (
+          <div className="filter-row">
+            <div className="chip-row">
+              {STATUS_TABS.map((tab) => (
+                <button
+                  key={tab.id || 'all'}
+                  type="button"
+                  className={`chip ${statusFilter === tab.id ? 'chip-active' : ''}`}
+                  onClick={() => setStatusFilter(tab.id)}
+                >
+                  {tab.label}
+                </button>
+              ))}
+              <button
+                type="button"
+                className={`chip ${orderTypeFilter === 'bulk' ? 'chip-active' : ''}`}
+                onClick={() =>
+                  setOrderTypeFilter((prev) => (prev === 'bulk' ? '' : 'bulk'))
+                }
+              >
+                Bulk / Org Only
+              </button>
+            </div>
+            <input
+              type="search"
+              className="input-field search-input"
+              placeholder="Search STK-code, name, phone..."
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+            />
+          </div>
+        )}
+      </div>
+
+      {error && <div className="alert-error">{error}</div>}
+
+      {section === 'pricing' && hasPerm('pricing:edit') ? (
+        <PricingSettings />
+      ) : section === 'catalog' && hasPerm('catalog:manage') ? (
+        <CatalogManager />
+      ) : section === 'team' && hasPerm('users:manage') ? (
+        <TeamManager currentAdmin={admin} />
+      ) : section === 'audit' && hasPerm('audit:view') ? (
+        <AuditLogs />
+      ) : section === 'health' && hasPerm('audit:view') ? (
+        <SystemHealth />
+      ) : section === 'visitors' && admin?.role === 'super_admin' ? (
+        <VisitorMonitor />
+      ) : (
+        <div className="admin-grid">
+          <div className="card orders-list">
+            {loading ? (
+              <p className="mono">Loading stickers...</p>
+            ) : stickers.length === 0 ? (
+              <p className="mono">No stickers found for this filter.</p>
+            ) : (
+              <div className="sticker-cards">
+                {stickers.map((s) => (
+                  <div key={s.id} className="sticker-row">
+                    <img className="sticker-thumb" src={s.imageUrl} alt={s.shortCode} />
+                    <div className="sticker-info">
+                      <div className="sticker-top">
+                        <strong className="mono">{s.shortCode}</strong>
+                        <div className="chip-row">
+                          {s.orderType === 'bulk' && (
+                            <span className="status-pill status-paid">
+                              BULK{s.organizationName ? ` · ${s.organizationName}` : ''}
+                            </span>
+                          )}
+                          <span className={`status-pill status-${s.status}`}>{s.status}</span>
+                        </div>
+                      </div>
+                      <div className="sticker-meta mono">
+                        {s.sizeTier} ({s.widthMm}×{s.heightMm}mm) · {s.finish} · Qty {s.quantity} ·
+                        KES {s.totalPrice}
+                      </div>
+                      {(s.customerName || s.customerPhone) && (
+                        <div className="sticker-customer">
+                          {s.customerName || 'Customer'} {s.customerPhone ? `· ${s.customerPhone}` : ''}
+                        </div>
+                      )}
+                      {s.notes && <div className="sticker-customer mono">Note: {s.notes}</div>}
+                      <div className="sticker-actions">
+                        {statusFilter === 'trash' ? (
+                          hasPerm('orders:edit') && (
+                            <>
+                              <button
+                                type="button"
+                                className="btn btn-primary"
+                                onClick={() => handleRestore(s.shortCode)}
+                              >
+                                <Icon name="RotateCcw" size={14} />
+                                <span>Restore</span>
+                              </button>
+                              <button
+                                type="button"
+                                className="btn btn-danger"
+                                onClick={() => handlePurge(s.shortCode)}
+                              >
+                                <Icon name="Trash2" size={14} />
+                                <span>Delete Forever</span>
+                              </button>
+                            </>
+                          )
+                        ) : (
+                          <>
+                            {hasPerm('sheets:manage') && (
+                              <button
+                                type="button"
+                                className="btn btn-primary"
+                                onClick={() => handleAddToSheet(s)}
+                              >
+                                <Icon name="Plus" size={14} />
+                                <span>Add {s.quantity} to A4</span>
+                              </button>
+                            )}
+                            {hasPerm('orders:edit') && (
+                              <>
+                                <button
+                                  type="button"
+                                  className="btn btn-secondary"
+                                  onClick={() => setEditingSticker(s)}
+                                >
+                                  <Icon name="Edit3" size={14} />
+                                  <span>Edit</span>
+                                </button>
+                                <select
+                                  className="input-field status-select"
+                                  value={s.status}
+                                  aria-label={`Status for ${s.shortCode}`}
+                                  onChange={(e) => handleStatusChange(s.shortCode, e.target.value)}
+                                >
+                                  <option value="saved">saved</option>
+                                  <option value="sent_whatsapp">sent_whatsapp</option>
+                                  <option value="paid">paid</option>
+                                  <option value="printed">printed</option>
+                                </select>
+                                <button
+                                  type="button"
+                                  className="btn btn-secondary"
+                                  title="Move to Trash"
+                                  onClick={() => handleMoveToTrash(s.shortCode)}
+                                >
+                                  <Icon name="Trash2" size={14} />
+                                </button>
+                              </>
+                            )}
+                          </>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+
+          {hasPerm('sheets:manage') && (
+            <SheetArranger
+              items={sheetItems}
+              onUpdateItems={setSheetItems}
+              onPrinted={loadStickers}
+            />
+          )}
+        </div>
+      )}
+
+      {editingSticker && (
+        <AdminStickerEditor
+          sticker={editingSticker}
+          onClose={() => setEditingSticker(null)}
+          onSaved={() => {
+            setEditingSticker(null);
+            loadStickers();
+          }}
+        />
+      )}
+    </div>
+  );
+}
