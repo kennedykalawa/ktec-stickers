@@ -22,3 +22,27 @@ export function createApp() {
 
   app.disable('x-powered-by');
   app.use((_req, res, next) => {
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('X-Frame-Options', 'DENY');
+    res.setHeader('Referrer-Policy', 'same-origin');
+    res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
+    res.setHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
+    next();
+  });
+
+  const globalApiLimiter = createRateLimiter({
+    windowMs: 60 * 1000,
+    max: 150,
+    message: 'Too many requests from this IP. Please slow down.',
+  });
+
+  app.use(securityGuard);
+
+  // Prevent browsers from caching admin or order API responses.
+  app.use('/api', globalApiLimiter, (_req, res, next) => {
+    res.setHeader('Cache-Control', 'no-store');
+    next();
+  });
+
+  app.use(cors({ origin: env.clientOrigin }));
+  app.use(express.json({ limit: '20mb' }));
