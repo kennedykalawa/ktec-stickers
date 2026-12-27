@@ -97,13 +97,13 @@ export function PriceBar({
 
         <div className="control-group">
           <label className="control-label" htmlFor="qty-input">
-            3. Quantity (Min {pricing.minQty || 3})
+            3. Quantity (Single Order Min {pricing.minQty || 3})
           </label>
           <div className="qty-stepper">
             <button
               type="button"
               className="btn btn-secondary"
-              onClick={() => onChangeQuantity(Math.max(pricing.minQty || 3, quantity - 1))}
+              onClick={() => onChangeQuantity(Math.max(1, quantity - 1))}
               aria-label="Decrease quantity"
             >
               -
@@ -111,13 +111,11 @@ export function PriceBar({
             <input
               id="qty-input"
               type="number"
-              min={pricing.minQty || 3}
+              min="1"
               max="10000"
               className="input-field qty-input mono"
               value={quantity}
-              onChange={(e) =>
-                onChangeQuantity(Math.max(pricing.minQty || 3, Number(e.target.value) || 3))
-              }
+              onChange={(e) => onChangeQuantity(Math.max(1, Number(e.target.value) || 1))}
             />
             <button
               type="button"
