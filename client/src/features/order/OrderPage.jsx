@@ -210,3 +210,101 @@ export function OrderPage({ initialStickers = [], onClearInitialStickers }) {
       </div>
 
       <form className="order-grid" onSubmit={handleSubmit}>
+        <div className="card order-left">
+          <div className="admin-title-row">
+            <h3>1. Selected Stickers ({orderItems.length})</h3>
+            <label className="btn btn-secondary upload-btn">
+              <Icon name="Upload" size={15} />
+              <span>Upload Stickers (Multiple)</span>
+              <input type="file" accept="image/*" multiple hidden onChange={handleAddFiles} />
+            </label>
+          </div>
+
+          {itemBreakdowns.length === 0 ? (
+            <p className="mono section-hint">
+              No stickers selected yet. Upload files above or select multiple stickers from Shop Stickers.
+            </p>
+          ) : (
+            <div className="multi-order-list">
+              {itemBreakdowns.map((it) => (
+                <div key={it.uid} className="multi-order-item">
+                  <img
+                    src={it.imageUrl}
+                    alt={it.title}
+                    draggable={false}
+                    className="bag-thumb protected-media"
+                    onContextMenu={(e) => e.preventDefault()}
+                  />
+                  <div className="multi-order-fields">
+                    <div className="bag-top">
+                      <strong>{it.title}</strong>
+                      <span className="mono">KES {it.lineTotal.toLocaleString('en-KE')}</span>
+                    </div>
+                    <div className="multi-order-controls">
+                      <select
+                        className="input-field"
+                        value={it.sizeTier}
+                        onChange={(e) => updateItem(it.uid, { sizeTier: e.target.value })}
+                      >
+                        {catalog.sizeTiers.map((t) => (
+                          <option key={t.id} value={t.id}>
+                            {t.label} (KES {t.unitPriceKes})
+                          </option>
+                        ))}
+                      </select>
+                      <select
+                        className="input-field"
+                        value={it.finish}
+                        onChange={(e) => updateItem(it.uid, { finish: e.target.value })}
+                      >
+                        {catalog.finishes.map((f) => (
+                          <option key={f.id} value={f.id}>
+                            {f.label}
+                          </option>
+                        ))}
+                      </select>
+                      <input
+                        type="number"
+                        min="1"
+                        max="10000"
+                        className="input-field mono"
+                        aria-label={`Quantity for ${it.title}`}
+                        value={it.quantity}
+                        onChange={(e) =>
+                          updateItem(it.uid, {
+                            quantity: Math.max(1, Number(e.target.value) || 1),
+                          })
+                        }
+                      />
+                      <button
+                        type="button"
+                        className="btn btn-secondary"
+                        onClick={() => removeItem(it.uid)}
+                        aria-label="Remove sticker"
+                      >
+                        <Icon name="Trash2" size={14} />
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+
+        <div className="card order-right">
+          <h3>{orderType === 'bulk' ? '2. Organization / Event Details' : '2. Order Details'}</h3>
+          {error && <div className="alert-error">{error}</div>}
+
+          {orderType === 'bulk' && (
+            <div className="control-row">
+              <div className="control-group">
+                <label className="control-label">Organization / Event Name *</label>
+                <input
+                  type="text"
+                  className="input-field"
+                  required
+                  placeholder="e.g. Ktec Tech Summit / Acme Ltd"
+                  value={organizationName}
+                  onChange={(e) => setOrganizationName(e.target.value)}
+                />
