@@ -39,3 +39,44 @@ export function App() {
       trackEvent('admin', 'ADMIN_ROUTE_VISIT');
     }
   }, [isAdminRoute]);
+
+  function handleThemeToggle() {
+    setTheme(toggleTheme());
+  }
+
+  function handleLogout() {
+    setAdminToken(null);
+    setAdmin(null);
+  }
+
+  function handleCustomizeFromShop(item) {
+    trackEvent('shop', 'CUSTOMIZE_SHOP_STICKER', { title: item.title });
+    setSelectedShopSticker(item);
+    setPublicTab('studio');
+  }
+
+  return (
+    <div className="app-shell">
+      <header className="app-header">
+        <a
+          className="brand"
+          href="/"
+          onClick={() => {
+            setAdminToken(null);
+            setAdmin(null);
+          }}
+        >
+          <KtecLogo size={36} />
+          <div className="brand-text">
+            <span>Ktec Stickers</span>
+            <span className="brand-tag mono">BUILD · PRINT · STICK</span>
+          </div>
+        </a>
+        <div className="header-actions">
+          {!isAdminRoute ? (
+            <>
+              <button
+                type="button"
+                className={`btn ${publicTab === 'studio' ? 'btn-primary' : 'btn-secondary'}`}
+                onClick={() => {
+                  setPublicTab('studio');
