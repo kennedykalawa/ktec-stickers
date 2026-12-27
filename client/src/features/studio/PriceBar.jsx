@@ -48,3 +48,53 @@ export function PriceBar({
       <div className="control-row">
         <div className="control-group">
           <label className="control-label" htmlFor="custom-w-mm">
+            Adjust Width (mm)
+          </label>
+          <input
+            id="custom-w-mm"
+            type="number"
+            min="20"
+            max="210"
+            className="input-field mono"
+            value={customWidthMm}
+            onChange={(e) => onChangeCustomSize('width', e.target.value)}
+          />
+        </div>
+        <div className="control-group">
+          <label className="control-label" htmlFor="custom-h-mm">
+            Adjust Height (mm)
+          </label>
+          <input
+            id="custom-h-mm"
+            type="number"
+            min="20"
+            max="297"
+            className="input-field mono"
+            value={customHeightMm}
+            onChange={(e) => onChangeCustomSize('height', e.target.value)}
+          />
+        </div>
+      </div>
+
+      <div className="control-row">
+        <div className="control-group">
+          <label className="control-label" htmlFor="finish-select">
+            2. Material Finish
+          </label>
+          <select
+            id="finish-select"
+            className="input-field"
+            value={finish}
+            onChange={(e) => onChangeFinish(e.target.value)}
+          >
+            {catalog.finishes.map((f) => (
+              <option key={f.id} value={f.id}>
+                {f.label} {f.extraPerUnitKes > 0 ? `(+KES ${f.extraPerUnitKes})` : ''}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        <div className="control-group">
+          <label className="control-label" htmlFor="qty-input">
+            3. Quantity (Min {pricing.minQty || 3})
