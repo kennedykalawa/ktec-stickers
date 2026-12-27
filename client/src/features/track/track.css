@@ -28,6 +28,12 @@
   gap: 10px;
 }
 
+.track-list {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
 .track-result {
   display: flex;
   flex-direction: column;
@@ -94,7 +100,13 @@
   background-color: #f8fafc;
 }
 
-[data-theme="dark"] .track-result {
+[data-theme="dark"] .track-list {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.track-result {
   border-top-color: #1e293b;
 }
 

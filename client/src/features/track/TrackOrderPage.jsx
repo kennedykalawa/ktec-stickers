@@ -1,6 +1,7 @@
-import { useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { apiRequest } from '../../shared/api-client.js';
 import { Icon } from '../../shared/icons.jsx';
+import { getSavedOrderCodes, saveOrderCodes } from '../../shared/order-history.js';
 import { trackEvent } from '../../shared/tracker.js';
 import './track.css';
 
@@ -11,31 +12,100 @@ const STEPS = [
   { id: 'printed', label: 'Printed & Ready' },
 ];
 
-export function TrackOrderPage() {
-  const [code, setCode] = useState('');
-  const [order, setOrder] = useState(null);
-  const [loading, setLoading] = useState(false);
+function OrderProgressCard({ order }) {
+  const currentIdx = STEPS.findIndex((s) => s.id === order.status);
+  return (
+    <div className="track-result">
+      <div className="track-steps">
+        {STEPS.map((step, idx) => {
+          const done = idx <= currentIdx;
+          return (
+            <div key={step.id} className={`track-step ${done ? 'track-step-done' : ''}`}>
+              <span className="track-dot mono">{done ? '✓' : idx + 1}</span>
+              <span className="track-step-label">{step.label}</span>
+            </div>
+          );
+        })}
+      </div>
+
+      <div className="track-details mono">
+        <div>
+          <span>Order Code:</span> <strong>{order.shortCode}</strong>
+        </div>
+        <div>
+          <span>Size &amp; Finish:</span>{' '}
+          <strong>
+            {order.widthMm}×{order.heightMm}mm · {order.finish}
+          </strong>
+        </div>
+        <div>
+          <span>Quantity:</span> <strong>{order.quantity}</strong>
+        </div>
+        <div>
+          <span>Total:</span> <strong>KES {order.totalPrice.toLocaleString('en-KE')}</strong>
+        </div>
+        <div>
+          <span>Last Updated:</span>{' '}
+          <strong>{new Date(order.updatedAt).toLocaleString('en-KE')}</strong>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export function TrackOrderPage({ initialCode = '' }) {
+  const [code, setCode] = useState(initialCode);
+  const [recentOrders, setRecentOrders] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [searching, setSearching] = useState(false);
   const [error, setError] = useState('');
+
+  const loadRecentOrders = useCallback(async () => {
+    setLoading(true);
+    if (initialCode) saveOrderCodes(initialCode);
+    const codes = getSavedOrderCodes();
+    if (!codes.length) {
+      setRecentOrders([]);
+      setLoading(false);
+      return;
+    }
+
+    const results = await Promise.all(
+      codes.map((c) =>
+        apiRequest(`/api/stickers/track/${encodeURIComponent(c)}`)
+          .then((res) => res.order)
+          .catch(() => null),
+      ),
+    );
+    setRecentOrders(results.filter(Boolean));
+    setLoading(false);
+  }, [initialCode]);
+
+  useEffect(() => {
+    loadRecentOrders();
+  }, [loadRecentOrders]);
 
   async function handleLookup(e) {
     e.preventDefault();
     const clean = code.trim().toUpperCase();
     if (!clean) return;
-    setLoading(true);
+    setSearching(true);
     setError('');
-    setOrder(null);
     try {
       const data = await apiRequest(`/api/stickers/track/${encodeURIComponent(clean)}`);
-      setOrder(data.order);
+      saveOrderCodes(data.order.shortCode);
+      setRecentOrders((prev) => [
+        data.order,
+        ...prev.filter((o) => o.shortCode !== data.order.shortCode),
+      ]);
+      setCode('');
       trackEvent('track', 'TRACK_ORDER', { shortCode: clean });
     } catch (err) {
       setError(err.message);
     } finally {
-      setLoading(false);
+      setSearching(false);
     }
   }
-
-  const currentIdx = order ? STEPS.findIndex((s) => s.id === order.status) : -1;
 
   return (
     <div className="track-page">
@@ -43,9 +113,9 @@ export function TrackOrderPage() {
         <div className="track-header">
           <Icon name="SearchCheck" size={24} />
           <div>
-            <h1>Track Your Sticker Order</h1>
+            <h1>Your Sticker Orders</h1>
             <p className="section-hint">
-              Enter your order code (e.g. <span className="mono">STK-AB123</span>) from WhatsApp to check live print progress.
+              Your recent orders on this device load automatically. Need to check another device&apos;s order? Enter its <span className="mono">STK-XXXXX</span> code below.
             </p>
           </div>
         </div>
@@ -54,57 +124,33 @@ export function TrackOrderPage() {
           <input
             type="text"
             className="input-field mono"
-            placeholder="STK-XXXXX"
+            placeholder="Lookup another code (e.g. STK-AB123)"
             required
             value={code}
             onChange={(e) => setCode(e.target.value)}
           />
-          <button type="submit" className="btn btn-primary" disabled={loading}>
+          <button type="submit" className="btn btn-primary" disabled={searching}>
             <Icon name="Search" size={16} />
-            <span>{loading ? 'Checking...' : 'Track Order'}</span>
+            <span>{searching ? 'Checking...' : 'Track Code'}</span>
+          </button>
+          <button type="button" className="btn btn-secondary" onClick={loadRecentOrders}>
+            <Icon name="RefreshCw" size={16} />
           </button>
         </form>
 
         {error && <div className="alert-error">{error}</div>}
 
-        {order && (
-          <div className="track-result">
-            <div className="track-steps">
-              {STEPS.map((step, idx) => {
-                const done = idx <= currentIdx;
-                return (
-                  <div
-                    key={step.id}
-                    className={`track-step ${done ? 'track-step-done' : ''}`}
-                  >
-                    <span className="track-dot mono">{done ? '✓' : idx + 1}</span>
-                    <span className="track-step-label">{step.label}</span>
-                  </div>
-                );
-              })}
-            </div>
-
-            <div className="track-details mono">
-              <div>
-                <span>Order Code:</span> <strong>{order.shortCode}</strong>
-              </div>
-              <div>
-                <span>Size &amp; Finish:</span>{' '}
-                <strong>
-                  {order.widthMm}×{order.heightMm}mm · {order.finish}
-                </strong>
-              </div>
-              <div>
-                <span>Quantity:</span> <strong>{order.quantity}</strong>
-              </div>
-              <div>
-                <span>Total:</span> <strong>KES {order.totalPrice.toLocaleString('en-KE')}</strong>
-              </div>
-              <div>
-                <span>Last Updated:</span>{' '}
-                <strong>{new Date(order.updatedAt).toLocaleString('en-KE')}</strong>
-              </div>
-            </div>
+        {loading ? (
+          <p className="mono section-hint">Loading your orders...</p>
+        ) : recentOrders.length === 0 ? (
+          <p className="mono section-hint">
+            No orders found on this device yet. Place an order or enter your STK-XXXXX code above.
+          </p>
+        ) : (
+          <div className="track-list">
+            {recentOrders.map((order) => (
+              <OrderProgressCard key={order.shortCode} order={order} />
+            ))}
           </div>
         )}
       </div>
