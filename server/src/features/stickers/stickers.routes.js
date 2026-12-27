@@ -48,3 +48,28 @@ stickersRouter.post(
   authGuard,
   requirePermission('catalog:manage'),
   handleBatchDeleteCatalog,
+);
+stickersRouter.delete(
+  '/catalog/:id',
+  authGuard,
+  requirePermission('catalog:manage'),
+  handleDeleteCatalog,
+);
+const publicUploadLimiter = createRateLimiter({
+  windowMs: 10 * 60 * 1000,
+  max: 25,
+  message: 'Upload limit reached. Please wait a few minutes before saving more stickers.',
+});
+
+stickersRouter.post('/', publicUploadLimiter, stickerUpload.single('image'), handleCreateSticker);
+stickersRouter.get('/', authGuard, requirePermission('orders:view'), handleListAdminStickers);
+stickersRouter.get('/:code', handleGetSticker);
+stickersRouter.put(
+  '/:code',
+  authGuard,
+  requirePermission('orders:edit'),
+  stickerUpload.single('image'),
+  handleAdminEditSticker,
+);
+stickersRouter.patch('/:code/whatsapp', handleWhatsappShare);
+stickersRouter.patch('/:code/status', authGuard, requirePermission('orders:edit'), handleUpdateStatus);
