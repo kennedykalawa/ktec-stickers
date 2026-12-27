@@ -78,3 +78,23 @@
 
 .multi-order-controls {
   display: grid;
+  grid-template-columns: 1fr 1fr 74px auto;
+  gap: 6px;
+}
+
+[data-theme="dark"] .multi-order-item {
+  background-color: #0f172a;
+  border-color: #1e293b;
+}
+
+@media (max-width: 640px) {
+  .multi-order-controls {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (max-width: 900px) {
+  .order-grid {
+    grid-template-columns: 1fr;
+  }
+}
