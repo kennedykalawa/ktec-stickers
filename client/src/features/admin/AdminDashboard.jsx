@@ -72,44 +72,56 @@ export function AdminDashboard({ admin, onLogout }) {
   }, [loadStickers]);
 
   async function handleStatusChange(shortCode, nextStatus) {
+    const prev = stickers;
+    setStickers((list) =>
+      statusFilter === 'active' && nextStatus === 'printed'
+        ? list.filter((s) => s.shortCode !== shortCode)
+        : list.map((s) => (s.shortCode === shortCode ? { ...s, status: nextStatus } : s)),
+    );
     try {
       await apiRequest(`/api/stickers/${encodeURIComponent(shortCode)}/status`, {
         method: 'PATCH',
         body: JSON.stringify({ status: nextStatus }),
       });
-      loadStickers();
     } catch (err) {
+      setStickers(prev);
       setError(err.message);
     }
   }
 
   async function handleMoveToTrash(shortCode) {
+    const prev = stickers;
+    setStickers((list) => list.filter((s) => s.shortCode !== shortCode));
     try {
       await apiRequest(`/api/stickers/${encodeURIComponent(shortCode)}`, { method: 'DELETE' });
-      loadStickers();
     } catch (err) {
+      setStickers(prev);
       setError(err.message);
     }
   }
 
   async function handleRestore(shortCode) {
+    const prev = stickers;
+    setStickers((list) => list.filter((s) => s.shortCode !== shortCode));
     try {
       await apiRequest(`/api/stickers/${encodeURIComponent(shortCode)}/restore`, {
         method: 'PATCH',
       });
-      loadStickers();
     } catch (err) {
+      setStickers(prev);
       setError(err.message);
     }
   }
 
   async function handlePurge(shortCode) {
+    const prev = stickers;
+    setStickers((list) => list.filter((s) => s.shortCode !== shortCode));
     try {
       await apiRequest(`/api/stickers/${encodeURIComponent(shortCode)}/purge`, {
         method: 'DELETE',
       });
-      loadStickers();
     } catch (err) {
+      setStickers(prev);
       setError(err.message);
     }
   }
