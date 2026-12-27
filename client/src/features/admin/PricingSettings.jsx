@@ -169,3 +169,63 @@ export function PricingSettings() {
                     onChange={(e) => updateTier(tier.id, 'widthMm', Number(e.target.value))}
                   />
                 </label>
+                <label className="control-label">
+                  Height (mm)
+                  <input
+                    type="number"
+                    min="10"
+                    className="input-field mono"
+                    value={tier.heightMm}
+                    onChange={(e) => updateTier(tier.id, 'heightMm', Number(e.target.value))}
+                  />
+                </label>
+                <label className="control-label">
+                  Price (KES)
+                  <input
+                    type="number"
+                    min="1"
+                    className="input-field mono"
+                    value={tier.unitPriceKes}
+                    onChange={(e) => updateTier(tier.id, 'unitPriceKes', Number(e.target.value))}
+                  />
+                </label>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div>
+          <h4>Material Finishes</h4>
+          <div className="pricing-grid">
+            {finishes.map((f) => (
+              <div key={f.id} className="pricing-row-card">
+                <strong className="mono">{f.id}</strong>
+                <label className="control-label">
+                  Label
+                  <input
+                    type="text"
+                    className="input-field"
+                    value={f.label}
+                    onChange={(e) => updateFinish(f.id, 'label', e.target.value)}
+                  />
+                </label>
+                <label className="control-label">
+                  Extra per sticker (KES)
+                  <input
+                    type="number"
+                    min="0"
+                    className="input-field mono"
+                    value={f.extraPerUnitKes}
+                    onChange={(e) =>
+                      updateFinish(f.id, 'extraPerUnitKes', Number(e.target.value))
+                    }
+                  />
+                </label>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </form>
+  );
+}
