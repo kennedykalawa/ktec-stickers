@@ -118,3 +118,45 @@ export function VisitorMonitor() {
 
         {loading ? (
           <p className="mono">Loading visitor activity...</p>
+        ) : data.events.length === 0 ? (
+          <p className="mono">No visitor events recorded yet.</p>
+        ) : (
+          <div className="audit-table-wrap">
+            <table className="audit-table mono">
+              <thead>
+                <tr>
+                  <th>Time</th>
+                  <th>IP Address</th>
+                  <th>Page</th>
+                  <th>Action</th>
+                  <th>Details</th>
+                  <th>Browser / Device</th>
+                </tr>
+              </thead>
+              <tbody>
+                {data.events.map((ev) => (
+                  <tr key={ev.id}>
+                    <td>{new Date(ev.createdAt).toLocaleString('en-KE')}</td>
+                    <td>{ev.ipAddress || '—'}</td>
+                    <td>{ev.page}</td>
+                    <td>
+                      <span
+                        className={`status-pill ${
+                          ev.action === 'SECURITY_BLOCKED' ? 'status-disabled' : 'status-paid'
+                        }`}
+                      >
+                        {ev.action}
+                      </span>
+                    </td>
+                    <td>{ev.details ? JSON.stringify(ev.details) : '—'}</td>
+                    <td title={ev.userAgent || ''}>{(ev.userAgent || '—').slice(0, 48)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
