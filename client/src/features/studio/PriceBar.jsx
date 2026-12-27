@@ -98,3 +98,53 @@ export function PriceBar({
         <div className="control-group">
           <label className="control-label" htmlFor="qty-input">
             3. Quantity (Min {pricing.minQty || 3})
+          </label>
+          <div className="qty-stepper">
+            <button
+              type="button"
+              className="btn btn-secondary"
+              onClick={() => onChangeQuantity(Math.max(pricing.minQty || 3, quantity - 1))}
+              aria-label="Decrease quantity"
+            >
+              -
+            </button>
+            <input
+              id="qty-input"
+              type="number"
+              min={pricing.minQty || 3}
+              max="10000"
+              className="input-field qty-input mono"
+              value={quantity}
+              onChange={(e) =>
+                onChangeQuantity(Math.max(pricing.minQty || 3, Number(e.target.value) || 3))
+              }
+            />
+            <button
+              type="button"
+              className="btn btn-secondary"
+              onClick={() => onChangeQuantity(quantity + 1)}
+              aria-label="Increase quantity"
+            >
+              +
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div className="control-row">
+        <div className="control-group">
+          <label className="control-label" htmlFor="cust-name">
+            Your Name (optional)
+          </label>
+          <input
+            id="cust-name"
+            type="text"
+            className="input-field"
+            placeholder="e.g. Amina"
+            value={customerName}
+            onChange={(e) => onChangeCustomerName(e.target.value)}
+          />
+        </div>
+        <div className="control-group">
+          <label className="control-label" htmlFor="cust-phone">
+            Phone (optional)
