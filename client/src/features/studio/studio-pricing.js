@@ -79,3 +79,31 @@ export function computePrice(
 
   let discountPercent = 0;
   if (orderType === 'bulk' || qty >= Number(settings.bulkMoq)) {
+    if (qty >= 250) discountPercent = Number(settings.bulkDiscount250);
+    else if (qty >= 100) discountPercent = Number(settings.bulkDiscount100);
+    else if (qty >= Number(settings.bulkMoq)) discountPercent = Number(settings.bulkDiscount50);
+  }
+
+  const discountAmount = Math.round((subtotal * discountPercent) / 100);
+  const totalPrice = Math.max(0, subtotal - discountAmount);
+
+  return {
+    tier: {
+      ...tier,
+      widthMm,
+      heightMm,
+      px300Dpi: {
+        width: mmTo300DpiPx(widthMm),
+        height: mmTo300DpiPx(heightMm),
+      },
+    },
+    finish: finishObj,
+    minQty,
+    quantity: qty,
+    unitPrice,
+    subtotal,
+    discountPercent,
+    discountAmount,
+    totalPrice,
+  };
+}
