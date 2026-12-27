@@ -33,3 +33,38 @@ export const DEFAULT_SIZE_TIERS = {
   },
 };
 
+export const DEFAULT_FINISH_OPTIONS = {
+  glossy: { id: 'glossy', label: 'Glossy Vinyl', extraPerUnitKes: 0 },
+  matte: { id: 'matte', label: 'Matte Vinyl', extraPerUnitKes: 0 },
+  transparent: { id: 'transparent', label: 'Transparent Clear', extraPerUnitKes: 5 },
+};
+
+export const DEFAULT_ORDER_SETTINGS = {
+  normalMoq: 3,
+  bulkMoq: 50,
+  bulkDiscount50: 10,
+  bulkDiscount100: 15,
+  bulkDiscount250: 25,
+};
+
+export const SIZE_TIERS = DEFAULT_SIZE_TIERS;
+export const FINISH_OPTIONS = DEFAULT_FINISH_OPTIONS;
+
+/**
+ * Converts physical millimeter dimensions to pixel dimensions at 300 DPI print quality.
+ */
+export function mmTo300DpiPx(mm) {
+  return Math.round((Number(mm) * 300) / 25.4);
+}
+
+/**
+ * Validates size tier, material finish, and quantity server-side so clients
+ * cannot tamper with calculated KES prices.
+ */
+export function calculateStickerPrice(
+  {
+    sizeTier,
+    quantity = 3,
+    finish = 'glossy',
+    orderType = 'normal',
+    customWidthMm,
