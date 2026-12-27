@@ -30,6 +30,7 @@ export function App() {
   const [admin, setAdmin] = useState(null);
   const [publicTab, setPublicTab] = useState('studio');
   const [selectedShopSticker, setSelectedShopSticker] = useState(null);
+  const [orderQueueStickers, setOrderQueueStickers] = useState([]);
 
   useEffect(() => {
     storage.remove('sticker_shop_admin_token');
@@ -56,6 +57,12 @@ export function App() {
     trackEvent('shop', 'CUSTOMIZE_SHOP_STICKER', { title: item.title });
     setSelectedShopSticker(item);
     setPublicTab('studio');
+  }
+
+  function handleSendShopStickersToOrder(items) {
+    trackEvent('shop', 'SEND_MULTI_TO_ORDER', { count: items.length });
+    setOrderQueueStickers(items);
+    setPublicTab('order');
   }
 
   return (
@@ -97,87 +104,3 @@ export function App() {
                   trackEvent('shop', 'TAB_SWITCH');
                 }}
               >
-                <Icon name="Store" size={16} />
-                <span>Shop Stickers</span>
-              </button>
-              <button
-                type="button"
-                className={`btn ${publicTab === 'order' ? 'btn-primary' : 'btn-secondary'}`}
-                onClick={() => {
-                  setPublicTab('order');
-                  trackEvent('order', 'TAB_SWITCH');
-                }}
-              >
-                <Icon name="PackageCheck" size={16} />
-                <span>Order / Bulk</span>
-              </button>
-            </>
-          ) : (
-            <a
-              className="btn btn-secondary"
-              href="/"
-              onClick={() => {
-                setAdminToken(null);
-                setAdmin(null);
-              }}
-            >
-              <Icon name="Palette" size={16} />
-              <span>Customer Studio</span>
-            </a>
-          )}
-          <button
-            type="button"
-            className="btn btn-secondary"
-            onClick={handleThemeToggle}
-            aria-label="Toggle dark mode"
-          >
-            <Icon name={theme === 'dark' ? 'Sun' : 'Moon'} size={16} />
-            <span>{theme === 'dark' ? 'Light' : 'Dark'}</span>
-          </button>
-        </div>
-      </header>
-
-      <main id="main-content" className="main-container">
-        <Suspense fallback={<div className="card mono">Loading...</div>}>
-          {isAdminRoute ? (
-            admin ? (
-              <AdminDashboard admin={admin} onLogout={handleLogout} />
-            ) : (
-              <LoginPage onSuccess={(loggedAdmin) => setAdmin(loggedAdmin)} />
-            )
-          ) : publicTab === 'shop' ? (
-            <ShopPage
-              onCustomizeSticker={handleCustomizeFromShop}
-              onGoToStudio={() => setPublicTab('studio')}
-            />
-          ) : publicTab === 'order' ? (
-            <OrderPage />
-          ) : (
-            <StudioPage
-              initialShopSticker={selectedShopSticker}
-              onClearInitialShopSticker={() => setSelectedShopSticker(null)}
-              onGoToShop={() => setPublicTab('shop')}
-            />
-          )}
-        </Suspense>
-      </main>
-
-      <footer className="app-footer">
-        <div className="footer-inner">
-          <span className="footer-brand">
-            <KtecLogo size={22} />
-            <span>Ktec Stickers</span>
-          </span>
-          <span className="footer-powered mono">
-            Powered by{' '}
-            <a href={PORTFOLIO_URL} target="_blank" rel="noopener noreferrer">
-              Ktec
-            </a>
-          </span>
-        </div>
-      </footer>
-    </div>
-  );
-}
-
-export default App;
