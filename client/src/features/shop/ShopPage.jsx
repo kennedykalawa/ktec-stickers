@@ -160,3 +160,84 @@ export function ShopPage({ onCustomizeSticker, onGoToStudio }) {
                       className="shop-img protected-media"
                     />
                     <div className="preview-shield" aria-hidden="true" />
+                  </div>
+                  <div className="shop-card-body">
+                    <span className="sample-cat mono">{item.category}</span>
+                    <h3 className="shop-card-title">{item.title}</h3>
+                    <span className="mono shop-card-price">
+                      From KES {baseTier?.unitPriceKes || 20}
+                    </span>
+                  </div>
+                  <div className="shop-card-actions">
+                    <button
+                      type="button"
+                      className="btn btn-primary"
+                      onClick={() => openQuickOrder(item)}
+                    >
+                      <Icon name="ShoppingBag" size={15} />
+                      <span>Order</span>
+                    </button>
+                    <button
+                      type="button"
+                      className="btn btn-secondary"
+                      onClick={() => onCustomizeSticker(item)}
+                    >
+                      <Icon name="Edit3" size={15} />
+                      <span>Customize</span>
+                    </button>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+          {filtered.length > visibleCount && (
+            <div className="shop-load-more">
+              <button
+                type="button"
+                className="btn btn-secondary"
+                onClick={() => setVisibleCount((prev) => prev + 24)}
+              >
+                Load More Stickers ({filtered.length - visibleCount} remaining)
+              </button>
+            </div>
+          )}
+        </>
+      )}
+
+      {selectedItem && (
+        <div
+          className="modal-backdrop"
+          role="dialog"
+          aria-modal="true"
+          onContextMenu={(e) => e.preventDefault()}
+        >
+          <form className="card modal-card" onSubmit={handleQuickOrderSubmit}>
+            <div className="modal-header">
+              <h3>Order · {selectedItem.title}</h3>
+              <button
+                type="button"
+                className="btn btn-secondary"
+                onClick={() => setSelectedItem(null)}
+              >
+                <Icon name="X" size={16} />
+              </button>
+            </div>
+
+            {error && <div className="alert-error">{error}</div>}
+
+            <div className="share-preview">
+              <img
+                src={selectedItem.imageUrl}
+                alt={selectedItem.title}
+                draggable={false}
+                className="protected-preview-img"
+              />
+              <div className="preview-watermark mono" aria-hidden="true">
+                KTEC STICKERS
+              </div>
+              <div className="preview-shield" aria-hidden="true" />
+            </div>
+
+            <div className="control-group">
+              <label className="control-label">Size</label>
+              <select
