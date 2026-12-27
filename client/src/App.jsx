@@ -104,3 +104,91 @@ export function App() {
                   trackEvent('shop', 'TAB_SWITCH');
                 }}
               >
+                <Icon name="Store" size={16} />
+                <span>Shop Stickers</span>
+              </button>
+              <button
+                type="button"
+                className={`btn ${publicTab === 'order' ? 'btn-primary' : 'btn-secondary'}`}
+                onClick={() => {
+                  setPublicTab('order');
+                  trackEvent('order', 'TAB_SWITCH');
+                }}
+              >
+                <Icon name="PackageCheck" size={16} />
+                <span>Order / Bulk</span>
+              </button>
+            </>
+          ) : (
+            <a
+              className="btn btn-secondary"
+              href="/"
+              onClick={() => {
+                setAdminToken(null);
+                setAdmin(null);
+              }}
+            >
+              <Icon name="Palette" size={16} />
+              <span>Customer Studio</span>
+            </a>
+          )}
+          <button
+            type="button"
+            className="btn btn-secondary"
+            onClick={handleThemeToggle}
+            aria-label="Toggle dark mode"
+          >
+            <Icon name={theme === 'dark' ? 'Sun' : 'Moon'} size={16} />
+            <span>{theme === 'dark' ? 'Light' : 'Dark'}</span>
+          </button>
+        </div>
+      </header>
+
+      <main id="main-content" className="main-container">
+        <Suspense fallback={<div className="card mono">Loading...</div>}>
+          {isAdminRoute ? (
+            admin ? (
+              <AdminDashboard admin={admin} onLogout={handleLogout} />
+            ) : (
+              <LoginPage onSuccess={(loggedAdmin) => setAdmin(loggedAdmin)} />
+            )
+          ) : publicTab === 'shop' ? (
+            <ShopPage
+              onCustomizeSticker={handleCustomizeFromShop}
+              onGoToStudio={() => setPublicTab('studio')}
+              onSendToOrder={handleSendShopStickersToOrder}
+            />
+          ) : publicTab === 'order' ? (
+            <OrderPage
+              initialStickers={orderQueueStickers}
+              onClearInitialStickers={() => setOrderQueueStickers([])}
+            />
+          ) : (
+            <StudioPage
+              initialShopSticker={selectedShopSticker}
+              onClearInitialShopSticker={() => setSelectedShopSticker(null)}
+              onGoToShop={() => setPublicTab('shop')}
+            />
+          )}
+        </Suspense>
+      </main>
+
+      <footer className="app-footer">
+        <div className="footer-inner">
+          <span className="footer-brand">
+            <KtecLogo size={22} />
+            <span>Ktec Stickers</span>
+          </span>
+          <span className="footer-powered mono">
+            Powered by{' '}
+            <a href={PORTFOLIO_URL} target="_blank" rel="noopener noreferrer">
+              Ktec
+            </a>
+          </span>
+        </div>
+      </footer>
+    </div>
+  );
+}
+
+export default App;
