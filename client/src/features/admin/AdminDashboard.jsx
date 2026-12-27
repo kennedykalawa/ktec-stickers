@@ -235,3 +235,85 @@ export function AdminDashboard({ admin, onLogout }) {
             ) : (
               <div className="sticker-cards">
                 {stickers.map((s) => (
+                  <div key={s.id} className="sticker-row">
+                    <img className="sticker-thumb" src={s.imageUrl} alt={s.shortCode} />
+                    <div className="sticker-info">
+                      <div className="sticker-top">
+                        <strong className="mono">{s.shortCode}</strong>
+                        <span className={`status-pill status-${s.status}`}>{s.status}</span>
+                      </div>
+                      <div className="sticker-meta mono">
+                        {s.sizeTier} ({s.widthMm}×{s.heightMm}mm) · {s.finish} · Qty {s.quantity} ·
+                        KES {s.totalPrice}
+                      </div>
+                      {(s.customerName || s.customerPhone) && (
+                        <div className="sticker-customer">
+                          {s.customerName || 'Customer'} {s.customerPhone ? `· ${s.customerPhone}` : ''}
+                        </div>
+                      )}
+                      {s.notes && <div className="sticker-customer mono">Note: {s.notes}</div>}
+                      <div className="sticker-actions">
+                        {hasPerm('sheets:manage') && (
+                          <button
+                            type="button"
+                            className="btn btn-primary"
+                            onClick={() => handleAddToSheet(s)}
+                          >
+                            <Icon name="Plus" size={14} />
+                            <span>Add {s.quantity} to A4</span>
+                          </button>
+                        )}
+                        {hasPerm('orders:edit') && (
+                          <>
+                            <button
+                              type="button"
+                              className="btn btn-secondary"
+                              onClick={() => setEditingSticker(s)}
+                            >
+                              <Icon name="Edit3" size={14} />
+                              <span>Edit</span>
+                            </button>
+                            <select
+                              className="input-field status-select"
+                              value={s.status}
+                              aria-label={`Status for ${s.shortCode}`}
+                              onChange={(e) => handleStatusChange(s.shortCode, e.target.value)}
+                            >
+                              <option value="saved">saved</option>
+                              <option value="sent_whatsapp">sent_whatsapp</option>
+                              <option value="paid">paid</option>
+                              <option value="printed">printed</option>
+                            </select>
+                          </>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+
+          {hasPerm('sheets:manage') && (
+            <SheetArranger
+              items={sheetItems}
+              onUpdateItems={setSheetItems}
+              onPrinted={loadStickers}
+            />
+          )}
+        </div>
+      )}
+
+      {editingSticker && (
+        <AdminStickerEditor
+          sticker={editingSticker}
+          onClose={() => setEditingSticker(null)}
+          onSaved={() => {
+            setEditingSticker(null);
+            loadStickers();
+          }}
+        />
+      )}
+    </div>
+  );
+}
