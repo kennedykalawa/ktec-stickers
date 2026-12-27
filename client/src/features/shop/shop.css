@@ -39,6 +39,27 @@
   padding: 14px;
 }
 
+.shop-card-selected {
+  border-color: #0891b2;
+  background-color: #ecfeff;
+}
+
+.shop-multi-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  border-color: #06b6d4;
+  background-color: #ecfeff;
+}
+
+[data-theme="dark"] .shop-card-selected,
+[data-theme="dark"] .shop-multi-bar {
+  background-color: #083344;
+  border-color: #06b6d4;
+}
+
 .shop-img-wrap {
   position: relative;
   display: flex;
