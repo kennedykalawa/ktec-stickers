@@ -13,6 +13,10 @@ import {
   handleGetSticker,
   handleListAdminStickers,
   handleListCatalog,
+  handlePurgeSticker,
+  handleRestoreSticker,
+  handleSoftDeleteSticker,
+  handleTrackOrder,
   handleUpdatePricing,
   handleUpdateStatus,
   handleWhatsappShare,
@@ -70,6 +74,7 @@ stickersRouter.post(
   handleCreateBatchOrder,
 );
 stickersRouter.get('/', authGuard, requirePermission('orders:view'), handleListAdminStickers);
+stickersRouter.get('/track/:code', handleTrackOrder);
 stickersRouter.get('/:code', handleGetSticker);
 stickersRouter.put(
   '/:code',
@@ -80,3 +85,6 @@ stickersRouter.put(
 );
 stickersRouter.patch('/:code/whatsapp', handleWhatsappShare);
 stickersRouter.patch('/:code/status', authGuard, requirePermission('orders:edit'), handleUpdateStatus);
+stickersRouter.delete('/:code', authGuard, requirePermission('orders:edit'), handleSoftDeleteSticker);
+stickersRouter.patch('/:code/restore', authGuard, requirePermission('orders:edit'), handleRestoreSticker);
+stickersRouter.delete('/:code/purge', authGuard, requirePermission('orders:edit'), handlePurgeSticker);
