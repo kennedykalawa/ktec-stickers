@@ -168,6 +168,7 @@ export function App() {
               initialShopSticker={selectedShopSticker}
               onClearInitialShopSticker={() => setSelectedShopSticker(null)}
               onGoToShop={() => setPublicTab('shop')}
+              onSendToOrder={handleSendShopStickersToOrder}
             />
           )}
         </Suspense>
