@@ -52,6 +52,7 @@ export function buildWhatsappShareUrl(sticker) {
     `Qty: ${sticker.quantity}${sticker.discount_percent > 0 ? ` (${sticker.discount_percent}% bulk discount applied)` : ''}`,
     `Total: ${formatKes(sticker.total_price)}`,
     ...(sticker.notes ? [`Notes: ${sticker.notes}`] : []),
+    `Track: ${env.clientOrigin}/?track=${sticker.short_code}`,
     `Order Ref: ${imageUrl}`,
   ];
   const text = encodeURIComponent(lines.join('\n'));
@@ -327,6 +328,9 @@ export async function createBatchStickerOrder(payload, files) {
     ),
     ...(batchDiscountPercent > 0 ? [`Bulk Discount: ${batchDiscountPercent}% applied`] : []),
     `Grand Total: ${formatKes(grandTotal)}`,
+    ...(createdStickers[0]
+      ? [`Track: ${env.clientOrigin}/?track=${createdStickers[0].shortCode}`]
+      : []),
     ...(payload.notes?.trim() ? [`Notes: ${payload.notes.trim()}`] : []),
   ];
 
