@@ -68,3 +68,38 @@ export function calculateStickerPrice(
     finish = 'glossy',
     orderType = 'normal',
     customWidthMm,
+    customHeightMm,
+  },
+  catalog = {
+    sizeTiers: Object.values(DEFAULT_SIZE_TIERS),
+    finishes: Object.values(DEFAULT_FINISH_OPTIONS),
+    settings: DEFAULT_ORDER_SETTINGS,
+  },
+) {
+  const tier = catalog.sizeTiers.find((t) => t.id === sizeTier);
+  if (!tier) {
+    const err = new Error(`Invalid sizeTier: ${sizeTier}`);
+    err.status = 400;
+    throw err;
+  }
+
+  const finishOption = catalog.finishes.find((f) => f.id === finish);
+  if (!finishOption) {
+    const err = new Error(`Invalid finish: ${finish}`);
+    err.status = 400;
+    throw err;
+  }
+
+  const settings = { ...DEFAULT_ORDER_SETTINGS, ...(catalog.settings || {}) };
+  const cleanType = orderType === 'bulk' ? 'bulk' : 'normal';
+  const minQty = cleanType === 'bulk' ? Number(settings.bulkMoq) : Number(settings.normalMoq);
+
+  const qty = Number(quantity);
+  if (!Number.isInteger(qty) || qty < minQty || qty > 10000) {
+    const err = new Error(
+      `Minimum order quantity for ${cleanType} orders is ${minQty} sticker(s)`,
+    );
+    err.status = 400;
+    throw err;
+  }
+
