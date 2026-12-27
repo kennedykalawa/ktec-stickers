@@ -308,3 +308,101 @@ export function OrderPage({ initialStickers = [], onClearInitialStickers }) {
                   value={organizationName}
                   onChange={(e) => setOrganizationName(e.target.value)}
                 />
+              </div>
+              <div className="control-group">
+                <label className="control-label">Needed By Date (optional)</label>
+                <input
+                  type="date"
+                  className="input-field"
+                  value={neededBy}
+                  onChange={(e) => setNeededBy(e.target.value)}
+                />
+              </div>
+            </div>
+          )}
+
+          <div className="control-row">
+            <div className="control-group">
+              <label className="control-label">Contact Name</label>
+              <input
+                type="text"
+                className="input-field"
+                placeholder="Your name"
+                value={customerName}
+                onChange={(e) => setCustomerName(e.target.value)}
+              />
+            </div>
+            <div className="control-group">
+              <label className="control-label">Phone Number</label>
+              <input
+                type="tel"
+                className="input-field"
+                placeholder="07XX XXX XXX"
+                value={customerPhone}
+                onChange={(e) => setCustomerPhone(e.target.value)}
+              />
+            </div>
+          </div>
+
+          <div className="control-group">
+            <label className="control-label">Cutting / Delivery Instructions (optional)</label>
+            <textarea
+              rows={2}
+              className="input-field"
+              placeholder="e.g. Individual die-cut handouts, deliver to Westlands..."
+              value={notes}
+              onChange={(e) => setNotes(e.target.value)}
+            />
+          </div>
+
+          <div className="total-footer">
+            <div>
+              <span className="total-label">
+                Combined: {totalQty} sticker(s) (Min {activeMoq})
+                {batchDiscountPercent > 0 ? ` · ${batchDiscountPercent}% Bulk Discount` : ''}
+              </span>
+              <div className="total-amount mono">KES {grandTotal.toLocaleString('en-KE')}</div>
+            </div>
+            <button type="submit" className="btn btn-primary btn-lg" disabled={saving}>
+              <Icon name="Send" size={18} />
+              <span>{saving ? 'Submitting...' : 'Submit & Share'}</span>
+            </button>
+          </div>
+        </div>
+      </form>
+
+      {batchResult && (
+        <div className="modal-backdrop" role="dialog" aria-modal="true">
+          <div className="card modal-card">
+            <div className="modal-header">
+              <h3>Order Saved ({batchResult.stickers.length} designs)</h3>
+              <button
+                type="button"
+                className="btn btn-secondary"
+                onClick={() => setBatchResult(null)}
+              >
+                <Icon name="X" size={16} />
+              </button>
+            </div>
+            <p className="mono section-hint">
+              Total: {batchResult.totalQty} sticker(s) · KES{' '}
+              {batchResult.grandTotal.toLocaleString('en-KE')}
+              {batchResult.discountPercent > 0
+                ? ` (${batchResult.discountPercent}% bulk discount)`
+                : ''}
+            </p>
+            <a
+              className="btn btn-whatsapp"
+              href={batchResult.whatsappUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <Icon name="MessageCircle" size={18} />
+              <span>Send Full Order on WhatsApp</span>
+            </a>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
