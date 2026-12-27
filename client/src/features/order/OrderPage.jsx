@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { apiRequest } from '../../shared/api-client.js';
 import { Icon } from '../../shared/icons.jsx';
+import { saveOrderCodes } from '../../shared/order-history.js';
 import { trackEvent } from '../../shared/tracker.js';
 import { markStickerWhatsappShared } from '../share/share.service.js';
 import { DEFAULT_PRICING, computePrice } from '../studio/studio-pricing.js';
@@ -155,6 +156,7 @@ export function OrderPage({ initialStickers = [], onClearInitialStickers }) {
         (res.stickers || []).map((s) => markStickerWhatsappShared(s.shortCode).catch(() => {})),
       );
 
+      saveOrderCodes((res.stickers || []).map((s) => s.shortCode));
       trackEvent('order', 'SAVE_STICKER', {
         orderType,
         designCount: orderItems.length,

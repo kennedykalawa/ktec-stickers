@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { apiRequest } from '../../shared/api-client.js';
 import { Icon } from '../../shared/icons.jsx';
+import { saveOrderCodes } from '../../shared/order-history.js';
 import { ShareModal } from '../share/ShareModal.jsx';
 import { SAMPLE_STICKERS } from '../studio/sample-stickers.js';
 import { DEFAULT_PRICING, computePrice } from '../studio/studio-pricing.js';
@@ -93,6 +94,7 @@ export function ShopPage({ onCustomizeSticker, onGoToStudio, onSendToOrder }) {
         method: 'POST',
         body: formData,
       });
+      saveOrderCodes(data.sticker.shortCode);
       setSelectedItem(null);
       setSavedOrder(data.sticker);
     } catch (err) {
