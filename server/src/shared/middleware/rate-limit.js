@@ -15,3 +15,20 @@ export function createRateLimiter({
 
     if (buckets.size > 5000) {
       for (const [k, v] of buckets.entries()) {
+        if (now > v.resetAt) buckets.delete(k);
+      }
+    }
+
+    const entry = buckets.get(key);
+    if (!entry || now > entry.resetAt) {
+      buckets.set(key, { count: 1, resetAt: now + windowMs });
+      return next();
+    }
+
+    entry.count += 1;
+    if (entry.count > max) {
+      return res.status(429).json({ error: message });
+    }
+    return next();
+  };
+}
