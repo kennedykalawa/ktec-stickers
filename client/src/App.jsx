@@ -19,6 +19,9 @@ const ShopPage = lazy(() =>
 const OrderPage = lazy(() =>
   import('./features/order/OrderPage.jsx').then((m) => ({ default: m.OrderPage })),
 );
+const TrackOrderPage = lazy(() =>
+  import('./features/track/TrackOrderPage.jsx').then((m) => ({ default: m.TrackOrderPage })),
+);
 
 const PORTFOLIO_URL = 'https://myportfolio-omega-mocha-61.vercel.app/';
 
@@ -118,6 +121,17 @@ export function App() {
                 <Icon name="PackageCheck" size={16} />
                 <span>Order / Bulk</span>
               </button>
+              <button
+                type="button"
+                className={`btn ${publicTab === 'track' ? 'btn-primary' : 'btn-secondary'}`}
+                onClick={() => {
+                  setPublicTab('track');
+                  trackEvent('track', 'TAB_SWITCH');
+                }}
+              >
+                <Icon name="SearchCheck" size={16} />
+                <span>Track Order</span>
+              </button>
             </>
           ) : (
             <a
@@ -163,6 +177,8 @@ export function App() {
               initialStickers={orderQueueStickers}
               onClearInitialStickers={() => setOrderQueueStickers([])}
             />
+          ) : publicTab === 'track' ? (
+            <TrackOrderPage />
           ) : (
             <StudioPage
               initialShopSticker={selectedShopSticker}
