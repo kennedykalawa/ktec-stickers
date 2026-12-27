@@ -35,9 +35,11 @@ CREATE TABLE IF NOT EXISTS stickers (
   canvas_json JSON NULL,
   status ENUM('saved', 'sent_whatsapp', 'paid', 'printed') NOT NULL DEFAULT 'saved',
   whatsapp_sent_at DATETIME NULL,
+  deleted_at DATETIME NULL,
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   INDEX idx_stickers_status (status),
+  INDEX idx_stickers_deleted (deleted_at),
   INDEX idx_stickers_created_at (created_at)
 );
 
