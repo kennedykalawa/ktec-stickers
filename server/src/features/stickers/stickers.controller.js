@@ -3,6 +3,7 @@ import {
   addCatalogSticker,
   adminEditSticker,
   changeStickerStatus,
+  createBatchStickerOrder,
   createStickerOrder,
   getAdminStickers,
   getCatalogStickers,
@@ -96,6 +97,15 @@ export async function handleCreateSticker(req, res, next) {
   try {
     const sticker = await createStickerOrder(req.body || {}, req.file);
     res.status(201).json({ sticker });
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function handleCreateBatchOrder(req, res, next) {
+  try {
+    const result = await createBatchStickerOrder(req.body || {}, req.files || []);
+    res.status(201).json(result);
   } catch (err) {
     next(err);
   }
