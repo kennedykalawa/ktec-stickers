@@ -7,22 +7,14 @@ export function PriceBar({
   customHeightMm,
   finish,
   quantity,
-  customerName,
-  customerPhone,
-  notes,
   pricing,
   saving,
   onChangeSize,
   onChangeCustomSize,
   onChangeFinish,
   onChangeQuantity,
-  onChangeCustomerName,
-  onChangeCustomerPhone,
-  onChangeNotes,
   onPreviewPrint,
-  onAddToBag,
   onSendToOrder,
-  onSave,
 }) {
   return (
     <div className="card price-panel">
@@ -98,7 +90,7 @@ export function PriceBar({
 
         <div className="control-group">
           <label className="control-label" htmlFor="qty-input">
-            3. Quantity (Single Order Min {pricing.minQty || 3})
+            3. Quantity
           </label>
           <div className="qty-stepper">
             <button
@@ -130,55 +122,13 @@ export function PriceBar({
         </div>
       </div>
 
-      <div className="control-row">
-        <div className="control-group">
-          <label className="control-label" htmlFor="cust-name">
-            Your Name (optional)
-          </label>
-          <input
-            id="cust-name"
-            type="text"
-            className="input-field"
-            placeholder="e.g. Amina"
-            value={customerName}
-            onChange={(e) => onChangeCustomerName(e.target.value)}
-          />
-        </div>
-        <div className="control-group">
-          <label className="control-label" htmlFor="cust-phone">
-            Phone (optional)
-          </label>
-          <input
-            id="cust-phone"
-            type="tel"
-            className="input-field"
-            placeholder="07XX XXX XXX"
-            value={customerPhone}
-            onChange={(e) => onChangeCustomerPhone(e.target.value)}
-          />
-        </div>
-      </div>
-
-      <div className="control-group">
-        <label className="control-label" htmlFor="order-notes">
-          Specific Order Instructions (optional)
-        </label>
-        <textarea
-          id="order-notes"
-          rows={2}
-          className="input-field"
-          placeholder="e.g. Cut tight around logo, transparent background, deliver to CBD..."
-          value={notes}
-          onChange={(e) => onChangeNotes(e.target.value)}
-        />
-      </div>
-
       <div className="total-footer">
         <div>
-          <span className="total-label">Sticker Total</span>
+          <span className="total-label">Estimated Price</span>
           <div className="total-amount mono">KES {pricing.totalPrice.toLocaleString('en-KE')}</div>
           <span className="total-breakdown mono">
-            {pricing.quantity} × KES {pricing.unitPrice} ({pricing.tier.label})
+            {pricing.quantity} × KES {pricing.unitPrice} ({pricing.tier.widthMm}×
+            {pricing.tier.heightMm}mm)
           </span>
         </div>
         <button type="button" className="btn btn-secondary" onClick={onPreviewPrint}>
@@ -187,27 +137,15 @@ export function PriceBar({
         </button>
       </div>
 
-      <div className="price-actions">
-        <button type="button" className="btn btn-secondary" disabled={saving} onClick={onAddToBag}>
-          <Icon name="ShoppingBag" size={16} />
-          <span>Add to Order Bag</span>
-        </button>
-        {onSendToOrder && (
-          <button
-            type="button"
-            className="btn btn-primary"
-            disabled={saving}
-            onClick={onSendToOrder}
-          >
-            <Icon name="PackageCheck" size={16} />
-            <span>Send to Order Page →</span>
-          </button>
-        )}
-        <button type="button" className="btn btn-secondary" disabled={saving} onClick={onSave}>
-          <Icon name="Send" size={16} />
-          <span>{saving ? 'Saving...' : 'Save & Share Now'}</span>
-        </button>
-      </div>
+      <button
+        type="button"
+        className="btn btn-primary btn-lg"
+        disabled={saving}
+        onClick={onSendToOrder}
+      >
+        <Icon name="PackageCheck" size={18} />
+        <span>{saving ? 'Preparing...' : 'Order Now →'}</span>
+      </button>
     </div>
   );
 }
