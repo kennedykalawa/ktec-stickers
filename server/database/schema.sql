@@ -50,3 +50,29 @@ CREATE TABLE IF NOT EXISTS print_sheets (
 
 CREATE TABLE IF NOT EXISTS pricing_tiers (
   id VARCHAR(32) PRIMARY KEY,
+  label VARCHAR(64) NOT NULL,
+  width_mm INT NOT NULL,
+  height_mm INT NOT NULL,
+  unit_price_kes DECIMAL(10, 2) NOT NULL,
+  sort_order INT NOT NULL DEFAULT 0
+);
+
+CREATE TABLE IF NOT EXISTS pricing_finishes (
+  id VARCHAR(32) PRIMARY KEY,
+  label VARCHAR(64) NOT NULL,
+  extra_per_unit_kes DECIMAL(10, 2) NOT NULL DEFAULT 0
+);
+
+CREATE TABLE IF NOT EXISTS catalog_stickers (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  title VARCHAR(100) NOT NULL,
+  category VARCHAR(48) NOT NULL DEFAULT 'Trending',
+  image_path VARCHAR(255) NOT NULL,
+  default_size_tier ENUM('small', 'medium', 'half_a4', 'a4') NOT NULL DEFAULT 'small',
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS stored_images (
+  id VARCHAR(40) PRIMARY KEY,
+  mime_type VARCHAR(64) NOT NULL,
+  data MEDIUMBLOB NOT NULL,
