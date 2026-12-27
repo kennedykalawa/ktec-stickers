@@ -2,8 +2,6 @@ import { useEffect, useRef, useState } from 'react';
 import { apiRequest } from '../../shared/api-client.js';
 import { Icon } from '../../shared/icons.jsx';
 import { trackEvent } from '../../shared/tracker.js';
-import { ShareModal } from '../share/ShareModal.jsx';
-import { markStickerWhatsappShared } from '../share/share.service.js';
 import { PriceBar } from './PriceBar.jsx';
 import { PrintPreviewModal } from './PrintPreviewModal.jsx';
 import { SAMPLE_STICKERS } from './sample-stickers.js';
@@ -66,14 +64,9 @@ export function StudioPage({
   const [customWidthMm, setCustomWidthMm] = useState(50);
   const [customHeightMm, setCustomHeightMm] = useState(50);
   const [finish, setFinish] = useState('glossy');
-  const [quantity, setQuantity] = useState(3);
-  const [customerName, setCustomerName] = useState('');
-  const [customerPhone, setCustomerPhone] = useState('');
-  const [notes, setNotes] = useState('');
+  const [quantity, setQuantity] = useState(1);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
-  const [savedSticker, setSavedSticker] = useState(null);
-  const [orderBag, setOrderBag] = useState([]);
   const [previewItems, setPreviewItems] = useState(null);
   const [shopCatalog, setShopCatalog] = useState([]);
   const [dragTarget, setDragTarget] = useState('image');
@@ -85,8 +78,6 @@ export function StudioPage({
       .then((data) => {
         if (data?.sizeTiers?.length) {
           setCatalog(data);
-          const moq = data.settings?.normalMoq || 3;
-          setQuantity((prev) => Math.max(prev, moq));
         }
       })
       .catch(() => {});
@@ -172,30 +163,17 @@ export function StudioPage({
   function handleBulkUpload(e) {
     const files = Array.from(e.target.files || []).filter((f) => f.type.startsWith('image/'));
     if (!files.length) return;
-    files.forEach((file) => {
-      loadImageFile(file, (_img, dataUrl) => {
-        const itemPricing = computePrice(catalog, { sizeTier, finish, quantity: 1 });
-        setOrderBag((prev) => [
-          ...prev,
-          {
-            id: `bag-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
-            name: file.name.replace(/\.[^.]+$/, ''),
-            blob: file,
-            previewUrl: dataUrl,
-            sizeTier,
-            finish,
-            quantity: 1,
-            notes: '',
-            widthMm: itemPricing.tier.widthMm,
-            heightMm: itemPricing.tier.heightMm,
-            unitPrice: itemPricing.unitPrice,
-            totalPrice: itemPricing.totalPrice,
-            canvasJson: null,
-          },
-        ]);
-      });
-    });
+    const mapped = files.map((file) => ({
+      id: `bulk-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+      title: file.name.replace(/\.[^.]+$/, ''),
+      imageUrl: URL.createObjectURL(file),
+      file,
+      sizeTier,
+      finish,
+      quantity: 1,
+    }));
     e.target.value = '';
+    onSendToOrder?.(mapped);
   }
 
   function applySample(sample) {
@@ -264,189 +242,24 @@ export function StudioPage({
     return new Promise((resolve) => target.toBlob(resolve, 'image/png'));
   }
 
-  async function handleSaveSingle() {
-    const minMoq = catalog.settings?.normalMoq || 3;
-    if (quantity < minMoq) {
-      setError(`Minimum single-design order is ${minMoq} stickers (or add multiple designs to your Order Bag to reach ${minMoq}+ total).`);
-      return;
-    }
+  async function handleOrderNow() {
     setError('');
     setSaving(true);
     try {
       const blob = await exportHighResBlob();
-      const formData = new FormData();
-      formData.append('image', blob, 'sticker.png');
-      formData.append('sizeTier', sizeTier);
-      formData.append('customWidthMm', String(customWidthMm));
-      formData.append('customHeightMm', String(customHeightMm));
-      formData.append('finish', finish);
-      formData.append('quantity', String(quantity));
-      formData.append('customerName', customerName);
-      formData.append('customerPhone', customerPhone);
-      formData.append('notes', notes);
-      formData.append('canvasJson', JSON.stringify(design));
-
-      const data = await apiRequest('/api/stickers', {
-        method: 'POST',
-        body: formData,
-      });
-      trackEvent('studio', 'SAVE_STICKER', {
-        shortCode: data.sticker.shortCode,
-        sizeTier,
-        quantity,
-      });
-      setSavedSticker(data.sticker);
-    } catch (err) {
-      setError(err.message);
-    } finally {
-      setSaving(false);
-    }
-  }
-
-  async function handleAddToBag() {
-    setError('');
-    const blob = await exportHighResBlob();
-    const previewUrl = canvasRef.current?.toDataURL('image/png') || URL.createObjectURL(blob);
-    setOrderBag((prev) => [
-      ...prev,
-      {
-        id: `bag-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
-        name: design.text?.split('\n')[0] || 'Custom Sticker',
-        blob,
-        previewUrl,
-        sizeTier,
-        finish,
-        quantity,
-        notes,
-        widthMm: pricing.tier.widthMm,
-        heightMm: pricing.tier.heightMm,
-        unitPrice: pricing.unitPrice,
-        totalPrice: pricing.totalPrice,
-        canvasJson: design,
-      },
-    ]);
-  }
-
-  async function handleSendCurrentToOrder() {
-    const blob = await exportHighResBlob();
-    const previewUrl = canvasRef.current?.toDataURL('image/png') || URL.createObjectURL(blob);
-    const title = design.text?.split('\n')[0]?.trim() || 'Studio Sticker';
-    onSendToOrder?.([
-      {
-        id: `studio-${Date.now()}`,
-        title,
-        imageUrl: previewUrl,
-        file: new File([blob], `${title}.png`, { type: 'image/png' }),
-        sizeTier,
-        finish,
-        quantity,
-      },
-    ]);
-  }
-
-  function handleSendBagToOrder() {
-    if (!orderBag.length) return;
-    onSendToOrder?.(
-      orderBag.map((item) => ({
-        id: item.id,
-        title: item.name,
-        imageUrl: item.previewUrl,
-        file: new File([item.blob], `${item.name || 'sticker'}.png`, { type: 'image/png' }),
-        sizeTier: item.sizeTier,
-        finish: item.finish,
-        quantity: item.quantity,
-      })),
-    );
-    setOrderBag([]);
-  }
-
-  function updateBagItem(id, patch) {
-    setOrderBag((prev) =>
-      prev.map((item) => {
-        if (item.id !== id) return item;
-        const next = { ...item, ...patch };
-        const calc = computePrice(catalog, {
-          sizeTier: next.sizeTier,
-          finish: next.finish,
-          quantity: next.quantity,
-        });
-        return {
-          ...next,
-          widthMm: calc.tier.widthMm,
-          heightMm: calc.tier.heightMm,
-          unitPrice: calc.unitPrice,
-          totalPrice: calc.totalPrice,
-        };
-      }),
-    );
-  }
-
-  function removeBagItem(id) {
-    setOrderBag((prev) => prev.filter((item) => item.id !== id));
-  }
-
-  function handleEditBagItem(item) {
-    const img = new Image();
-    img.onload = () => {
-      setLoadedImage(img);
-      setSizeTier(item.sizeTier);
-      setFinish(item.finish);
-      setQuantity(item.quantity);
-      setNotes(item.notes || '');
-      if (item.canvasJson) {
-        setDesign((prev) => ({ ...prev, ...item.canvasJson }));
-      } else {
-        setDesign((prev) => ({
-          ...prev,
-          bgType: 'transparent',
-          text: '',
-          imageScale: 1,
-          imageRotation: 0,
-          imageOffsetX: 0,
-          imageOffsetY: 0,
-        }));
-      }
-      setActiveTab('image');
-      removeBagItem(item.id);
-    };
-    img.src = item.previewUrl;
-  }
-
-  async function handleSendBagOrder() {
-    if (!orderBag.length) return;
-    const minMoq = catalog.settings?.normalMoq || 3;
-    const totalBagQty = orderBag.reduce((sum, item) => sum + Number(item.quantity || 0), 0);
-    if (totalBagQty < minMoq) {
-      setError(`Combined Order Bag total (${totalBagQty}) must be at least ${minMoq} stickers.`);
-      return;
-    }
-    setError('');
-    setSaving(true);
-    try {
-      const formData = new FormData();
-      const meta = [];
-      for (const item of orderBag) {
-        formData.append('images', item.blob, `${item.name || 'sticker'}.png`);
-        meta.push({
-          sizeTier: item.sizeTier,
-          finish: item.finish,
-          quantity: item.quantity,
-          customWidthMm: item.widthMm,
-          customHeightMm: item.heightMm,
-        });
-      }
-      formData.append('items', JSON.stringify(meta));
-      formData.append('orderType', totalBagQty >= (catalog.settings?.bulkMoq || 50) ? 'bulk' : 'normal');
-      formData.append('customerName', customerName);
-      formData.append('customerPhone', customerPhone);
-      formData.append('notes', notes);
-
-      const res = await apiRequest('/api/stickers/batch', { method: 'POST', body: formData });
-      await Promise.all(
-        (res.stickers || []).map((s) => markStickerWhatsappShared(s.shortCode).catch(() => {})),
-      );
-      setOrderBag([]);
-      window.open(res.whatsappUrl, '_blank', 'noopener,noreferrer');
+      const previewUrl = canvasRef.current?.toDataURL('image/png') || URL.createObjectURL(blob);
+      const title = design.text?.split('\n')[0]?.trim() || 'Studio Sticker';
+      onSendToOrder?.([
+        {
+          id: `studio-${Date.now()}`,
+          title,
+          imageUrl: previewUrl,
+          file: new File([blob], `${title}.png`, { type: 'image/png' }),
+          sizeTier,
+          finish,
+          quantity,
+        },
+      ]);
     } catch (err) {
       setError(err.message);
     } finally {
@@ -473,8 +286,6 @@ export function StudioPage({
     sampleCat === 'All'
       ? SAMPLE_STICKERS
       : SAMPLE_STICKERS.filter((s) => s.category === sampleCat);
-
-  const bagTotal = orderBag.reduce((sum, item) => sum + item.totalPrice, 0);
 
   return (
     <div className="studio-wrapper">
@@ -904,144 +715,16 @@ export function StudioPage({
           customHeightMm={customHeightMm}
           finish={finish}
           quantity={quantity}
-          customerName={customerName}
-          customerPhone={customerPhone}
-          notes={notes}
           pricing={pricing}
           saving={saving}
           onChangeSize={handleSelectSizeTier}
           onChangeCustomSize={handleChangeCustomSize}
           onChangeFinish={setFinish}
           onChangeQuantity={setQuantity}
-          onChangeCustomerName={setCustomerName}
-          onChangeCustomerPhone={setCustomerPhone}
-          onChangeNotes={setNotes}
           onPreviewPrint={handleOpenCurrentPrintPreview}
-          onAddToBag={handleAddToBag}
-          onSendToOrder={onSendToOrder ? handleSendCurrentToOrder : null}
-          onSave={handleSaveSingle}
+          onSendToOrder={handleOrderNow}
         />
-
-        {orderBag.length > 0 && (
-          <div className="card bag-panel">
-            <div className="bag-header">
-              <h3>
-                Order Bag ({orderBag.length} {orderBag.length === 1 ? 'design' : 'designs'})
-              </h3>
-              <button
-                type="button"
-                className="btn btn-secondary"
-                onClick={() => setPreviewItems(orderBag)}
-              >
-                <Icon name="Eye" size={15} />
-                <span>Preview All on A4</span>
-              </button>
-              {onSendToOrder && (
-                <button
-                  type="button"
-                  className="btn btn-primary"
-                  onClick={handleSendBagToOrder}
-                >
-                  <Icon name="PackageCheck" size={15} />
-                  <span>Send Bag to Order Page →</span>
-                </button>
-              )}
-            </div>
-
-            <div className="bag-list">
-              {orderBag.map((item) => (
-                <div key={item.id} className="bag-item">
-                  <img
-                    src={item.previewUrl}
-                    alt={item.name}
-                    draggable={false}
-                    className="bag-thumb protected-media"
-                    onContextMenu={(e) => e.preventDefault()}
-                  />
-                  <div className="bag-info">
-                    <div className="bag-top">
-                      <strong>{item.name}</strong>
-                      <span className="mono">KES {item.totalPrice}</span>
-                    </div>
-                    <div className="bag-controls">
-                      <select
-                        className="input-field"
-                        value={item.sizeTier}
-                        onChange={(e) => updateBagItem(item.id, { sizeTier: e.target.value })}
-                      >
-                        {catalog.sizeTiers.map((t) => (
-                          <option key={t.id} value={t.id}>
-                            {t.label} (KES {t.unitPriceKes})
-                          </option>
-                        ))}
-                      </select>
-                      <input
-                        type="number"
-                        min="1"
-                        max="1000"
-                        className="input-field qty-input mono"
-                        value={item.quantity}
-                        onChange={(e) =>
-                          updateBagItem(item.id, {
-                            quantity: Math.max(1, Number(e.target.value) || 1),
-                          })
-                        }
-                      />
-                      <button
-                        type="button"
-                        className="btn btn-secondary"
-                        onClick={() => handleEditBagItem(item)}
-                        title="Edit in Studio"
-                      >
-                        <Icon name="Edit3" size={14} />
-                      </button>
-                      <button
-                        type="button"
-                        className="btn btn-secondary"
-                        onClick={() => removeBagItem(item.id)}
-                        aria-label="Remove item"
-                      >
-                        <Icon name="Trash2" size={14} />
-                      </button>
-                    </div>
-                    <input
-                      type="text"
-                      className="input-field"
-                      placeholder="Specific note for this sticker..."
-                      value={item.notes}
-                      onChange={(e) => updateBagItem(item.id, { notes: e.target.value })}
-                    />
-                  </div>
-                </div>
-              ))}
-            </div>
-
-            <div className="total-footer">
-              <div>
-                <span className="total-label">Bag Grand Total</span>
-                <div className="total-amount mono">KES {bagTotal.toLocaleString('en-KE')}</div>
-              </div>
-              <button
-                type="button"
-                className="btn btn-whatsapp"
-                disabled={saving}
-                onClick={handleSendBagOrder}
-              >
-                <Icon name="MessageCircle" size={18} />
-                <span>{saving ? 'Sending...' : 'Order All on WhatsApp'}</span>
-              </button>
-            </div>
-          </div>
-        )}
       </div>
-
-      {savedSticker && (
-        <ShareModal
-          sticker={savedSticker}
-          onClose={() => setSavedSticker(null)}
-          onShared={(updated) => setSavedSticker(updated)}
-        />
-      )}
 
       {previewItems && (
         <PrintPreviewModal items={previewItems} onClose={() => setPreviewItems(null)} />
