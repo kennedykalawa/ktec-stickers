@@ -27,3 +27,32 @@ CREATE TABLE IF NOT EXISTS stickers (
   unit_price DECIMAL(10, 2) NOT NULL,
   total_price DECIMAL(10, 2) NOT NULL,
   finish ENUM('glossy', 'matte', 'transparent') NOT NULL DEFAULT 'glossy',
+  order_type ENUM('normal', 'bulk') NOT NULL DEFAULT 'normal',
+  organization_name VARCHAR(120) NULL,
+  discount_percent INT NOT NULL DEFAULT 0,
+  notes TEXT NULL,
+  image_path VARCHAR(255) NOT NULL,
+  canvas_json JSON NULL,
+  status ENUM('saved', 'sent_whatsapp', 'paid', 'printed') NOT NULL DEFAULT 'saved',
+  whatsapp_sent_at DATETIME NULL,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  INDEX idx_stickers_status (status),
+  INDEX idx_stickers_created_at (created_at)
+);
+
+CREATE TABLE IF NOT EXISTS print_sheets (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  title VARCHAR(120) NOT NULL,
+  paper_size ENUM('a4') NOT NULL DEFAULT 'a4',
+  layout_json JSON NOT NULL,
+  status ENUM('draft', 'printed') NOT NULL DEFAULT 'draft',
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS pricing_tiers (
+  id VARCHAR(32) PRIMARY KEY,
+  label VARCHAR(64) NOT NULL,
+  width_mm INT NOT NULL,
+  height_mm INT NOT NULL,
