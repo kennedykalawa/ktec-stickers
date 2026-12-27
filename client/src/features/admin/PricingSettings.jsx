@@ -112,3 +112,60 @@ export function PricingSettings() {
                 <input
                   type="number"
                   min="0"
+                  max="70"
+                  className="input-field mono"
+                  value={settings.bulkDiscount50}
+                  onChange={(e) => updateSetting('bulkDiscount50', e.target.value)}
+                />
+              </label>
+              <label className="control-label">
+                100+ Stickers (%)
+                <input
+                  type="number"
+                  min="0"
+                  max="70"
+                  className="input-field mono"
+                  value={settings.bulkDiscount100}
+                  onChange={(e) => updateSetting('bulkDiscount100', e.target.value)}
+                />
+              </label>
+              <label className="control-label">
+                250+ Stickers (%)
+                <input
+                  type="number"
+                  min="0"
+                  max="70"
+                  className="input-field mono"
+                  value={settings.bulkDiscount250}
+                  onChange={(e) => updateSetting('bulkDiscount250', e.target.value)}
+                />
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <h4>Size Tiers</h4>
+          <div className="pricing-grid">
+            {sizeTiers.map((tier) => (
+              <div key={tier.id} className="pricing-row-card">
+                <strong className="mono">{tier.id}</strong>
+                <label className="control-label">
+                  Label
+                  <input
+                    type="text"
+                    className="input-field"
+                    value={tier.label}
+                    onChange={(e) => updateTier(tier.id, 'label', e.target.value)}
+                  />
+                </label>
+                <label className="control-label">
+                  Width (mm)
+                  <input
+                    type="number"
+                    min="10"
+                    className="input-field mono"
+                    value={tier.widthMm}
+                    onChange={(e) => updateTier(tier.id, 'widthMm', Number(e.target.value))}
+                  />
+                </label>
