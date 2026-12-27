@@ -62,7 +62,7 @@ stickersRouter.delete(
 );
 const publicUploadLimiter = createRateLimiter({
   windowMs: 10 * 60 * 1000,
-  max: 25,
+  max: 100,
   message: 'Upload limit reached. Please wait a few minutes before saving more stickers.',
 });
 
