@@ -20,3 +20,16 @@ export function trackEvent(page, action, details = null) {
   try {
     fetch(`${API_BASE}/api/visitors/track`, {
       method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      keepalive: true,
+      body: JSON.stringify({
+        sessionId: getSessionId(),
+        page,
+        action,
+        details,
+      }),
+    }).catch(() => {});
+  } catch {
+    // Never block UI interactions on telemetry errors
+  }
+}
